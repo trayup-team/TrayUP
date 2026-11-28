@@ -19,6 +19,7 @@
   }
 
   function errorText(error) {
+    if (error && error.code === "DEMO_MODE") return error.message;
     if (window.trayUI) return window.trayUI.describeError(error).text;
     if (error && typeof error.status !== "number") return "Could not reach the server. Nothing was changed.";
     return (error && error.message) || "Something went wrong. Nothing was changed.";
@@ -290,14 +291,6 @@
       }
     }
   });
-
-  if (window.trayMode && window.trayMode.isDemo()) {
-    content.replaceChildren(
-      el("h1", "Staff accounts", "admin-title"),
-      el("div", "Demo mode does not contact the server. Staff management is unavailable in demo mode.", "card status")
-    );
-    return;
-  }
 
   reload().catch((error) => {
     content.replaceChildren(el("h1", "Staff accounts", "admin-title"), el("div", errorText(error), "card status danger"));
