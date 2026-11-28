@@ -226,6 +226,7 @@ describe("staff accounts (production)", () => {
     const p = await load({ page: "admin/staff.html", url: "/admin/staff.html", session: STAFF_SESSION, routes: routes() });
     await settle();
     assert.match(text(p.doc), /Demo mode/);
+    assert.doesNotMatch(text(p.doc), /Could not reach the server/);
     assert.equal(p.calls.length, 0);
   });
 });

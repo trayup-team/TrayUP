@@ -291,6 +291,14 @@
     }
   });
 
+  if (window.trayMode && window.trayMode.isDemo()) {
+    content.replaceChildren(
+      el("h1", "Staff accounts", "admin-title"),
+      el("div", "Demo mode does not contact the server. Staff management is unavailable in demo mode.", "card status")
+    );
+    return;
+  }
+
   reload().catch((error) => {
     content.replaceChildren(el("h1", "Staff accounts", "admin-title"), el("div", errorText(error), "card status danger"));
   });
