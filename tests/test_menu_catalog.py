@@ -138,10 +138,10 @@ def test_seed_menu_loads_the_starter_catalogue_once(app):
 
     first = runner.invoke(args=["seed-menu"])
     assert first.exit_code == 0, first.output
-    assert "Loaded 43 menu items." in first.output
-    assert MenuItem.query.count() == 43
+    assert "Loaded 44 menu items." in first.output
+    assert MenuItem.query.count() == 44
 
     second = runner.invoke(args=["seed-menu"])
     assert second.exit_code == 0
     assert "Nothing was loaded" in second.output
-    assert MenuItem.query.count() == 43
+    assert MenuItem.query.count() == 44

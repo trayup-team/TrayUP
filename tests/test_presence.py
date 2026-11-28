@@ -512,7 +512,7 @@ def test_student_can_register_and_is_signed_in(app):
     assert response.status_code == 201
     data = response.get_json()["data"]
     assert data["role"] == "STUDENT"
-    assert data["mobile_number"] == "9876543211"
+    assert data["mobile_number"] == "+919876543211"
     assert "csrf_token" in data
     assert client.get("/api/auth/me").status_code == 200
 
