@@ -462,6 +462,7 @@
 
   demoData.products = demoData.products.map((product) => ({
     ...product,
+    isFeatured: Boolean(product.isFeatured || product.isPopular),
     history: foodHistory[product.id] || historyByCategory[product.category],
     ingredients: ingredientsByProduct[product.id] || ingredientsByCategory[product.category],
     preparation: preparationByProduct[product.id],

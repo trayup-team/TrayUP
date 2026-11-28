@@ -87,6 +87,15 @@ def _active_user_by_email(email):
     return user
 
 
+def _active_user_by_identifier(identifier_value):
+    user = User.query.filter_by(email=identifier_value).first()
+    if user is None and re.fullmatch(r"[6-9]\d{9}", str(identifier_value)):
+        user = User.query.filter_by(mobile_number=f"+91{identifier_value}").first()
+    if user is None or not user.is_active:
+        return None
+    return user
+
+
 def _equalize_timing():
     """Do the same kind of work for unknown accounts, so response times don't reveal them."""
     _keyed_hash("otp", "0:000000")
@@ -175,9 +184,9 @@ def verify_email_code(email, code):
     return raw
 
 
-def consume_recovery_code(email, code):
+def consume_recovery_code(identifier, code):
     """Check a backup code. Each code works once. Returns a single-use reset token."""
-    user = _active_user_by_email(email)
+    user = _active_user_by_identifier(identifier)
     normalized = re.sub(r"[\s-]", "", code).upper() if isinstance(code, str) else ""
     if user is None or not re.fullmatch(rf"[{CODE_ALPHABET}]{{{RECOVERY_CODE_LENGTH}}}", normalized):
         _equalize_timing()

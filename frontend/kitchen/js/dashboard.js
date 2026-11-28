@@ -106,7 +106,7 @@
     }
   }
 
-  document.getElementById("kitchen-board").addEventListener("click", async (event) => {
+    document.getElementById("kitchen-board").addEventListener("click", async (event) => {
     const button = event.target.closest("[data-next]");
     if (!button || stale) return;
     const ticket = button.closest("[data-order]");
@@ -133,6 +133,62 @@
     }
   });
 
+  const pendingSection = document.getElementById("pending-confirmations");
+  async function loadPendingConfirmations() {
+    if (demoMode || !pendingSection) return;
+    try {
+      const response = await trayApi.get("/kitchen/orders/pending-confirmation");
+      const orders = Array.isArray(response?.data?.orders) ? response.data.orders : [];
+      if (!orders.length) {
+        pendingSection.hidden = true;
+        pendingSection.innerHTML = "";
+        return;
+      }
+      pendingSection.hidden = false;
+      pendingSection.innerHTML = `<div class="card" style="margin:14px 0;padding:16px"><h2>UPI payments awaiting confirmation (${orders.length})</h2>` +
+        orders.map((order) => {
+          const id = Number(order.id);
+          const safeId = Number.isInteger(id) && id > 0 ? String(id) : "";
+          const amount = (Number(order.total_paise || 0) / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+          return `<div class="order-ticket" data-pending-order="${safeId}" style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">` +
+            `<div><strong>${esc(order.order_number || safeId)}</strong> · ₹${amount}` +
+            (order.customer_name ? ` · ${esc(order.customer_name)}` : "") + `</div>` +
+            `<div style="display:flex;gap:8px"><button class="btn btn-primary" type="button" data-confirm-payment="${safeId}">Confirm payment</button>` +
+            `<button class="btn btn-secondary" type="button" data-reject-payment="${safeId}">Reject</button></div></div>`;
+        }).join("") + `</div>`;
+    } catch (_) {}
+  }
+
+  pendingSection?.addEventListener("click", async (event) => {
+    const confirmBtn = event.target.closest("[data-confirm-payment]");
+    const rejectBtn = event.target.closest("[data-reject-payment]");
+    if (confirmBtn) {
+      const id = confirmBtn.dataset.confirmPayment;
+      confirmBtn.disabled = true;
+      try {
+        await trayApi.post(`/kitchen/orders/${id}/confirm-payment`, {});
+        trayNotify("UPI payment confirmed.");
+        await Promise.all([load(), loadPendingConfirmations()]);
+      } catch (error) {
+        confirmBtn.disabled = false;
+        trayNotify(errorMessage(error));
+      }
+    } else if (rejectBtn) {
+      const id = rejectBtn.dataset.rejectPayment;
+      const reason = window.prompt("Reason for rejecting this UPI payment claim:", "UTR not found in bank statement");
+      if (reason === null) return;
+      rejectBtn.disabled = true;
+      try {
+        await trayApi.post(`/kitchen/orders/${id}/reject-payment`, { reason: reason.trim() || "Payment not received" });
+        trayNotify("UPI payment rejected.");
+        await Promise.all([load(), loadPendingConfirmations()]);
+      } catch (error) {
+        rejectBtn.disabled = false;
+        trayNotify(errorMessage(error));
+      }
+    }
+  });
+
   document.getElementById("logout").addEventListener("click", async () => {
     const button = document.getElementById("logout");
     button.disabled = true;
@@ -150,9 +206,16 @@
     }
   });
 
-  load();
-  if (!demoMode) {
-    const poll = setInterval(load, 15000);
-    window.addEventListener("pagehide", () => clearInterval(poll));
-  }
+    if (!demoMode) {
+      trayAuth.currentUser().then((res) => {
+        const staffNameEl = document.getElementById("staff-name");
+        if (staffNameEl && res?.data?.name) staffNameEl.textContent = res.data.name;
+      }).catch(() => {});
+    }
+    load();
+    loadPendingConfirmations();
+    if (!demoMode) {
+      const poll = setInterval(() => { load(); loadPendingConfirmations(); }, 15000);
+      window.addEventListener("pagehide", () => clearInterval(poll));
+    }
 })();

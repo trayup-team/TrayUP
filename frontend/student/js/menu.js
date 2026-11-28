@@ -324,12 +324,18 @@
   }
 
   function getCart() {
-    return trayStorage.get("trayup-cart", []);
+    return typeof trayStorage.getCart === "function"
+      ? trayStorage.getCart()
+      : trayStorage.get("trayup-cart", []);
   }
 
   function saveCart(cart) {
-    trayStorage.set("trayup-cart", cart);
+    const saved = trayStorage.set("trayup-cart", cart);
     renderCart();
+    if (!saved && window.trayNotify) {
+      window.trayNotify("Could not save your tray in browser storage.");
+    }
+    return saved;
   }
 
   function renderCart() {
@@ -386,8 +392,8 @@
       const change = quantityButton ? Number(quantityButton.dataset.cardQty) : 1;
       if (item) item.qty += change;
       else if (change > 0) cart.push({ ...product, qty: change });
-      saveCart(cart.filter((entry) => entry.qty > 0));
-      if (change > 0 && window.trayNotify) window.trayNotify("Good choice! Added to your tray.");
+      const saved = saveCart(cart.filter((entry) => entry.qty > 0));
+      if (saved && change > 0 && window.trayNotify) window.trayNotify("Good choice! Added to your tray.");
       return;
     }
   });
@@ -625,4 +631,28 @@
   renderHero();
   renderCatalog();
   renderCart();
+
+  if (window.trayCatalog?.list) {
+    window.trayCatalog.list().then((liveItems) => {
+      if (!Array.isArray(liveItems) || !liveItems.length) return;
+      const demoById = new Map((window.trayDemoData?.products || []).map((item) => [Number(item.id), item]));
+      const demoByName = new Map((window.trayDemoData?.products || []).map((item) => [String(item.name || "").toLowerCase(), item]));
+      catalog = liveItems.map((live, index) => {
+        const fallback = demoById.get(Number(live.id)) || demoByName.get(String(live.name || "").toLowerCase()) || {};
+        return {
+          ...fallback,
+          ...live,
+          image: live.image || fallback.image || "",
+          description: live.description || fallback.description || "",
+          isFeatured: Boolean(live.isFeatured ?? fallback.isFeatured ?? fallback.isPopular ?? (index < 6)),
+        };
+      });
+      if (!catalog.some((item) => item.isFeatured && item.isAvailable)) {
+        catalog.slice(0, 6).forEach((item) => { if (item.isAvailable) item.isFeatured = true; });
+      }
+      renderCategoryRail();
+      renderHero();
+      renderCatalog();
+    }).catch(() => {});
+  }
 })();

@@ -129,9 +129,9 @@ class Config:
     RATELIMIT_ENABLED = True
     # For production with multiple workers/instances, configure a shared Redis store.
     RATELIMIT_STORAGE_URI = os.getenv("RATELIMIT_STORAGE_URI", "memory://")
-    RATELIMIT_ALLOW_MEMORY = (
-        os.getenv("RATELIMIT_ALLOW_MEMORY", os.getenv("RENDER", "false")).lower() == "true"
-    )
+    # Off by default everywhere. Render sets RENDER=true on every service, so a default keyed to
+    # that variable would silently allow process-local rate limits in production.
+    RATELIMIT_ALLOW_MEMORY = os.getenv("RATELIMIT_ALLOW_MEMORY", "false").lower() == "true"
     REGISTER_RATE_LIMIT = os.getenv("REGISTER_RATE_LIMIT", "20 per hour; 100 per day")
 
     # Trust only the configured reverse-proxy count when interpreting forwarded client headers.
@@ -147,17 +147,10 @@ class Config:
     RAZORPAY_KEY_SECRET = os.getenv("RAZORPAY_KEY_SECRET", "")
     RAZORPAY_WEBHOOK_SECRET = os.getenv("RAZORPAY_WEBHOOK_SECRET", "")
 
-    _on_render = os.getenv("RENDER", "false").lower() == "true"
-    CANTEEN_LATITUDE = (
-        float(os.environ["CANTEEN_LATITUDE"])
-        if os.getenv("CANTEEN_LATITUDE")
-        else (0.0 if _on_render else None)
-    )
-    CANTEEN_LONGITUDE = (
-        float(os.environ["CANTEEN_LONGITUDE"])
-        if os.getenv("CANTEEN_LONGITUDE")
-        else (0.0 if _on_render else None)
-    )
+    # No default location. A missing value is None, and production refuses to start (see
+    # validate_runtime_settings). Defaulting to 0.0, 0.0 would put the geofence in the ocean.
+    CANTEEN_LATITUDE = float(os.environ["CANTEEN_LATITUDE"]) if os.getenv("CANTEEN_LATITUDE") else None
+    CANTEEN_LONGITUDE = float(os.environ["CANTEEN_LONGITUDE"]) if os.getenv("CANTEEN_LONGITUDE") else None
     PRESENCE_REQUIRED = os.getenv("PRESENCE_REQUIRED", "false").lower() == "true"
     PRESENCE_RADIUS_METERS = _positive_int_env("PRESENCE_RADIUS_METERS", 100)
     PRESENCE_MAX_ACCURACY_METERS = _positive_int_env("PRESENCE_MAX_ACCURACY_METERS", 75)

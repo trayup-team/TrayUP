@@ -2,7 +2,9 @@
   document.getElementById("app-header").innerHTML = trayComponents.header("My Orders");
   const target = document.getElementById("tracking");
   const products = window.trayDemoData.products;
+  const targetOrderId = new URLSearchParams(window.location.search).get("order_id");
   const ordersById = new Map();
+  const collectionTokens = new Map();
   let orders = [];
   let currentPage = 0;
   let hasNextPage = false;
@@ -103,9 +105,12 @@
       const placedDate = order.createdAt || order.created_at;
       const canReorder = !orderCancelled &&
         items.length > 0 && items.every((item) => item.productId != null);
+      const isTargetOrder = Boolean(targetOrderId && (String(order.id) === String(targetOrderId) || String(order.order_number) === String(targetOrderId)));
+      const isReadyForPickup = statusKey === "ready" && order.id != null;
+      const tokenValue = collectionTokens.get(String(order.id));
 
       return `
-        <article class="order-card" data-order="${safeKey}">
+        <article class="order-card${isTargetOrder ? " is-highlighted" : ""}" data-order="${safeKey}">
           <div class="order-card-header">
             <div class="order-card-heading">
               <strong class="receipt-order-number">Receipt ${safeNumber}</strong>
@@ -114,6 +119,12 @@
             <span class="status order-status ${statusClass(status)}">${escapeHtml(status)}</span>
           </div>
           ${orderCancelled || orderPendingPayment ? "" : renderOrderProgress(statusKey)}
+          ${isReadyForPickup ? `
+            <div class="collection-code-box" data-collection-box="${escapeHtml(String(order.id))}">
+              ${tokenValue
+                ? `<strong>Collection code: <code>${escapeHtml(tokenValue)}</code></strong><p>Show this collection code at the canteen counter scanner to pick up your order.</p>`
+                : `<button class="btn btn-primary" type="button" data-show-collection="${escapeHtml(String(order.id))}">Show collection code</button>`}
+            </div>` : ""}
           <div class="order-meta">
             ${placedDate ? `<span><strong>Placed</strong> ${escapeHtml(new Date(placedDate).toLocaleString())}</span>` : ""}
             <span><strong>Payment</strong> ${escapeHtml(paymentMethodLabel)} · ${escapeHtml(paymentStatusLabel)}</span>
@@ -143,11 +154,11 @@
               </div>
             ` : ""}
           </div>
-          <div class="order-details" hidden>
+          <div class="order-details" ${isTargetOrder ? "" : "hidden"}>
             ${placedDate ? `Placed ${escapeHtml(new Date(placedDate).toLocaleString())} · ` : ""}Payment status ${escapeHtml(paymentStatusLabel)} · Order total ₹${total.toLocaleString("en-IN")}
           </div>
           <div class="order-card-actions">
-            <button class="btn btn-secondary" type="button" data-view="${safeKey}" aria-expanded="false">View Details</button>
+            <button class="btn btn-secondary" type="button" data-view="${safeKey}" aria-expanded="${isTargetOrder ? "true" : "false"}">${isTargetOrder ? "Hide Details" : "View Details"}</button>
             <button class="btn btn-primary" type="button" data-reorder="${safeKey}" ${canReorder ? "" : "disabled"}>Reorder</button>
           </div>
         </article>`;
@@ -235,6 +246,26 @@
       return;
     }
 
+    const showCollection = event.target.closest("[data-show-collection]");
+    if (showCollection) {
+      const id = showCollection.dataset.showCollection;
+      showCollection.disabled = true;
+      trayApi.get(`/orders/${encodeURIComponent(id)}/collection-qr`).then((res) => {
+        const token = res?.data?.qr_payload?.token || res?.data?.token;
+        if (token) {
+          collectionTokens.set(String(id), token);
+          renderOrders();
+        } else {
+          showCollection.disabled = false;
+          trayNotify("Collection code is not available yet.");
+        }
+      }).catch((err) => {
+        showCollection.disabled = false;
+        trayNotify(err.message || "Could not load collection code.");
+      });
+      return;
+    }
+
     const view = event.target.closest("[data-view]");
     const reorder = event.target.closest("[data-reorder]");
     if (view) {
@@ -246,7 +277,9 @@
     if (reorder) {
       const order = ordersById.get(reorder.dataset.reorder);
       if (!order) return;
-      const cart = trayStorage.get("trayup-cart", []);
+      const cart = typeof trayStorage.getCart === "function"
+        ? trayStorage.getCart()
+        : trayStorage.get("trayup-cart", []);
       (order.items || []).forEach((entry) => {
         const entryName = entry.item_name || entry.name || entry.menu_item_name || "";
         const product = entryName
@@ -258,7 +291,10 @@
         if (existing) existing.qty += quantity;
         else cart.push({ ...product, vegetarian: product.isVeg, available: product.isAvailable, qty: quantity });
       });
-      trayStorage.set("trayup-cart", cart);
+      if (!trayStorage.set("trayup-cart", cart)) {
+        trayNotify("Could not save items to your cart.");
+        return;
+      }
       trayNotify("Items added to your cart");
       window.location.href = "../student/cart.html";
     }

@@ -121,7 +121,7 @@ def recovery_code():
         return _invalid_json()
 
     identifier = classify_identifier(payload.get("identifier"))
-    if identifier is None or identifier[0] != "email":
+    if identifier is None:
         return error_response("RECOVERY_CODE_INVALID", recovery_service.GENERIC_RECOVERY_MESSAGE, 400)
     try:
         token = recovery_service.consume_recovery_code(identifier[1], payload.get("code"))

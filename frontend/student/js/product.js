@@ -144,7 +144,9 @@
   document.querySelector("[data-gallery-next]").addEventListener("click", () => updateGallery(activeImage + 1));
 
   function getCart() {
-    return trayStorage.get("trayup-cart", []);
+    return typeof trayStorage.getCart === "function"
+      ? trayStorage.getCart()
+      : trayStorage.get("trayup-cart", []);
   }
 
   function addProductToCart() {
@@ -152,20 +154,26 @@
     const existing = cart.find((item) => item.id === product.id);
     if (existing) existing.qty += 1;
     else cart.push({ ...product, qty: 1 });
-    trayStorage.set("trayup-cart", cart);
-    const count = cart.reduce((sum, item) => sum + Number(item.qty || 0), 0);
+    const saved = trayStorage.set("trayup-cart", cart);
+    const count = getCart().reduce((sum, item) => sum + Number(item.qty || 0), 0);
     document.getElementById("cart-count").textContent = count;
-    return cart;
+    return saved;
   }
 
   function addProduct() {
     if (!product.isAvailable) return;
-    addProductToCart();
+    if (!addProductToCart()) {
+      trayNotify("Could not save your cart in browser storage.");
+      return;
+    }
     trayNotify(`${product.name} added to your cart`);
   }
   function orderProduct() {
     if (!product.isAvailable) return;
-    addProductToCart();
+    if (!addProductToCart()) {
+      trayNotify("Could not save your cart in browser storage.");
+      return;
+    }
     window.location.href = "./checkout.html";
   }
   document.getElementById("add-product").addEventListener("click", addProduct);
@@ -214,4 +222,24 @@
   document.querySelector("[data-related-next]").addEventListener("click", () => {
     relatedTrack.scrollBy({ left: relatedTrack.clientWidth * .8, behavior: "smooth" });
   });
+
+  if (window.trayCatalog?.get) {
+    window.trayCatalog.get(productId).then((liveItem) => {
+      if (!liveItem) return;
+      product.name = liveItem.name || product.name;
+      product.price = liveItem.price ?? product.price;
+      product.isAvailable = liveItem.isAvailable;
+      if (liveItem.description) product.description = liveItem.description;
+      document.getElementById("product-name").textContent = product.name;
+      document.getElementById("breadcrumb-name").textContent = product.name;
+      document.getElementById("product-description").textContent = product.description;
+      document.getElementById("product-price").textContent = `₹${Number(product.price).toLocaleString("en-IN")}`;
+      document.getElementById("mobile-product-price").textContent = `₹${Number(product.price).toLocaleString("en-IN")}`;
+      document.getElementById("product-availability").textContent =
+        `${product.isVeg ? "Vegetarian" : "Non-vegetarian"} · ${product.isAvailable ? "Listed on menu" : "Currently unavailable"}`;
+      ["add-product", "order-product", "mobile-add-product", "mobile-order-product"].forEach((id) => {
+        document.getElementById(id).disabled = !product.isAvailable;
+      });
+    }).catch(() => {});
+  }
 })();

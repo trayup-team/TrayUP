@@ -88,7 +88,7 @@ box.add(new THREE.Mesh(new THREE.BoxGeometry(1.8,1,1.8),mChoc));
 [.3,-.3].forEach(y=>{const b=new THREE.Mesh(new THREE.BoxGeometry(1.84,.08,1.84),mGold);b.position.y=y;box.add(b)});
 const lc=document.createElement('canvas');lc.width=lc.height=256;{const g=lc.getContext('2d');g.strokeStyle='#e6bc63';g.fillStyle='#e6bc63';g.lineWidth=5;
  g.beginPath();g.arc(128,128,96,0,7);g.stroke();g.lineWidth=1.5;g.beginPath();g.arc(128,128,84,0,7);g.stroke();
- g.font='700 74px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillText('S&O',128,134)}
+ g.font='700 68px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillText('TUP',128,134)}
 const label=new THREE.Mesh(new THREE.PlaneGeometry(.78,.78),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(lc),transparent:true}));label.position.z=.905;box.add(label);
 const lid=new THREE.Group();lid.position.set(0,.5,-.9);box.add(lid);
 const lm=new THREE.Mesh(new THREE.BoxGeometry(1.9,.14,1.9),mChoc);lm.position.set(0,.07,.95);lid.add(lm);
@@ -151,12 +151,12 @@ new ResizeObserver(resize).observe(stage);resize();
 
 /* ---------- Exploded burger: layers, labels, info card ---------- */
 const DATA=[
-['Bottom Bun','Butter-toasted brioche heel. Toasted on the flat top so it holds the juices without going soggy.',[['Bread','Potato brioche'],['Finish','Clarified butter'],['Role','Foundation']]],
-['Wagyu Patty','Hand-formed smoked wagyu, seared hard for a caramelised crust, then finished over oak smoke.',[['Cut','Wagyu chuck and brisket'],['Weight','180 g'],['Cook','Medium']]],
+['Bottom Bun','Butter-toasted brioche heel. Toasted on the flat top so it holds the sauces without going soggy.',[['Bread','Potato brioche'],['Finish','Clarified butter'],['Role','Foundation']]],
+['Crisp Veg Patty','Spiced potato, green peas and herb patty, seared golden for a crunchy crust.',[['Base','Potato & peas'],['Weight','150 g'],['Style','Campus favourite']]],
 ['Aged Cheddar','Slow-melted under a steam dome so it drapes over the patty and binds the layers together.',[['Age','18 months'],['Flavour','Nutty and sharp'],['Role','Richness']]],
 ['Butterhead Lettuce','Crisp and cold, a fresh contrast to the warm patty and a barrier that protects the bun.',[['Source','Local farm'],['Served','Chilled'],['Role','Crunch']]],
 ['Vine Tomato','A thick slice seasoned with flaky salt, adding sweetness and the acidity that lifts the richness.',[['Cut','6 mm slice'],['Seasoning','Sea salt'],['Role','Acidity']]],
-['Sesame Brioche Bun','Glazed with egg wash and topped with toasted sesame for aroma, shine and a gentle crown.',[['Topping','Toasted sesame'],['Glaze','Egg wash'],['Role','Crown']]]];
+['Sesame Brioche Bun','Glazed and topped with toasted sesame for aroma, shine and a gentle crown.',[['Topping','Toasted sesame'],['Finish','Golden glaze'],['Role','Crown']]]];
 const EX=[-.55,-.2,.15,.5,.85,1.35],C=[.12,.16,.32,.38,.47,.85];
 const seeds=bi.children.filter(o=>o.material===mSes);
 const LAY=[[bb],[patty],[cheese],[lettuce],[tom],[tb,...seeds]].map((a,i)=>{const g=new THREE.Group();g.userData.i=i;bi.add(g);a.forEach(o=>g.add(o));return{g,s:0,r:0}});

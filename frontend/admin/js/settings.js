@@ -10,7 +10,12 @@
   let account = null;
   let formErrors = {};
   let statusErrors = {};
+  let accountErrors = {};
   let notice = null;
+
+  function unwrapSettings(response) {
+    return response?.settings || response?.data?.settings || response?.data || response;
+  }
 
   function detailsForm() {
     const field = (label, input, key, hint) => ui.el("label", { class: "ui-field" }, [
@@ -59,7 +64,8 @@
       ]),
       ui.el("div", { class: "ui-row-actions", style: "margin-top:12px" }, [
         ui.el("button", { class: "btn btn-secondary", id: "revoke-sessions", type: "button", text: "Sign out other sessions" })
-      ])
+      ]),
+      accountErrors.body ? ui.el("div", { class: "ui-error", style: "margin-top:8px", text: accountErrors.body }) : null
     ]);
   }
 
@@ -83,7 +89,7 @@
   async function load() {
     try {
       const response = await trayApi.get("/admin/canteen/settings");
-      settings = response.settings || response.data || response;
+      settings = unwrapSettings(response);
       render();
     } catch (error) {
       root.replaceChildren(ui.header("Canteen settings"), ui.errorNotice(error));
@@ -104,11 +110,12 @@
     formErrors = {};
     const data = new FormData(form);
     try {
-      settings = await trayApi.patch("/admin/canteen/settings", {
+      const response = await trayApi.patch("/admin/canteen/settings", {
         canteen_name: String(data.get("canteen_name") || ""),
         opens_at: String(data.get("opens_at") || ""),
         closes_at: String(data.get("closes_at") || "")
       });
+      settings = unwrapSettings(response);
       say("Name and hours saved", "ok");
     } catch (error) {
       formErrors = ui.fieldErrors(error);
@@ -126,7 +133,7 @@
     try {
       await trayApi.patch("/admin/canteen/status", body);
       // The status endpoint returns only the ordering fields, so reload the full settings.
-      settings = await trayApi.get("/admin/canteen/settings");
+      settings = unwrapSettings(await trayApi.get("/admin/canteen/settings"));
       say(wantOpen ? "Students can order again." : "Ordering is closed for students.", "ok");
     } catch (error) {
       statusErrors = ui.fieldErrors(error);
@@ -144,6 +151,7 @@
   });
 
   async function saveAccountChange(form, path, message) {
+    accountErrors = {};
     const data = Object.fromEntries(new FormData(form));
     try {
       await trayApi.post(path, data);
@@ -151,8 +159,8 @@
       account = (await trayApi.get("/account")).data;
       say(message, "ok");
     } catch (error) {
-      formErrors = ui.fieldErrors(error);
-      if (!Object.keys(formErrors).length) formErrors = { body: ui.describeError(error).text };
+      const details = ui.fieldErrors(error);
+      accountErrors = { body: Object.values(details)[0] || ui.describeError(error).text };
       render();
     }
   }

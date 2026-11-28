@@ -1,7 +1,9 @@
 (function () {
   document.getElementById("app-header").innerHTML = trayComponents.header();
 
-  let cart = trayStorage.get("trayup-cart", []);
+  let cart = typeof trayStorage.getCart === "function"
+    ? trayStorage.getCart()
+    : trayStorage.get("trayup-cart", []);
   if (!cart.length) {
     document.getElementById("checkout-empty-state").hidden = false;
     document.getElementById("checkout-layout").hidden = true;
@@ -275,6 +277,13 @@
         }
         const fingerprint = checkoutFingerprint(details);
         idempotencyKey = idempotencyKeyFor(fingerprint);
+        const orderHeaders = { "Idempotency-Key": idempotencyKey };
+        try {
+          const presenceSession = JSON.parse(window.sessionStorage.getItem("trayup-presence-session") || "null");
+          if (presenceSession && typeof presenceSession.token === "string" && presenceSession.token) {
+            orderHeaders["X-Presence-Session"] = presenceSession.token;
+          }
+        } catch (_) {}
         const response = await trayApi.post("/orders", {
           items: cart.map((item) => ({ menu_item_id: item.id, quantity: item.qty })),
           customer_name: details.name,
@@ -282,7 +291,7 @@
           instructions: details.instructions,
           payment_method: details.paymentMethod,
           initiate_upi: true
-        }, { headers: { "Idempotency-Key": idempotencyKey } });
+        }, { headers: orderHeaders });
         serverOrder = response.data;
         renderServerOrder(serverOrder);
       }
