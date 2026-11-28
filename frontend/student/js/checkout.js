@@ -84,7 +84,6 @@
   // The server order for this checkout. Once it exists, retrying payment reuses it instead of
   // creating another order.
   let serverOrder = null;
-  let orderDetails = null;
   // Sent as Idempotency-Key. Kept across retries until the order is created, so a double tap or
   // a dropped response cannot create two orders.
   let idempotencyKey = null;
@@ -95,6 +94,35 @@
     const bytes = new Uint8Array(16);
     window.crypto.getRandomValues(bytes);
     return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  }
+
+  function checkoutFingerprint(details) {
+    const digits = details.phone.replace(/\D/g, "");
+    const phone = digits.length === 10 ? `+91${digits}` : details.phone;
+    return JSON.stringify([cart.map((item) => [Number(item.id), Number(item.qty)]), details.name, phone, details.instructions]);
+  }
+
+  function idempotencyKeyFor(fingerprint) {
+    const stored = JSON.parse(window.sessionStorage.getItem("trayup-checkout-key") || "null");
+    if (stored?.fingerprint === fingerprint && typeof stored.key === "string" && stored.key) {
+      return stored.key;
+    }
+    const key = newIdempotencyKey();
+    window.sessionStorage.setItem("trayup-checkout-key", JSON.stringify({ key, fingerprint }));
+    return key;
+  }
+
+  async function cartMatchesLiveMenu() {
+    const response = await trayApi.get("/menu");
+    const menuItems = response?.items || response?.data?.items;
+    if (!Array.isArray(menuItems)) throw new Error("Could not verify the live menu. Please try again.");
+    return cart.every((item) => {
+      const liveItem = menuItems.find((entry) => Number(entry.id) === Number(item.id));
+      if (!liveItem || liveItem.is_available === false) return false;
+      if (String(liveItem.name || "").trim().toLowerCase() !== String(item.name || "").trim().toLowerCase()) return false;
+      return !Number.isFinite(Number(liveItem.price_paise)) ||
+        Number(liveItem.price_paise) === Math.round(Number(item.price) * 100);
+    });
   }
 
   function updateSubmitButton() {
@@ -141,25 +169,9 @@
     if (phoneValidationRequested || !phoneError.hidden) validatePhone(true);
   });
 
-  function completeOrder(order, details) {
-    const saved = {
-      success: true,
-      data: {
-        order_number: order.order_number,
-        order_status: order.order_status,
-        payment_status: order.payment_status,
-        payment_method: details.paymentMethod,
-        payment_provider: details.paymentProvider,
-        total_paise: order.total_paise,
-        items: cart,
-        instructions: details.instructions,
-        student_name: details.name,
-        phone_number: details.phone,
-        created_at: order.created_at
-      }
-    };
+  function completeOrder(order) {
     trayStorage.remove("trayup-cart");
-    trayStorage.set("trayup-last-order", saved);
+    window.sessionStorage.removeItem("trayup-checkout-key");
     const params = new URLSearchParams();
     if (order.id != null) params.set("order_id", String(order.id));
     if (order.order_number) params.set("receipt", String(order.order_number));
@@ -204,10 +216,13 @@
       return;
     } else if (error.code === "ORDER_EXPIRED" || error.code === "ORDER_NOT_PAYABLE_REFUND_REQUIRED") {
       serverOrder = null;
-      orderDetails = null;
       renderEstimate();
       trayNotify(error.message);
-    } else trayNotify(error.message || "The order could not be placed");
+      window.sessionStorage.removeItem("trayup-checkout-key");
+    } else {
+      if (error.code === "ORDER_CANCELLED") window.sessionStorage.removeItem("trayup-checkout-key");
+      trayNotify(error.message || "The order could not be placed");
+    }
 
     setBusy(false);
   }
@@ -215,6 +230,12 @@
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (submitting) return;
+
+    const selectedPaymentMethod = form.querySelector('input[name="payment_method"]:checked');
+    if (selectedPaymentMethod && selectedPaymentMethod.value !== "upi") {
+      trayNotify("Only UPI payment is supported.");
+      return;
+    }
 
     const name = nameInput.value.trim();
     const phone = phoneInput.value.trim();
@@ -247,16 +268,28 @@
     setBusy(true, "Opening payment…");
     try {
       if (!serverOrder) {
-        idempotencyKey = idempotencyKey || newIdempotencyKey();
+        if (!await cartMatchesLiveMenu()) {
+          trayNotify("One or more items are not on the live menu. Refresh your cart.");
+          setBusy(false);
+          return;
+        }
+        const fingerprint = checkoutFingerprint(details);
+        idempotencyKey = idempotencyKeyFor(fingerprint);
         const response = await trayApi.post("/orders", {
           items: cart.map((item) => ({ menu_item_id: item.id, quantity: item.qty })),
+          customer_name: details.name,
+          customer_phone: details.phone,
+          instructions: details.instructions,
+          payment_method: details.paymentMethod,
           initiate_upi: true
         }, { headers: { "Idempotency-Key": idempotencyKey } });
         serverOrder = response.data;
-        idempotencyKey = null;
         renderServerOrder(serverOrder);
       }
-      orderDetails = details;
+      if (["paid", "captured", "completed", "success"].includes(String(serverOrder.payment_status || "").toLowerCase())) {
+        completeOrder(serverOrder);
+        return;
+      }
       setCheckoutStep(2);
 
       if (serverOrder.upi_payment) {
@@ -285,11 +318,7 @@
     paymentMessage.textContent = "Submitting your payment claim…";
     try {
       const response = await trayPayment.submitUpiClaim(serverOrder.id, utrNumber);
-      completeOrder({ ...serverOrder, ...response.data }, {
-        ...orderDetails,
-        paymentMethod: "upi",
-        paymentProvider: "UPI / Soundbox"
-      });
+      completeOrder({ ...serverOrder, ...response.data });
     } catch (error) {
       paymentMessage.textContent = error.message || "Could not submit the payment claim.";
       claimButton.disabled = false;
@@ -323,7 +352,6 @@
 
     if (serverOrder) {
       serverOrder = null;
-      orderDetails = null;
       idempotencyKey = null;
       paymentPanel.hidden = true;
       submitButton.hidden = false;

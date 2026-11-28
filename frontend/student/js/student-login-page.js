@@ -296,12 +296,9 @@
    <ul class="rq" id="rq"><li data-r="len">At least 8 characters</li><li data-r="l">A letter</li><li data-r="n">A number</li><li data-r="m">Both passwords match</li></ul>${BTN('Reset password')}<p class="msg" id="np-msg" role="alert"></p></form></div>
   <div class="view" id="v-alt"><button class="back" type="button" data-view="v-forgot">← Back</button><h1 class="sm">Recover your account.</h1><p class="sub">Choose how you’d like to prove it’s you.</p>
    <button class="oc" data-view="v-code">Use a backup recovery code<small>One-time code you saved earlier</small></button>
-   <button class="oc" data-view="v-device">Recover through a trusted device<small>Use a device where you’re already signed in</small></button>
    <button class="oc" data-view="v-support">Contact support<small>Send a recovery request for manual review</small></button></div>
   <div class="view" id="v-code"><form id="f-code" novalidate><button class="back" type="button" data-view="v-alt">← Back</button><h1 class="sm">Backup code.</h1><p class="sub">Each code works only once.</p>
    ${F('rc-id','Mobile number','Enter your registered mobile number','tel')}${F('rc-code','Recovery code','Enter your recovery code')}${BTN('Continue')}<p class="msg" id="rc-msg" role="alert"></p></form></div>
-  <div class="view" id="v-device"><button class="back" type="button" data-view="v-alt">← Back</button><h1 class="sm">Trusted device.</h1>
-   <p class="sub">Open the app on a device where you’re already signed in, go to Settings → Security → Change password, and confirm with your current password plus a fresh verification code. We never trust a device from a browser cookie alone.</p></div>
   <div class="view" id="v-support"><form id="f-support" novalidate><button class="back" type="button" data-view="v-alt">← Back</button><h1 class="sm">Contact support.</h1><p class="sub">Submitting this doesn’t change your account. We verify ownership first.</p>
    ${F('sp-name','Full name','Your full name')}${F('sp-id','Registered mobile number','Enter your registered mobile number','tel')}${F('sp-mail','Contact email for updates','Where we can reach you')}
    ${F('sp-created','Approx. account creation date','e.g. March 2025')}${F('sp-last','Approx. last successful login','e.g. last month')}${TA('sp-reason','Why did you lose access?','Tell us what happened')}${TA('sp-extra','Anything else that can help (optional)','Devices used, past payments, etc.')}
@@ -314,14 +311,18 @@
 
   const post = async (url, body) => {
     try { const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify(body) });
-      const j = await r.json().catch(() => ({})); return r.ok ? { ok: true, ...j } : { error: j.error || 'Something went wrong. Please try again.' };
+      const j = await r.json().catch(() => ({})); return r.ok ? { ok: true, ...j, ...(j.data || {}) } : { error: j.message || (typeof j.error === 'string' ? j.error : 'Something went wrong. Please try again.') };
     } catch (e) { return { error: 'Can’t reach the server. Check your connection.' }; } };
 
   function parseMobile(v) { v = v.trim();
     if (!/^\+?[()\d\s-]+$/.test(v)) return null;
     let d = v.replace(/\D/g, ''); if (d.length === 12 && d.startsWith('91')) d = d.slice(2); if (d.length === 11 && d[0] === '0') d = d.slice(1);
     return /^[6-9]\d{9}$/.test(d) ? { type: 'mobile', value: '+91' + d } : null; }
-  function parseId(v) { return parseMobile(v); }
+  function parseId(v) {
+    const value = v.trim();
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value)) return { type: 'email', value: value.toLowerCase() };
+    return parseMobile(value);
+  }
   const EYE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
   $$('.eye[data-for]').forEach(b => { b.innerHTML = EYE; b.addEventListener('click', () => { const i = $('#' + b.dataset.for), sh = i.type === 'password';
     i.type = sh ? 'text' : 'password'; b.setAttribute('aria-pressed', sh); b.setAttribute('aria-label', sh ? 'Hide password' : 'Show password'); }); });

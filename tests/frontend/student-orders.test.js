@@ -132,15 +132,15 @@ describe("checkout sends the typed details to the server", () => {
   const submit = (p) => p.doc.getElementById("checkout-form").dispatchEvent(new p.win.Event("submit", { cancelable: true, bubbles: true }));
   const orderPosts = (p) => p.calls.filter((c) => c.method === "POST" && c.path.endsWith("/api/orders"));
   const created = { status: 201, body: { success: true, message: "", data: { id: 7, order_number: "TU2611270001", total_paise: 2000, order_status: "pending_payment", payment_status: "pending", items: [] } } };
-  const mockSuccessfulPayment = (p) => {
-    p.win.trayPayment.pay = async () => ({ data: { payment_status: "paid", order_status: "received" } });
+  const paymentRoutes = {
+    "POST /api/payments/upi/initiate": { status: 200, body: { success: true, data: { amount_paise: 2000, order_number: "TU2611270001", upi_uri: "upi://pay" } } },
+    "POST /api/payments/upi/submit-claim": { status: 200, body: { success: true, data: { payment_status: "awaiting_confirmation", order_status: "pending_payment" } } },
   };
 
   test("the order request carries the name, phone and instructions", async () => {
     const p = await load({ page: "student/checkout.html", url: "/student/checkout.html", local: { "trayup-cart": CART }, routes: { ...liveMenu, "POST /api/orders": created } });
     await settle();
     fill(p);
-    mockSuccessfulPayment(p);
     submit(p);
     await settle(); await settle();
 
@@ -151,17 +151,20 @@ describe("checkout sends the typed details to the server", () => {
     assert.deepEqual(body.items, [{ menu_item_id: 1, quantity: 2 }]);
   });
 
-  test("a verified online payment goes to its confirmation page by id, and the cart is cleared", async () => {
-    const p = await load({ page: "student/checkout.html", url: "/student/checkout.html", local: { "trayup-cart": CART }, routes: { ...liveMenu, "POST /api/orders": created } });
+  test("a submitted UPI claim goes to order confirmation by id and clears the cart", async () => {
+    const p = await load({ page: "student/checkout.html", url: "/student/checkout.html", local: { "trayup-cart": CART }, routes: { ...liveMenu, ...paymentRoutes, "POST /api/orders": created } });
     await settle();
     fill(p);
-    mockSuccessfulPayment(p);
     submit(p);
+    await settle(); await settle();
+    p.doc.getElementById("utr-number").value = "123456789012";
+    p.doc.getElementById("submit-payment-claim").click();
     await settle(); await settle();
 
     assert.ok(p.navigations.length > 0, "the page moves on to the confirmation");
     assert.equal(p.win.localStorage.getItem("trayup-last-order"), null, "no copy of the order is stored in the browser");
     assert.equal(p.win.localStorage.getItem("trayup-cart"), null, "the cart is cleared");
+    assert.equal(p.calls.filter((call) => call.path === "/api/payments/upi/submit-claim").length, 1);
   });
 
   test("cash payment is not offered and cannot create an order", async () => {
@@ -169,8 +172,6 @@ describe("checkout sends the typed details to the server", () => {
     await settle();
     fill(p);
     assert.equal(p.doc.querySelector('input[name="payment_method"][value="cash"]'), null);
-    const online = p.doc.querySelector('input[name="payment_method"][value="razorpay"]');
-    online.checked = false;
     const unsupported = p.doc.createElement("input");
     unsupported.type = "radio"; unsupported.name = "payment_method"; unsupported.value = "cash"; unsupported.checked = true;
     p.doc.getElementById("checkout-form").appendChild(unsupported);
@@ -198,7 +199,6 @@ describe("checkout sends the typed details to the server", () => {
       session: { "trayup-checkout-key": first.win.sessionStorage.getItem("trayup-checkout-key") }, routes });
     await settle();
     fill(second, "Ravi");
-    mockSuccessfulPayment(second);
     submit(second);
     await settle(); await settle();
 
@@ -217,10 +217,6 @@ describe("a paid-out or expired order is not reused under its key", () => {
   };
   const submit = (p) => p.doc.getElementById("checkout-form").dispatchEvent(new p.win.Event("submit", { cancelable: true, bubbles: true }));
   const orderPosts = (p) => p.calls.filter((c) => c.method === "POST" && c.path.endsWith("/api/orders"));
-  const mockSuccessfulPayment = (p) => {
-    p.win.trayPayment.pay = async () => ({ data: { payment_status: "paid", order_status: "received" } });
-  };
-
   test("after ORDER_CANCELLED the next submit sends a new key and creates a new order", async () => {
     let attempt = 0;
     const routes = {
@@ -232,21 +228,20 @@ describe("a paid-out or expired order is not reused under its key", () => {
         }
         return { status: 201, body: { success: true, message: "", data: { id: 8, order_number: "TU2611270002", total_paise: 2000, order_status: "pending_payment", payment_status: "pending", items: [] } } };
       },
+      "POST /api/payments/upi/initiate": { status: 200, body: { success: true, data: { amount_paise: 2000, order_number: "TU2611270002", upi_uri: "upi://pay" } } },
     };
     const p = await load({ page: "student/checkout.html", url: "/student/checkout.html", local: { "trayup-cart": CART }, routes });
     await settle();
     fill(p);
-    mockSuccessfulPayment(p);
     submit(p);
     await settle(); await settle();
     const firstKey = orderPosts(p)[0].headers["Idempotency-Key"];
     assert.match(text(p.doc), /This order was cancelled/);
 
-    mockSuccessfulPayment(p);
     submit(p);
     await settle(); await settle();
     const secondKey = orderPosts(p)[1].headers["Idempotency-Key"];
     assert.notEqual(secondKey, firstKey, "the cancelled order's key is not sent again");
-    assert.ok(p.navigations.length > 0, "the new order is created and the page moves on");
+    assert.equal(p.doc.getElementById("upi-payment-panel").hidden, false, "the new order is ready for UPI payment");
   });
 });

@@ -3,6 +3,11 @@
   const target = document.getElementById("tracking");
   const products = window.trayDemoData.products;
   const ordersById = new Map();
+  let orders = [];
+  let currentPage = 0;
+  let hasNextPage = false;
+  let loading = false;
+  let loadMoreError = "";
 
   function escapeHtml(value) {
     return String(value ?? "").replace(/[&<>"']/g, (character) => ({
@@ -38,13 +43,13 @@
       </div>`;
   }
 
-  function renderOrders(allOrders) {
+  function renderOrders() {
     ordersById.clear();
-    allOrders.forEach((order) => {
+    orders.forEach((order) => {
       if (order.id != null) ordersById.set(String(order.id), order);
       if (order.order_number) ordersById.set(String(order.order_number), order);
     });
-    target.innerHTML = allOrders.map((order) => {
+    target.innerHTML = orders.map((order) => {
       const items = (order.items || []).map((entry) => {
         const entryName = entry.item_name || entry.name || entry.menu_item_name || "";
         const product = entryName
@@ -74,8 +79,8 @@
         .replace(/\b\w/g, (letter) => letter.toUpperCase());
       const total = order.total_paise != null ? Number(order.total_paise) / 100 :
         Number(order.total ?? order.total_amount ?? order.amount ?? 0);
-      const studentName = order.studentName || order.student_name || "";
-      const phoneNumber = order.phoneNumber || order.phone_number || order.phone || "";
+      const studentName = order.customer_name || order.studentName || order.student_name || "";
+      const phoneNumber = order.customer_phone || order.phoneNumber || order.phone_number || order.phone || "";
       const instructions = order.instructions || order.description || "";
       const paymentMethod = String(order.paymentMethod || order.payment_method || "Not selected");
       const paymentStatus = String(order.paymentStatus || order.payment_status || "pending").toLowerCase();
@@ -146,7 +151,9 @@
             <button class="btn btn-primary" type="button" data-reorder="${safeKey}" ${canReorder ? "" : "disabled"}>Reorder</button>
           </div>
         </article>`;
-    }).join("");
+    }).join("") +
+      (loadMoreError ? `<p role="alert">${escapeHtml(loadMoreError)}</p>` : "") +
+      (hasNextPage ? '<button class="btn btn-secondary" type="button" data-load-more>Load more</button>' : "");
     target.querySelectorAll(".order-food-track").forEach((track) => {
       track.addEventListener("scroll", () => {
         const current = track.closest(".order-food-carousel").querySelector("[data-carousel-current]");
@@ -155,12 +162,25 @@
     });
   }
 
-  async function load() {
-    target.innerHTML = '<div class="empty-state" role="status">Loading your orders…</div>';
+  async function load(pageNumber) {
+    if (loading) return;
+    loading = true;
+    const page = pageNumber || 1;
+    if (page === 1) {
+      orders = [];
+      currentPage = 0;
+      hasNextPage = false;
+      loadMoreError = "";
+      target.innerHTML = '<div class="empty-state" role="status">Loading your orders…</div>';
+    }
     try {
-      const response = await trayApi.get("/orders");
-      const orders = response?.data?.orders;
-      if (!Array.isArray(orders)) throw new Error("The orders response was invalid.");
+      const response = await trayApi.get(`/orders?page=${page}&per_page=10`);
+      const pageOrders = response?.data?.orders;
+      if (!Array.isArray(pageOrders)) throw new Error("The orders response was invalid.");
+      orders = page === 1 ? pageOrders : orders.concat(pageOrders);
+      currentPage = page;
+      hasNextPage = Boolean(response?.data?.pagination?.has_next);
+      loadMoreError = "";
       if (!orders.length) {
         target.innerHTML = `
           <div class="empty-state">
@@ -170,7 +190,7 @@
           </div>`;
         return;
       }
-      renderOrders(orders);
+      renderOrders();
     } catch (error) {
       if (error.status === 401) {
         target.innerHTML = `
@@ -181,18 +201,28 @@
           </div>`;
         return;
       }
-      target.innerHTML = `
+      if (page > 1 && orders.length) {
+        loadMoreError = "We couldn’t load more orders. Please try again.";
+        hasNextPage = true;
+        renderOrders();
+      } else target.innerHTML = `
         <div class="empty-state" role="alert">
-          <h2>Orders couldn’t load</h2>
+          <h2>Could not load your orders</h2>
           <p>Please check your connection and try again.</p>
           <button class="btn btn-secondary" type="button" data-retry-orders>Try again</button>
         </div>`;
+    } finally {
+      loading = false;
     }
   }
 
   target.addEventListener("click", (event) => {
+    if (event.target.closest("[data-load-more]")) {
+      load(currentPage + 1);
+      return;
+    }
     if (event.target.closest("[data-retry-orders]")) {
-      load();
+      load(1);
       return;
     }
     const previous = event.target.closest("[data-carousel-prev]");
@@ -234,7 +264,7 @@
     }
   });
 
-  load();
+  load(1);
   document.addEventListener("error", (event) => {
     const img = event.target;
     if (img instanceof HTMLImageElement && img.classList.contains("order-food-image")) {
