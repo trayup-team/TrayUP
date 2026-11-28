@@ -32,11 +32,6 @@ services:
           type: keyvalue
           name: trayup-ratelimit
           property: connectionString
-      # Required in production. The app refuses to start without the canteen location.
-      - key: CANTEEN_LATITUDE
-        sync: false
-      - key: CANTEEN_LONGITUDE
-        sync: false
       - key: PUBLIC_BASE_URL
         value: https://trayup-mashad-api.onrender.com
       - key: MENU_IMAGE_ALLOWED_HOSTS

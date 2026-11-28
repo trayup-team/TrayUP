@@ -28,46 +28,12 @@ def validate_rate_limit_storage(config, environment):
 
 
 def validate_runtime_settings(settings, environment):
-    """Validate presence-verification settings before they can weaken runtime checks."""
+    """Validate runtime settings before startup."""
     environment = str(environment).lower()
-    latitude = settings.get("CANTEEN_LATITUDE")
-    longitude = settings.get("CANTEEN_LONGITUDE")
-
-    if environment == "production" and (latitude is None or longitude is None):
-        if latitude is None and longitude is None:
-            raise RuntimeError("CANTEEN_LATITUDE and CANTEEN_LONGITUDE are required in production.")
-        raise RuntimeError("Set both CANTEEN_LATITUDE and CANTEEN_LONGITUDE.")
-    if (latitude is None) != (longitude is None):
-        raise RuntimeError("Set both CANTEEN_LATITUDE and CANTEEN_LONGITUDE.")
-
-    if latitude is not None and longitude is not None:
-        try:
-            latitude = float(latitude)
-            longitude = float(longitude)
-        except (TypeError, ValueError) as exc:
-            raise RuntimeError("CANTEEN_LATITUDE and CANTEEN_LONGITUDE must be numeric.") from exc
-        if not -90 <= latitude <= 90:
-            raise RuntimeError(
-                "Coordinates must be within valid ranges: latitude between -90 and 90, "
-                "longitude between -180 and 180."
-            )
-        if not -180 <= longitude <= 180:
-            raise RuntimeError(
-                "Coordinates must be within valid ranges: latitude between -90 and 90, "
-                "longitude between -180 and 180."
-            )
-
     if environment == "production":
         base_url = settings.get("PUBLIC_BASE_URL")
         if not isinstance(base_url, str) or not base_url.startswith("https://"):
             raise RuntimeError("PUBLIC_BASE_URL must use https in production.")
-
-    token_ttl = settings.get("PRESENCE_TOKEN_TTL_SECONDS")
-    session_ttl = settings.get("PRESENCE_SESSION_TTL_SECONDS")
-    if not isinstance(token_ttl, int) or not 1 <= token_ttl <= 30:
-        raise RuntimeError("PRESENCE_TOKEN_TTL_SECONDS (TOKEN_TTL) must be between 1 and 30 seconds.")
-    if not isinstance(session_ttl, int) or session_ttl <= token_ttl:
-        raise RuntimeError("PRESENCE_SESSION_TTL_SECONDS (SESSION_TTL) must exceed TOKEN_TTL.")
     return True
 
 
@@ -147,17 +113,6 @@ class Config:
     RAZORPAY_KEY_SECRET = os.getenv("RAZORPAY_KEY_SECRET", "")
     RAZORPAY_WEBHOOK_SECRET = os.getenv("RAZORPAY_WEBHOOK_SECRET", "")
 
-    # No default location. A missing value is None, and production refuses to start (see
-    # validate_runtime_settings). Defaulting to 0.0, 0.0 would put the geofence in the ocean.
-    CANTEEN_LATITUDE = float(os.environ["CANTEEN_LATITUDE"]) if os.getenv("CANTEEN_LATITUDE") else None
-    CANTEEN_LONGITUDE = float(os.environ["CANTEEN_LONGITUDE"]) if os.getenv("CANTEEN_LONGITUDE") else None
-    PRESENCE_REQUIRED = os.getenv("PRESENCE_REQUIRED", "false").lower() == "true"
-    PRESENCE_RADIUS_METERS = _positive_int_env("PRESENCE_RADIUS_METERS", 100)
-    PRESENCE_MAX_ACCURACY_METERS = _positive_int_env("PRESENCE_MAX_ACCURACY_METERS", 75)
-    PRESENCE_GPS_MAX_AGE_SECONDS = _positive_int_env("PRESENCE_GPS_MAX_AGE_SECONDS", 60)
-    PRESENCE_TOKEN_TTL_SECONDS = _positive_int_env("PRESENCE_TOKEN_TTL_SECONDS", 10)
-    PRESENCE_SESSION_TTL_SECONDS = _positive_int_env("PRESENCE_SESSION_TTL_SECONDS", 180)
-    PRESENCE_RETENTION_DAYS = _positive_int_env("PRESENCE_RETENTION_DAYS", 30)
     PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL") or os.getenv("RENDER_EXTERNAL_URL", "")
 
     RECOVERY_DELIVERY = os.getenv("RECOVERY_DELIVERY", "smtp")
@@ -204,9 +159,6 @@ class TestingConfig(Config):
     FIREBASE_ENABLED = False
     MAIL_BACKEND = "memory"
     RECOVERY_DELIVERY = "memory"
-    CANTEEN_LATITUDE = 0.0
-    CANTEEN_LONGITUDE = 0.0
-    PRESENCE_REQUIRED = True
     PHONEPE_SALT_KEY = "test_phonepe_salt_key_1234567890"
     UPI_VPA = "canteen@ybl"
 

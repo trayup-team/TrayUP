@@ -63,7 +63,6 @@ MATRIX = [
     ("POST", "/api/auth/register", PUBLIC),
     ("POST", "/api/payments/webhook", PUBLIC),  # protected by Razorpay's signature, not by login
     ("POST", "/api/payments/webhook/phonepe", PUBLIC),  # protected by PhonePe's signature
-    ("GET", "/api/presence/settings", PUBLIC),
     # Any logged-in user
     ("GET", "/api/auth/me", AUTH),
     ("POST", "/api/auth/logout", AUTH),
@@ -88,7 +87,6 @@ MATRIX = [
     ("POST", "/api/payments/upi/initiate", STUDENT_ONLY),
     ("POST", "/api/payments/upi/submit-claim", STUDENT_ONLY),
     ("POST", "/api/payments/sandbox/complete", STUDENT_ONLY),
-    ("POST", "/api/presence/verify", STUDENT_ONLY),
     # Kitchen staff and admins
     ("GET", "/api/kitchen/orders", KITCHEN_AND_ADMIN),
     ("PATCH", "/api/kitchen/orders/<int:order_id>/status", KITCHEN_AND_ADMIN),
@@ -97,8 +95,6 @@ MATRIX = [
     ("GET", "/api/kitchen/orders/pending-confirmation", KITCHEN_AND_ADMIN),
     ("POST", "/api/kitchen/orders/<int:order_id>/confirm-payment", KITCHEN_AND_ADMIN),
     ("POST", "/api/kitchen/orders/<int:order_id>/reject-payment", KITCHEN_AND_ADMIN),
-    ("GET", "/api/presence/display-code", KITCHEN_AND_ADMIN),
-    ("POST", "/api/presence/revoke", KITCHEN_AND_ADMIN),
     # Admins only
     ("GET", "/api/admin/staff", ADMIN_ONLY),
     ("POST", "/api/admin/staff", ADMIN_ONLY),

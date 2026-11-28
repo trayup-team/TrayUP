@@ -41,8 +41,6 @@ def create_order_route():
             raw_items=payload.get("items"),
             idempotency_key=request.headers.get("Idempotency-Key"),
             customer=customer,
-            presence_session_token=request.headers.get("X-Presence-Session"),
-            require_presence=bool(current_app.config.get("PRESENCE_REQUIRED", False)),
         )
     except OrderError as exc:
         return _order_error(exc)

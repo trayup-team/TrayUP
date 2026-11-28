@@ -277,13 +277,6 @@
         }
         const fingerprint = checkoutFingerprint(details);
         idempotencyKey = idempotencyKeyFor(fingerprint);
-        const orderHeaders = { "Idempotency-Key": idempotencyKey };
-        try {
-          const presenceSession = JSON.parse(window.sessionStorage.getItem("trayup-presence-session") || "null");
-          if (presenceSession && typeof presenceSession.token === "string" && presenceSession.token) {
-            orderHeaders["X-Presence-Session"] = presenceSession.token;
-          }
-        } catch (_) {}
         const response = await trayApi.post("/orders", {
           items: cart.map((item) => ({ menu_item_id: item.id, quantity: item.qty })),
           customer_name: details.name,
@@ -291,7 +284,7 @@
           instructions: details.instructions,
           payment_method: details.paymentMethod,
           initiate_upi: true
-        }, { headers: orderHeaders });
+        }, { headers: { "Idempotency-Key": idempotencyKey } });
         serverOrder = response.data;
         renderServerOrder(serverOrder);
       }
