@@ -12,6 +12,7 @@ import re
 from dataclasses import dataclass
 
 from app.services.errors import OrderError
+from app.services.pickup_slot_service import normalize_pickup_slot
 
 NAME_MAX_LENGTH = 100
 INSTRUCTIONS_MAX_LENGTH = 500
@@ -26,6 +27,7 @@ class CustomerDetails:
     name: str | None = None
     phone: str | None = None
     instructions: str | None = None
+    pickup_slot: str | None = None
 
 
 def _invalid(message):
@@ -65,6 +67,7 @@ def parse_customer_details(payload):
         name=_text(payload.get("customer_name"), "Name", NAME_MAX_LENGTH),
         phone=normalize_phone(payload.get("customer_phone")),
         instructions=_text(payload.get("instructions"), "Special instructions", INSTRUCTIONS_MAX_LENGTH),
+        pickup_slot=normalize_pickup_slot(payload.get("pickup_slot")),
     )
 
 
@@ -79,5 +82,7 @@ def request_fingerprint(requested_items, customer):
         "phone": customer.phone,
         "instructions": customer.instructions,
     }
+    if getattr(customer, "pickup_slot", None):
+        payload["pickup_slot"] = customer.pickup_slot
     encoded = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
     return hashlib.sha256(encoded).hexdigest()

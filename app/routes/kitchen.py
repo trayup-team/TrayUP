@@ -13,6 +13,7 @@ from app.services.kitchen_service import (
     parse_queue_limit,
 )
 from app.services.order_serializer import serialize_order
+from app.services.time_utils import utcnow
 from app.models.order import Order, PaymentStatus
 from app.services.upi_payment_service import confirm_upi_payment, reject_upi_payment
 
@@ -92,7 +93,9 @@ def verify_collection_code():
     except OrderError as exc:
         return _order_error(exc)
 
-    return success_response("Collection code is valid", serialize_order(order))
+    data = serialize_order(order)
+    data["verified_at"] = utcnow().isoformat()
+    return success_response("Collection code is valid", data)
 
 
 @kitchen_bp.route("/collection/confirm", methods=["POST"])
@@ -110,7 +113,9 @@ def confirm_collection_code():
     except OrderError as exc:
         return _order_error(exc)
 
-    return success_response("Order collected", serialize_order(order))
+    data = serialize_order(order)
+    data["verified_at"] = utcnow().isoformat()
+    return success_response("Order collected", data)
 
 
 @kitchen_bp.get("/orders/pending-confirmation")

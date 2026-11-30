@@ -43,7 +43,19 @@
       <article class="confirmation-detail"><span>Student name</span><strong id="confirmation-name">—</strong></article>
       <article class="confirmation-detail"><span>Phone number</span><strong id="confirmation-phone">—</strong></article>
       <article class="confirmation-detail"><span>Payment status</span><strong id="confirmation-payment">—</strong></article>
+      <article class="confirmation-detail"><span>Amount paid</span><strong id="confirmation-amount">—</strong></article>
+      <article class="confirmation-detail"><span>Ordered date &amp; time</span><strong id="confirmation-ordered-at">—</strong></article>
+      <article class="confirmation-detail"><span>Pickup slot</span><strong id="confirmation-pickup-slot">ASAP</strong></article>
+      <article class="confirmation-detail"><span>Delivered date &amp; time</span><strong id="confirmation-delivered-at">Awaiting counter scan</strong></article>
       <article class="confirmation-detail" style="grid-column:1/-1"><span>Special instructions</span><strong id="confirmation-instructions">No special instructions</strong></article>
+    </section>
+
+    <section class="card" id="receipt-qr-section" aria-label="Takeaway QR Receipt" style="margin-top:20px;padding:20px;text-align:center" hidden>
+      <p class="eyebrow" style="margin-bottom:4px">VERIFIED TAKEAWAY RECEIPT</p>
+      <h2 style="font-family:var(--serif);font-size:26px;font-weight:400;margin:4px 0 8px">Pickup QR Code</h2>
+      <p style="color:var(--muted);margin-bottom:14px">Show this QR receipt at the kitchen counter scanner to verify your identity and collect your order.</p>
+      <div id="receipt-qr-box" style="max-width:220px;margin:0 auto 12px;padding:12px;background:#fff;border-radius:12px;border:1px solid var(--line)"></div>
+      <div style="font-size:13px;color:var(--muted)">Verification code: <code id="receipt-qr-token" style="font-weight:700;color:var(--ink)">—</code></div>
     </section>
 
     <section class="confirmation-foods" aria-labelledby="confirmation-foods-title">

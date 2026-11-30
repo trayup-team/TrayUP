@@ -6,6 +6,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.extensions import db
 from app.responses import error_response
 from app.services.canteen_service import get_status
+from app.services.pickup_slot_service import list_pickup_slots
 from app.services.menu_service import (
     POPULARITY_PERIODS,
     get_public_menu_item,
@@ -59,3 +60,8 @@ def menu_item(item_id):
 @public_bp.get("/canteen/status")
 def canteen_status():
     return jsonify(get_status()), 200
+
+
+@public_bp.get("/canteen/pickup-slots")
+def canteen_pickup_slots():
+    return jsonify(list_pickup_slots()), 200

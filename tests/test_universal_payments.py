@@ -369,22 +369,27 @@ def test_expired_orders_release_stock_on_upi_initiate_claim_and_idempotency_reus
     samosa.stock_quantity = 10
     db.session.commit()
 
-    # 1. Expired order on UPI initiate releases stock
+    # 1. Expired order on UPI initiate releases reserved stock
     order1 = make_order(student, menu, quantity=3)
-    assert db.session.get(MenuItem, samosa.id).stock_quantity == 7
-    order1.payment_expires_at = datetime.now(timezone.utc) - timedelta(minutes=1)
+    db.session.expire_all()
+    assert db.session.get(MenuItem, samosa.id).reserved_quantity == 3
+    order1 = db.session.get(Order, order1.id)
+    order1.created_at = datetime.now(timezone.utc) - timedelta(minutes=30)
     db.session.commit()
 
     res_init = client.post("/api/payments/upi/initiate", json={"order_id": order1.id})
     assert res_init.status_code == 409
     assert res_init.get_json()["error"]["code"] == "ORDER_EXPIRED"
-    assert db.session.get(Order, order1.id).order_status == OrderStatus.EXPIRED
-    assert db.session.get(MenuItem, samosa.id).stock_quantity == 10
+    db.session.expire_all()
+    assert db.session.get(Order, order1.id).order_status == OrderStatus.CANCELLED
+    assert db.session.get(MenuItem, samosa.id).reserved_quantity == 0
 
-    # 2. Expired order on UTR submit-claim releases stock
+    # 2. Expired order on UTR submit-claim releases reserved stock
     order2 = make_order(student, menu, quantity=4)
-    assert db.session.get(MenuItem, samosa.id).stock_quantity == 6
-    order2.payment_expires_at = datetime.now(timezone.utc) - timedelta(minutes=1)
+    db.session.expire_all()
+    assert db.session.get(MenuItem, samosa.id).reserved_quantity == 4
+    order2 = db.session.get(Order, order2.id)
+    order2.created_at = datetime.now(timezone.utc) - timedelta(minutes=30)
     db.session.commit()
 
     res_claim = client.post(
@@ -393,18 +398,21 @@ def test_expired_orders_release_stock_on_upi_initiate_claim_and_idempotency_reus
     )
     assert res_claim.status_code == 409
     assert res_claim.get_json()["error"]["code"] == "ORDER_EXPIRED"
-    assert db.session.get(Order, order2.id).order_status == OrderStatus.EXPIRED
-    assert db.session.get(MenuItem, samosa.id).stock_quantity == 10
+    db.session.expire_all()
+    assert db.session.get(Order, order2.id).order_status == OrderStatus.CANCELLED
+    assert db.session.get(MenuItem, samosa.id).reserved_quantity == 0
 
-    # 3. Expired order on idempotency-key reuse releases stock
-    order3, reused = create_order(
+    # 3. Expired order on idempotency-key reuse releases reserved stock
+    order3, raw_token = create_order(
         student.id,
         [{"menu_item_id": samosa.id, "quantity": 2}],
         idempotency_key="exp-key-123",
     )
-    assert reused is False
-    assert db.session.get(MenuItem, samosa.id).stock_quantity == 8
-    order3.payment_expires_at = datetime.now(timezone.utc) - timedelta(minutes=1)
+    assert raw_token is not None
+    db.session.expire_all()
+    assert db.session.get(MenuItem, samosa.id).reserved_quantity == 2
+    order3 = db.session.get(Order, order3.id)
+    order3.created_at = datetime.now(timezone.utc) - timedelta(minutes=30)
     db.session.commit()
 
     with pytest.raises(OrderError) as exc_info:
@@ -414,6 +422,89 @@ def test_expired_orders_release_stock_on_upi_initiate_claim_and_idempotency_reus
             idempotency_key="exp-key-123",
         )
     assert exc_info.value.code == "ORDER_EXPIRED"
-    assert db.session.get(Order, order3.id).order_status == OrderStatus.EXPIRED
-    assert db.session.get(MenuItem, samosa.id).stock_quantity == 10
+    db.session.expire_all()
+    assert db.session.get(Order, order3.id).order_status == OrderStatus.CANCELLED
+    assert db.session.get(MenuItem, samosa.id).reserved_quantity == 0
+
+
+def test_pickup_slots_capacity_and_qr_receipt_scanner_flow(app, student, menu, client):
+    app.config["PICKUP_SLOT_CAPACITY"] = 1
+    try:
+        slots_resp = client.get("/api/canteen/pickup-slots")
+        assert slots_resp.status_code == 200
+        slots_data = slots_resp.get_json()
+        assert slots_data["slot_capacity"] == 1
+        assert len(slots_data["slots"]) > 0
+
+        create_resp = client.post(
+            "/api/orders",
+            json={
+                "items": [{"menu_item_id": menu["samosa"].id, "quantity": 1}],
+                "customer_name": "Asha Rao",
+                "customer_phone": "9876543210",
+                "instructions": "Extra chutney",
+                "pickup_slot": "12:30 - 12:45",
+            },
+        )
+        assert create_resp.status_code == 201
+        order_data = create_resp.get_json()["data"]
+        assert order_data["pickup_slot"] == "12:30 - 12:45"
+        assert order_data["instructions"] == "Extra chutney"
+        order_id = order_data["id"]
+
+        # Second order in same slot should be refused when capacity is 1
+        full_resp = client.post(
+            "/api/orders",
+            json={
+                "items": [{"menu_item_id": menu["samosa"].id, "quantity": 1}],
+                "pickup_slot": "12:30 - 12:45",
+            },
+        )
+        assert full_resp.status_code == 409
+        assert full_resp.get_json()["error"]["code"] == "PICKUP_SLOT_FULL"
+
+        # Pay order via sandbox -> student gets receipt QR token and SVG
+        pay_resp = client.post("/api/payments/sandbox/complete", json={"order_id": order_id})
+        assert pay_resp.status_code == 200
+
+        detail_resp = client.get(f"/api/orders/{order_id}")
+        assert detail_resp.status_code == 200
+        detail = detail_resp.get_json()["data"]
+        assert detail["receipt_token"] is not None
+        assert detail["receipt_token"].startswith(f"RCPT-{order_id}-")
+        assert "<svg" in (detail["receipt_qr_svg"] or "")
+        assert detail["paid_at"] is not None
+
+        # Kitchen moves order to preparing -> ready and scans student's receipt QR token
+        kitchen_user = make_user("chef_qr@test.com", UserRole.KITCHEN)
+        kitchen_client = login_as(app.test_client(), kitchen_user)
+        assert kitchen_client.patch(f"/api/kitchen/orders/{order_id}/status", json={"status": "preparing"}).status_code == 200
+        assert kitchen_client.patch(f"/api/kitchen/orders/{order_id}/status", json={"status": "ready"}).status_code == 200
+
+        verify_resp = kitchen_client.post(
+            "/api/kitchen/collection/verify",
+            json={"token": detail["receipt_token"]},
+        )
+        assert verify_resp.status_code == 200
+        verified = verify_resp.get_json()["data"]
+        assert verified["order_number"] == detail["order_number"]
+        assert verified["total_paise"] == detail["total_paise"]
+        assert verified["pickup_slot"] == "12:30 - 12:45"
+        assert verified["created_at"] is not None
+        assert verified["verified_at"] is not None
+        assert len(verified["items"]) == 1
+
+        confirm_resp = kitchen_client.post(
+            "/api/kitchen/collection/confirm",
+            json={"token": detail["receipt_token"]},
+        )
+        assert confirm_resp.status_code == 200
+        confirmed = confirm_resp.get_json()["data"]
+        assert confirmed["order_status"] == OrderStatus.COLLECTED
+        assert confirmed["collected_at"] is not None
+        assert confirmed["delivered_at"] is not None
+    finally:
+        app.config["PICKUP_SLOT_CAPACITY"] = 15
+
+
 

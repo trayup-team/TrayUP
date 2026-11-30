@@ -77,6 +77,8 @@
   const nameInput = document.getElementById("name");
   const phoneInput = document.getElementById("phone");
   const phoneError = document.getElementById("phone-error");
+  const pickupSlotSelect = document.getElementById("pickup-slot");
+  const pickupSlotNote = document.getElementById("pickup-slot-note");
   const claimButton = document.getElementById("submit-payment-claim");
   const utrInput = document.getElementById("utr-number");
   const paymentMessage = document.getElementById("upi-payment-message");
@@ -101,7 +103,70 @@
   function checkoutFingerprint(details) {
     const digits = details.phone.replace(/\D/g, "");
     const phone = digits.length === 10 ? `+91${digits}` : details.phone;
-    return JSON.stringify([cart.map((item) => [Number(item.id), Number(item.qty)]), details.name, phone, details.instructions]);
+    const base = [cart.map((item) => [Number(item.id), Number(item.qty)]), details.name, phone, details.instructions];
+    if (details.pickupSlot) base.push(details.pickupSlot);
+    return JSON.stringify(base);
+  }
+
+  function buildDefaultPickupSlots() {
+    const slots = [];
+    for (let h = 8; h < 18; h++) {
+      for (let m = 0; m < 60; m += 15) {
+        const endM = (m + 15) % 60;
+        const endH = m + 15 >= 60 ? h + 1 : h;
+        const pad = (n) => String(n).padStart(2, "0");
+        const slot = `${pad(h)}:${pad(m)} - ${pad(endH)}:${pad(endM)}`;
+        slots.push({ slot, label: slot, capacity: 15, booked: 0, remaining: 15, is_full: false });
+      }
+    }
+    return slots;
+  }
+
+  function renderPickupSlots(slots, capacity = 15) {
+    if (!pickupSlotSelect) return;
+    const current = pickupSlotSelect.value;
+    const options = [`<option value="">ASAP (Next available — up to ${Number(capacity) || 15} orders/slot)</option>`];
+    (Array.isArray(slots) ? slots : []).forEach((s) => {
+      const slotVal = String(s.slot || "");
+      if (!slotVal) return;
+      const rem = Number.isFinite(Number(s.remaining)) ? Number(s.remaining) : capacity;
+      const cap = Number.isFinite(Number(s.capacity)) ? Number(s.capacity) : capacity;
+      const full = Boolean(s.is_full) || rem <= 0;
+      const label = s.label || slotVal;
+      const statusText = full ? "FULL — Capacity reached" : `${rem}/${cap} spots available`;
+      options.push(
+        `<option value="${escapeHtml(slotVal)}" ${full ? "disabled" : ""} ${current === slotVal && !full ? "selected" : ""}>${escapeHtml(label)} (${escapeHtml(statusText)})</option>`
+      );
+    });
+    pickupSlotSelect.innerHTML = options.join("");
+  }
+
+  let slotsFetched = false;
+  async function refreshLivePickupSlots() {
+    if (slotsFetched || !pickupSlotSelect) return;
+    slotsFetched = true;
+    try {
+      const res = await trayApi.get("/canteen/pickup-slots");
+      const data = res?.data || res;
+      if (Array.isArray(data?.slots) && data.slots.length) {
+        renderPickupSlots(data.slots, data.slot_capacity || 15);
+      }
+    } catch (_) {
+      // Keep default generated slots if offline
+    }
+  }
+
+  if (pickupSlotSelect) {
+    renderPickupSlots(buildDefaultPickupSlots(), 15);
+    pickupSlotSelect.addEventListener("focus", refreshLivePickupSlots);
+    pickupSlotSelect.addEventListener("pointerdown", refreshLivePickupSlots);
+    pickupSlotSelect.addEventListener("change", () => {
+      if (pickupSlotNote) {
+        pickupSlotNote.textContent = pickupSlotSelect.value
+          ? `Scheduled collection window: ${pickupSlotSelect.value}. Present your QR receipt during this slot.`
+          : "Choose a 15-minute collection time window to avoid counter crowding.";
+      }
+    });
   }
 
   function idempotencyKeyFor(fingerprint) {
@@ -272,6 +337,7 @@
     submitButton.hidden = true;
     nameInput.disabled = true;
     phoneInput.disabled = true;
+    if (pickupSlotSelect) pickupSlotSelect.disabled = true;
     document.getElementById("instructions").disabled = true;
 
     // On mobile phones, automatically trigger the native OS UPI app chooser
@@ -313,10 +379,12 @@
     const name = nameInput.value.trim();
     const phone = phoneInput.value.trim();
     const instructions = document.getElementById("instructions").value.trim();
+    const pickupSlot = pickupSlotSelect ? pickupSlotSelect.value.trim() : "";
     const details = {
       name,
       phone,
       instructions,
+      pickupSlot,
       paymentMethod: "upi",
       paymentProvider: "UPI / Soundbox"
     };
@@ -350,14 +418,18 @@
         }
         const fingerprint = checkoutFingerprint(details);
         idempotencyKey = idempotencyKeyFor(fingerprint);
-        const response = await trayApi.post("/orders", {
+        const orderPayload = {
           items: cart.map((item) => ({ menu_item_id: item.id, quantity: item.qty })),
           customer_name: details.name,
           customer_phone: details.phone,
           instructions: details.instructions,
           payment_method: details.paymentMethod,
           initiate_upi: true
-        }, { headers: { "Idempotency-Key": idempotencyKey } });
+        };
+        if (details.pickupSlot) {
+          orderPayload.pickup_slot = details.pickupSlot;
+        }
+        const response = await trayApi.post("/orders", orderPayload, { headers: { "Idempotency-Key": idempotencyKey } });
         serverOrder = response.data;
         renderServerOrder(serverOrder);
       }
@@ -440,6 +512,7 @@
       submitButton.disabled = false;
       nameInput.disabled = false;
       phoneInput.disabled = false;
+      if (pickupSlotSelect) pickupSlotSelect.disabled = false;
       document.getElementById("instructions").disabled = false;
       setCheckoutStep(1);
     }

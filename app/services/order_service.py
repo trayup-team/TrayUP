@@ -14,6 +14,10 @@ from app.services.collection_service import expire_collection_tokens
 from app.services.canteen_service import get_status
 from app.services.errors import OrderError
 from app.services.order_details import CustomerDetails, request_fingerprint
+from app.services.pickup_slot_service import (
+    assert_slot_has_capacity,
+    encode_instructions_with_slot,
+)
 from app.services.inventory_service import release_reservations, reserve_stock, return_sold_stock
 from app.services.pricing_service import normalize_requested_items, price_order
 from app.services.time_utils import as_utc, utcnow
@@ -241,6 +245,9 @@ def create_order(
 
     _sweep_expired_orders_safely()
 
+    if getattr(customer, "pickup_slot", None):
+        assert_slot_has_capacity(customer.pickup_slot)
+
     priced = price_order(requested)
     raw_token = secrets.token_urlsafe(32)
 
@@ -258,7 +265,7 @@ def create_order(
         request_fingerprint=fingerprint,
         customer_name=customer.name,
         customer_phone=customer.phone,
-        instructions=customer.instructions,
+        instructions=encode_instructions_with_slot(customer.instructions, getattr(customer, "pickup_slot", None)),
     )
 
     for line in priced.lines:

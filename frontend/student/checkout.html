@@ -23,6 +23,7 @@
 <h2>Student details</h2>
 <div class="field"><label for="name">Name</label><input id="name" name="name" required autocomplete="name"></div>
 <div class="field"><label for="phone">Phone number</label><input id="phone" name="phone" type="tel" required autocomplete="tel" aria-describedby="phone-error"><small id="phone-error" class="field-error" role="alert" hidden>Number is invalid</small></div>
+<div class="field"><label for="pickup-slot">Scheduled pickup slot</label><select id="pickup-slot" name="pickup_slot"><option value="">ASAP (Standard kitchen queue — max 15 orders/slot)</option></select><small id="pickup-slot-note" style="color:var(--muted);display:block;margin-top:4px">Choose a 15-minute collection time window to avoid counter crowding.</small></div>
 <div class="field"><label for="instructions">Special instructions</label><textarea id="instructions" name="instructions" rows="3" placeholder="Less spicy, no onion…"></textarea></div>
 <button class="btn btn-primary checkout-submit" id="checkout-submit-btn" type="submit">Pay Now</button>
 <section id="upi-payment-panel" class="upi-payment-panel" aria-live="polite" hidden>
