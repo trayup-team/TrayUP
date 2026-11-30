@@ -73,6 +73,23 @@ def render_upi_qr_svg(upi_uri: str) -> str:
     return svg_bytes.decode("utf-8")
 
 
+def render_token_qr_svg(payload: str) -> str:
+    """Render an SVG QR code for a receipt or collection verification token."""
+    if not payload or not isinstance(payload, str):
+        raise OrderError("INVALID_TOKEN", "Cannot generate QR for empty token.", 400)
+
+    import qrcode
+    import qrcode.image.svg
+
+    img = qrcode.make(
+        payload,
+        image_factory=qrcode.image.svg.SvgPathImage,
+        box_size=10,
+        border=2,
+    )
+    return img.to_string().decode("utf-8")
+
+
 def verify_phonepe_signature(
     response_base64: str,
     x_verify_header: str,

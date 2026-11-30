@@ -2,7 +2,7 @@ from app.models.order import PaymentStatus
 from app.models.order_status_history import OrderStatusHistory
 from app.services.collection_service import build_receipt_token
 from app.services.pickup_slot_service import extract_slot_and_instructions
-from app.services.upi_service import render_upi_qr_svg
+from app.services.upi_service import render_token_qr_svg
 
 
 def serialize_order_item(item):
@@ -80,7 +80,7 @@ def serialize_order(order, raw_token=None, include_qr_svg=False):
 
     if include_qr_svg and receipt_token:
         try:
-            data["receipt_qr_svg"] = render_upi_qr_svg(receipt_token)
+            data["receipt_qr_svg"] = render_token_qr_svg(receipt_token)
         except Exception:
             data["receipt_qr_svg"] = None
 

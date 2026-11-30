@@ -17,7 +17,7 @@ from app.services.order_query_service import (
 from app.services.order_serializer import serialize_order, serialize_tracking
 from app.services.order_service import create_order
 from app.services.upi_payment_service import start_upi_payment
-from app.services.upi_service import render_upi_qr_svg
+from app.services.upi_service import render_token_qr_svg
 
 orders_bp = Blueprint("orders", __name__, url_prefix="/api/orders")
 
@@ -111,7 +111,7 @@ def get_collection_qr(order_id):
 
     response, status = success_response("Collection code retrieved", {
         "token": raw_token,
-        "qr_svg": render_upi_qr_svg(raw_token),
+        "qr_svg": render_token_qr_svg(raw_token),
         "expires_at": as_utc(token.expires_at).isoformat(),
         "order_number": order.order_number,
     })
