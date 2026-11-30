@@ -150,11 +150,14 @@
     return valid;
   }
 
+  let userEditedName = false;
+  let userEditedPhone = false;
+
   async function prefillStudentDetails() {
     const savedProfile = trayStorage.get("trayup-student-profile", null);
     if (savedProfile && typeof savedProfile === "object") {
-      if (!nameInput.value && savedProfile.name) nameInput.value = savedProfile.name;
-      if (!phoneInput.value && savedProfile.phone) {
+      if (!userEditedName && !nameInput.value && savedProfile.name) nameInput.value = savedProfile.name;
+      if (!userEditedPhone && !phoneInput.value && savedProfile.phone) {
         phoneInput.value = savedProfile.phone;
         validatePhone(false);
       }
@@ -163,8 +166,8 @@
       const response = await trayAuth.currentUser();
       const student = response?.data;
       if (String(student?.role || "").toUpperCase() !== "STUDENT") return;
-      if (student.name) nameInput.value = student.name;
-      if (student.mobile_number) phoneInput.value = student.mobile_number;
+      if (!userEditedName && student.name) nameInput.value = student.name;
+      if (!userEditedPhone && student.mobile_number) phoneInput.value = student.mobile_number;
       trayStorage.set("trayup-student-profile", {
         name: nameInput.value,
         phone: phoneInput.value
@@ -177,20 +180,26 @@
     }
   }
 
-  nameInput.addEventListener("input", () => nameInput.removeAttribute("aria-invalid"));
+  nameInput.addEventListener("input", () => {
+    userEditedName = true;
+    nameInput.removeAttribute("aria-invalid");
+  });
   nameInput.addEventListener("change", () => {
+    userEditedName = true;
     const current = trayStorage.get("trayup-student-profile", {}) || {};
     trayStorage.set("trayup-student-profile", { ...current, name: nameInput.value.trim() });
   });
   phoneInput.addEventListener("blur", () => validatePhone(true));
+  phoneInput.addEventListener("input", () => {
+    userEditedPhone = true;
+    if (phoneValidationRequested || !phoneError.hidden) validatePhone(true);
+  });
   phoneInput.addEventListener("change", () => {
+    userEditedPhone = true;
     if (validatePhone(false)) {
       const current = trayStorage.get("trayup-student-profile", {}) || {};
       trayStorage.set("trayup-student-profile", { ...current, phone: phoneInput.value.trim() });
     }
-  });
-  phoneInput.addEventListener("input", () => {
-    if (phoneValidationRequested || !phoneError.hidden) validatePhone(true);
   });
 
   function completeOrder(order) {

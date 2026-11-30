@@ -29,11 +29,12 @@
     if (!existingLink) return;
 
     const loginNext = window.location.pathname.endsWith("/student/checkout.html") ? "?next=checkout.html" : "";
-    if (user && user.name) {
-      const firstName = user.name.split(" ")[0] || "Profile";
+    const trimmedName = user && typeof user.name === "string" ? user.name.trim() : "";
+    if (trimmedName) {
+      const firstName = trimmedName.split(/\s+/)[0] || "Profile";
       existingLink.className = "login-link profile-link";
       existingLink.href = siteUrl("student/profile.html");
-      existingLink.setAttribute("aria-label", `View your profile (${user.name})`);
+      existingLink.setAttribute("aria-label", `View your profile (${trimmedName})`);
       existingLink.innerHTML = `
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <circle cx="12" cy="8" r="3.25"></circle>
@@ -55,8 +56,16 @@
     }
   }
 
+  function clearStoredAuth() {
+    if (typeof trayStorage !== "undefined") {
+      trayStorage.remove("trayup-user");
+      trayStorage.remove("trayup-student-profile");
+    }
+  }
+
   async function syncAuth() {
     if (typeof trayApi === "undefined" || !trayApi.get) return;
+    if (!document.getElementById("nav-auth-link")) return;
     try {
       const response = await trayApi.get("/auth/me");
       const user = response?.data;
@@ -70,12 +79,12 @@
         }
         updateNavAuth(user);
       } else {
-        if (typeof trayStorage !== "undefined") trayStorage.remove("trayup-user");
+        clearStoredAuth();
         updateNavAuth(null);
       }
     } catch (error) {
       if (error?.status === 401) {
-        if (typeof trayStorage !== "undefined") trayStorage.remove("trayup-user");
+        clearStoredAuth();
         updateNavAuth(null);
       }
     }
@@ -98,9 +107,10 @@
       const wrapSearchField = document.body.classList.contains("student-page") || document.body.classList.contains("home-page");
       const loginNext = window.location.pathname.endsWith("/student/checkout.html") ? "?next=checkout.html" : "";
       const user = getAuthenticatedUser();
-      const firstName = user?.name ? user.name.split(" ")[0] : "";
-      const authLinkHtml = user
-        ? `<a class="login-link profile-link" id="nav-auth-link" href="${siteUrl("student/profile.html")}" aria-label="View your profile (${escapeHtml(user.name)})">
+      const trimmedName = user && typeof user.name === "string" ? user.name.trim() : "";
+      const firstName = trimmedName ? trimmedName.split(/\s+/)[0] : "";
+      const authLinkHtml = trimmedName
+        ? `<a class="login-link profile-link" id="nav-auth-link" href="${siteUrl("student/profile.html")}" aria-label="View your profile (${escapeHtml(trimmedName)})">
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
               <circle cx="12" cy="8" r="3.25"></circle>
               <path d="M5.5 19a6.5 6.5 0 0 1 13 0"></path>
