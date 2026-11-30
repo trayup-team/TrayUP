@@ -46,7 +46,7 @@ def _status_timestamps(order):
                 timestamps["collected_at"] = iso
                 timestamps["delivered_at"] = iso
     except Exception:
-        pass
+        return timestamps
     return timestamps
 
 
