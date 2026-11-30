@@ -267,6 +267,13 @@
         msg.textContent = 'This is a staff account. Use the staff sign-in page.';
         return;
       }
+      if (window.trayStorage) {
+        trayStorage.set('trayup-user', response.data);
+        trayStorage.set('trayup-student-profile', {
+          name: response.data.name,
+          phone: response.data.mobile_number || id.value
+        });
+      }
       msg.textContent = 'Signed in as ' + response.data.name + '.';
       pass.value = '';
       const returnPages = { 'checkout.html': './checkout.html', 'cart.html': './cart.html' };

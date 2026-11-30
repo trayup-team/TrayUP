@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>Student Profile — trayUP</title>
+  <link rel="stylesheet" href="../css/global.css?v=customer-design-system-v8">
+  <link rel="stylesheet" href="../css/components.css?v=customer-design-system-v8">
+  <link rel="stylesheet" href="../css/student.css?v=customer-design-system-v8">
+  <link rel="stylesheet" href="../css/responsive.css?v=customer-design-system-v8">
+</head>
+<body class="student-page">
+  <div id="app-header"></div>
+  <main class="container customer-page profile-page">
+    <header class="customer-page-heading">
+      <p class="eyebrow">YOUR ACCOUNT</p>
+      <h1>Student Profile</h1>
+      <p>Manage your TrayUP account details and orders.</p>
+    </header>
+
+    <div id="profile-loading" class="empty-state" role="status">
+      <p>Loading your profile details…</p>
+    </div>
+
+    <section id="profile-content" class="profile-card" hidden>
+      <div class="profile-header">
+        <div class="profile-avatar" id="profile-avatar" aria-hidden="true">U</div>
+        <div class="profile-meta">
+          <h2 id="profile-name">Student Name</h2>
+          <span class="profile-role-badge" id="profile-role">Student Account</span>
+        </div>
+      </div>
+
+      <div class="profile-details-grid">
+        <div class="profile-field">
+          <span class="profile-field-label">Mobile Number</span>
+          <span class="profile-field-value" id="profile-mobile">—</span>
+        </div>
+        <div class="profile-field">
+          <span class="profile-field-label">Email Address</span>
+          <span class="profile-field-value" id="profile-email">Not linked</span>
+        </div>
+        <div class="profile-field">
+          <span class="profile-field-label">Account Status</span>
+          <span class="profile-field-value" id="profile-status">Active</span>
+        </div>
+        <div class="profile-field">
+          <span class="profile-field-label">Account ID</span>
+          <span class="profile-field-value" id="profile-id">—</span>
+        </div>
+      </div>
+
+      <div class="profile-actions">
+        <a class="btn btn-primary" href="./tracking.html">Track My Orders</a>
+        <a class="btn btn-secondary" href="../index.html">Browse Menu</a>
+        <button type="button" class="btn profile-logout-btn" id="logout-button">Log Out</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="../shared/config.js"></script>
+  <script src="../shared/storage.js"></script>
+  <script src="../shared/api.js"></script>
+  <script src="../shared/auth.js"></script>
+  <script src="../shared/notifications.js"></script>
+  <script src="../shared/components.js?v=featured-nav-v1"></script>
+  <script src="./js/profile.js"></script>
+</body></html>

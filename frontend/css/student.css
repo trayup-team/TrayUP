@@ -386,7 +386,7 @@
 }
 .product-gallery { grid-area: gallery; min-width: 0; position: relative; z-index: 1; }
 .product-gallery-stage { position: relative; overflow: hidden; border: 0; border-radius: 16px; background: transparent; box-shadow: none; }
-.product-gallery-track { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; touch-action: pan-x; -webkit-overflow-scrolling: touch; }
+.product-gallery-track { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; touch-action: pan-x pan-y; -webkit-overflow-scrolling: touch; }
 .product-gallery-track::-webkit-scrollbar,
 .related-product-track::-webkit-scrollbar { display: none; }
 .product-gallery-slide { position: relative; flex: 0 0 100%; aspect-ratio: 1.5; display: grid; place-items: center; scroll-snap-align: start; background: transparent; }
@@ -1560,5 +1560,93 @@
 }
 .checkout-food-remove:hover {
   background: #b42318;
+}
+
+/* Student profile styles */
+.profile-page {
+  max-width: 680px;
+}
+.profile-card {
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 10px 30px rgba(17, 21, 19, 0.05);
+}
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--line);
+}
+.profile-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--green), var(--green-2));
+  color: #ffffff;
+  font-size: 24px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  text-transform: uppercase;
+}
+.profile-meta h2 {
+  margin: 0 0 4px;
+  font-family: var(--display);
+  font-size: 22px;
+  color: var(--ink);
+}
+.profile-role-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(32, 63, 49, 0.08);
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.profile-details-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--line);
+}
+.profile-field-label {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.profile-field-value {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 24px;
+}
+.profile-actions .btn {
+  flex: 1 1 auto;
+}
+.profile-logout-btn {
+  background: #fff5f5;
+  color: #b42318;
+  border: 1px solid #fecdc9;
+}
+.profile-logout-btn:hover {
+  background: #fee4e2;
+  color: #912018;
 }
 

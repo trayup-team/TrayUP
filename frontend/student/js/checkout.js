@@ -151,12 +151,24 @@
   }
 
   async function prefillStudentDetails() {
+    const savedProfile = trayStorage.get("trayup-student-profile", null);
+    if (savedProfile && typeof savedProfile === "object") {
+      if (!nameInput.value && savedProfile.name) nameInput.value = savedProfile.name;
+      if (!phoneInput.value && savedProfile.phone) {
+        phoneInput.value = savedProfile.phone;
+        validatePhone(false);
+      }
+    }
     try {
       const response = await trayAuth.currentUser();
       const student = response?.data;
       if (String(student?.role || "").toUpperCase() !== "STUDENT") return;
-      nameInput.value = student.name || "";
-      phoneInput.value = student.mobile_number || "";
+      if (student.name) nameInput.value = student.name;
+      if (student.mobile_number) phoneInput.value = student.mobile_number;
+      trayStorage.set("trayup-student-profile", {
+        name: nameInput.value,
+        phone: phoneInput.value
+      });
       validatePhone(false);
     } catch (error) {
       if (error.status !== 401) {
@@ -166,7 +178,17 @@
   }
 
   nameInput.addEventListener("input", () => nameInput.removeAttribute("aria-invalid"));
+  nameInput.addEventListener("change", () => {
+    const current = trayStorage.get("trayup-student-profile", {}) || {};
+    trayStorage.set("trayup-student-profile", { ...current, name: nameInput.value.trim() });
+  });
   phoneInput.addEventListener("blur", () => validatePhone(true));
+  phoneInput.addEventListener("change", () => {
+    if (validatePhone(false)) {
+      const current = trayStorage.get("trayup-student-profile", {}) || {};
+      trayStorage.set("trayup-student-profile", { ...current, phone: phoneInput.value.trim() });
+    }
+  });
   phoneInput.addEventListener("input", () => {
     if (phoneValidationRequested || !phoneError.hidden) validatePhone(true);
   });
@@ -249,6 +271,8 @@
       paymentMethod: "upi",
       paymentProvider: "UPI / Soundbox"
     };
+
+    trayStorage.set("trayup-student-profile", { name, phone });
 
     phoneValidationRequested = true;
     const validPhone = validatePhone(true);
