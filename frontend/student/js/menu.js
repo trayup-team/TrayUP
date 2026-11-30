@@ -336,14 +336,16 @@
         isFeaturedView ? "Browse the full menu to find something you love." : "Try a different category or search.";
       empty.append(title, copy);
       grid.appendChild(empty);
-      const heading = document.querySelector(".menu-heading h2");
-      heading.textContent = normalizedQuery ? "Search results" : isFeaturedView ? "Featured dishes" : activeCategory;
+      if (heading) {
+        heading.textContent = normalizedQuery ? "Search results" : isFeaturedView ? "Featured dishes" : activeCategory;
+      }
       return;
     }
-    const heading = document.querySelector(".menu-heading h2");
-    heading.textContent = normalizedQuery ? `Results for "${query}"` :
-      activeCategory === "Featured" ? "Featured dishes" :
-      activeCategory === "All" ? "All dishes" : activeCategory;
+    if (heading) {
+      heading.textContent = normalizedQuery ? `Results for "${query}"` :
+        activeCategory === "Featured" ? "Featured dishes" :
+        activeCategory === "All" ? "All dishes" : activeCategory;
+    }
     grid.innerHTML = visible.map((item) => `
       <article class="food-card" data-id="${escapeHtml(item.id)}">
         <div class="food-card-image-wrap">
