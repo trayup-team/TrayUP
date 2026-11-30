@@ -351,3 +351,69 @@ def test_admin_canteen_settings_get_and_patch(app):
     assert updated["upi_vpa"] == "newcanteen@okhdfcbank"
     assert updated["cash_enabled"] is True
     assert updated["cash_max_order_paise"] == 25000
+
+    res_razorpay = admin_client.patch(
+        "/api/admin/canteen/settings",
+        json={"payment_provider": "razorpay"},
+    )
+    assert res_razorpay.status_code == 200
+    assert res_razorpay.get_json()["payment_provider"] == "razorpay"
+
+
+def test_expired_orders_release_stock_on_upi_initiate_claim_and_idempotency_reuse(app, student, menu, client):
+    from datetime import datetime, timedelta, timezone
+    from app.models.menu import MenuItem
+    from app.services.errors import OrderError
+
+    samosa = db.session.get(MenuItem, menu["samosa"].id)
+    samosa.stock_quantity = 10
+    db.session.commit()
+
+    # 1. Expired order on UPI initiate releases stock
+    order1 = make_order(student, menu, quantity=3)
+    assert db.session.get(MenuItem, samosa.id).stock_quantity == 7
+    order1.payment_expires_at = datetime.now(timezone.utc) - timedelta(minutes=1)
+    db.session.commit()
+
+    res_init = client.post("/api/payments/upi/initiate", json={"order_id": order1.id})
+    assert res_init.status_code == 409
+    assert res_init.get_json()["error"]["code"] == "ORDER_EXPIRED"
+    assert db.session.get(Order, order1.id).order_status == OrderStatus.EXPIRED
+    assert db.session.get(MenuItem, samosa.id).stock_quantity == 10
+
+    # 2. Expired order on UTR submit-claim releases stock
+    order2 = make_order(student, menu, quantity=4)
+    assert db.session.get(MenuItem, samosa.id).stock_quantity == 6
+    order2.payment_expires_at = datetime.now(timezone.utc) - timedelta(minutes=1)
+    db.session.commit()
+
+    res_claim = client.post(
+        "/api/payments/upi/submit-claim",
+        json={"order_id": order2.id, "utr_number": "123456789012"},
+    )
+    assert res_claim.status_code == 409
+    assert res_claim.get_json()["error"]["code"] == "ORDER_EXPIRED"
+    assert db.session.get(Order, order2.id).order_status == OrderStatus.EXPIRED
+    assert db.session.get(MenuItem, samosa.id).stock_quantity == 10
+
+    # 3. Expired order on idempotency-key reuse releases stock
+    order3, reused = create_order(
+        student.id,
+        [{"menu_item_id": samosa.id, "quantity": 2}],
+        idempotency_key="exp-key-123",
+    )
+    assert reused is False
+    assert db.session.get(MenuItem, samosa.id).stock_quantity == 8
+    order3.payment_expires_at = datetime.now(timezone.utc) - timedelta(minutes=1)
+    db.session.commit()
+
+    with pytest.raises(OrderError) as exc_info:
+        create_order(
+            student.id,
+            [{"menu_item_id": samosa.id, "quantity": 2}],
+            idempotency_key="exp-key-123",
+        )
+    assert exc_info.value.code == "ORDER_EXPIRED"
+    assert db.session.get(Order, order3.id).order_status == OrderStatus.EXPIRED
+    assert db.session.get(MenuItem, samosa.id).stock_quantity == 10
+

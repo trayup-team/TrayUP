@@ -9,6 +9,7 @@
   let settings = null;
   let account = null;
   let formErrors = {};
+  let paymentErrors = {};
   let statusErrors = {};
   let accountErrors = {};
   let notice = null;
@@ -69,6 +70,54 @@
     ]);
   }
 
+  function paymentCard() {
+    const provider = settings.payment_provider || "upi";
+    const providerSelect = ui.el("select", { name: "payment_provider" }, [
+      ["upi", "UPI Intent / QR (Staff UTR Verification)"],
+      ["razorpay", "Razorpay Gateway (Automatic Verification)"],
+      ["phonepe", "PhonePe Webhook + UPI"],
+      ["sandbox", "Sandbox (Test Only)"]
+    ].map(([val, label]) => ui.el("option", { value: val, text: label, selected: provider === val })));
+    const merchantInput = ui.el("input", {
+      name: "merchant_display_name",
+      maxlength: 100,
+      value: settings.merchant_display_name || settings.canteen_name || "",
+      placeholder: "e.g. TrayUP Canteen"
+    });
+    const vpaInput = ui.el("input", {
+      name: "upi_vpa",
+      maxlength: 100,
+      value: settings.upi_vpa && settings.upi_vpa !== "canteen@ybl" ? settings.upi_vpa : "",
+      placeholder: "e.g. merchant@okaxis"
+    });
+    return ui.el("form", { id: "payment-form", class: "card", style: "padding:18px;margin-top:18px;max-width:720px" }, [
+      ui.el("h2", { style: "font-size:18px;margin:0 0 8px", text: "Payment configuration" }),
+      ui.el("p", { class: "ui-muted", text: "Choose how student checkout verifies payments and set the canteen's real UPI VPA." }),
+      ui.el("div", { class: "ui-form" }, [
+        ui.el("label", { class: "ui-field" }, [
+          "Payment provider",
+          providerSelect,
+          paymentErrors.payment_provider ? ui.el("span", { class: "ui-error", text: paymentErrors.payment_provider }) : null
+        ]),
+        ui.el("label", { class: "ui-field" }, [
+          "Merchant display name",
+          merchantInput,
+          paymentErrors.merchant_display_name ? ui.el("span", { class: "ui-error", text: paymentErrors.merchant_display_name }) : null
+        ]),
+        ui.el("label", { class: "ui-field" }, [
+          "Canteen UPI ID (VPA)",
+          vpaInput,
+          ui.el("span", { class: "ui-hint", text: "Required for UPI QR and app deep links." }),
+          paymentErrors.upi_vpa ? ui.el("span", { class: "ui-error", text: paymentErrors.upi_vpa }) : null
+        ])
+      ]),
+      paymentErrors.body ? ui.el("div", { class: "ui-error", style: "margin-top:8px", text: paymentErrors.body }) : null,
+      ui.el("div", { style: "margin-top:14px" }, [
+        ui.el("button", { class: "btn btn-primary", type: "submit", text: "Save payment settings" })
+      ])
+    ]);
+  }
+
   function render() {
     root.replaceChildren(
       ui.header("Canteen settings"),
@@ -76,6 +125,7 @@
       notice,
       detailsForm(),
       statusCard(),
+      paymentCard(),
       account ? accountCard() : null
     );
   }
@@ -142,9 +192,32 @@
     }
   }
 
+  async function savePaymentSettings(form) {
+    paymentErrors = {};
+    const data = new FormData(form);
+    const vpa = String(data.get("upi_vpa") || "").trim();
+    const merchant = String(data.get("merchant_display_name") || "").trim();
+    const provider = String(data.get("payment_provider") || "upi").trim();
+    const payload = {
+      payment_provider: provider,
+      upi_vpa: vpa || null
+    };
+    if (merchant) payload.merchant_display_name = merchant;
+    try {
+      const response = await trayApi.patch("/admin/canteen/settings", payload);
+      settings = unwrapSettings(response);
+      say("Payment settings saved.", "ok");
+    } catch (error) {
+      paymentErrors = ui.fieldErrors(error);
+      if (!Object.keys(paymentErrors).length) paymentErrors = { body: ui.describeError(error).text };
+      render();
+    }
+  }
+
   root.addEventListener("submit", (event) => {
     event.preventDefault();
     if (event.target.id === "details-form") saveDetails(event.target);
+    else if (event.target.id === "payment-form") savePaymentSettings(event.target);
     else if (event.target.id === "status-form") saveStatus(event.target, event.submitter || event.target.querySelector("button[type=submit]"));
     else if (event.target.id === "email-form") saveAccountChange(event.target, "/account/email", "Email address changed.");
     else if (event.target.id === "password-form") saveAccountChange(event.target, "/account/password", "Password changed.");

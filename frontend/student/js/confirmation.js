@@ -31,15 +31,28 @@
         return;
       }
 
-      const paid = ["paid", "captured", "completed", "success"].includes(String(order.payment_status || "").toLowerCase());
+      const paymentStatus = String(order.payment_status || "").toLowerCase();
+      const paid = ["paid", "captured", "completed", "success"].includes(paymentStatus);
+      const awaitingConfirmation = paymentStatus === "awaiting_confirmation";
       receipt.textContent = order.order_number || `#${order.id}`;
       setText("confirmation-name", order.customer_name || "Not provided");
       setText("confirmation-phone", order.customer_phone || "Not provided");
       setText("confirmation-instructions", order.instructions || "No special instructions");
-      setText("confirmation-payment", paid ? "Payment confirmed" : "Online payment pending");
+      setText(
+        "confirmation-payment",
+        paid
+          ? "Payment confirmed"
+          : awaitingConfirmation
+            ? "Awaiting staff UTR verification"
+            : "Online payment pending"
+      );
       if (!paid) {
-        document.getElementById("confirmation-title").textContent = "Payment pending";
-        document.getElementById("confirmation-copy").textContent = "Your order is waiting for online payment.";
+        document.getElementById("confirmation-title").textContent = awaitingConfirmation
+          ? "Payment verification pending"
+          : "Payment pending";
+        document.getElementById("confirmation-copy").textContent = awaitingConfirmation
+          ? "Your UTR claim has been submitted. Kitchen staff will verify your payment before preparing your order."
+          : "Your order is waiting for online payment.";
         document.getElementById("payment-progress").classList.remove("complete");
         document.getElementById("payment-progress").classList.add("active");
       }

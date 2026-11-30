@@ -70,9 +70,21 @@ def _assert_same_request(existing, requested, fingerprint):
 def _reuse_existing(existing, requested, fingerprint):
     """Check a reused key before returning its order. The request must match, and the order must still be live.
 
-    A cancelled order can never be paid, so returning it would leave the student stuck on it.
+    A cancelled or expired order can never be paid, so returning it would leave the student stuck on it.
     """
     _assert_same_request(existing, requested, fingerprint)
+    if (
+        existing.order_status == OrderStatus.PENDING_PAYMENT
+        and existing.payment_status == PaymentStatus.PENDING
+        and payment_window_closed(existing)
+    ):
+        expire_order(existing)
+        db.session.commit()
+        raise OrderError(
+            "ORDER_EXPIRED",
+            "This order's payment window has expired. Place a new order.",
+            409,
+        )
     if existing.order_status == OrderStatus.CANCELLED:
         raise OrderError(
             "ORDER_CANCELLED",

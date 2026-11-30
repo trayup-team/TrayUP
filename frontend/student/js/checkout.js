@@ -208,7 +208,47 @@
     const params = new URLSearchParams();
     if (order.id != null) params.set("order_id", String(order.id));
     if (order.order_number) params.set("receipt", String(order.order_number));
-    window.location.href = `./order-placed-animation.html?${params.toString()}`;
+    const paymentStatus = String(order.payment_status || "").toLowerCase();
+    const isPaid = ["paid", "captured", "completed", "success"].includes(paymentStatus);
+    if (isPaid) {
+      window.location.href = `./order-placed-animation.html?${params.toString()}`;
+    } else {
+      window.location.href = `./confirmation.html?${params.toString()}`;
+    }
+  }
+
+  async function startRazorpayCheckout(order) {
+    const res = await trayPayment.createRazorpayOrder(order.id);
+    const data = res?.data || {};
+    if (typeof window.Razorpay === "function" && data.key_id && data.razorpay_order_id) {
+      const rzp = new window.Razorpay({
+        key: data.key_id,
+        amount: data.amount_paise,
+        currency: data.currency || "INR",
+        name: "TrayUP Canteen",
+        description: `Order ${data.order_number || order.order_number}`,
+        order_id: data.razorpay_order_id,
+        prefill: {
+          name: nameInput.value.trim(),
+          contact: phoneInput.value.trim()
+        },
+        handler: async (response) => {
+          try {
+            const verified = await trayPayment.verifyRazorpay({
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature
+            });
+            completeOrder({ ...order, ...(verified?.data || {}) });
+          } catch (err) {
+            handleError(err);
+          }
+        }
+      });
+      rzp.open();
+      return;
+    }
+    completeOrder(order);
   }
 
   function showUpiPayment(data) {
@@ -327,11 +367,18 @@
       }
       setCheckoutStep(2);
 
-      if (serverOrder.upi_payment) {
+      const configuredProvider = String(serverOrder.upi_payment?.payment_provider || "").toLowerCase();
+      if (configuredProvider === "razorpay") {
+        await startRazorpayCheckout(serverOrder);
+      } else if (serverOrder.upi_payment) {
         showUpiPayment(serverOrder.upi_payment);
       } else {
         const response = await trayPayment.initiateUpi(serverOrder.id);
-        showUpiPayment(response.data);
+        if (String(response?.data?.payment_provider || "").toLowerCase() === "razorpay") {
+          await startRazorpayCheckout(serverOrder);
+        } else {
+          showUpiPayment(response.data);
+        }
       }
       setBusy(false);
     } catch (error) {

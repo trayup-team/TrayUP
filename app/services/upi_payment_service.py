@@ -13,18 +13,40 @@ from app.models.payment import Payment, PaymentRecordStatus
 from app.models.webhook_event import WebhookEvent, WebhookStatus
 from app.services.errors import OrderError
 from app.services.inventory_service import commit_reservations, release_reservations
+from app.services.order_service import expire_order, payment_window_closed
 from app.services.time_utils import utcnow
 from app.services.upi_service import build_upi_intent_uri, decode_phonepe_callback
 
 _UTR_PATTERN = re.compile(r"^\d{12}$")
+_SEEDED_PLACEHOLDER_VPAS = frozenset({"canteen@ybl"})
+
+
+def _resolve_upi_vpa(row):
+    db_vpa = (row.upi_vpa or "").strip() if row else ""
+    env_vpa = (current_app.config.get("UPI_VPA") or "").strip()
+    # If the database still holds the seeded placeholder VPA ("canteen@ybl"), prefer the
+    # operator's UPI_VPA environment variable, and refuse to accept real production payments
+    # to the placeholder address.
+    if db_vpa and db_vpa not in _SEEDED_PLACEHOLDER_VPAS:
+        return db_vpa
+    if env_vpa and (current_app.testing or env_vpa not in _SEEDED_PLACEHOLDER_VPAS):
+        return env_vpa
+    if current_app.testing and db_vpa:
+        return db_vpa
+    return ""
 
 
 def _settings():
     row = db.session.get(CanteenSettings, 1)
+    provider = (row.payment_provider if row and row.payment_provider else "upi")
+    razorpay_configured = bool(
+        current_app.config.get("RAZORPAY_KEY_ID") and current_app.config.get("RAZORPAY_KEY_SECRET")
+    )
     return {
-        "payment_provider": row.payment_provider if row else "sandbox",
-        "merchant_display_name": row.merchant_display_name if row else "TrayUP Canteen",
-        "upi_vpa": (row.upi_vpa if row else None) or current_app.config.get("UPI_VPA", ""),
+        "payment_provider": provider,
+        "merchant_display_name": (row.merchant_display_name if row and row.merchant_display_name else "TrayUP Canteen"),
+        "upi_vpa": _resolve_upi_vpa(row),
+        "razorpay_configured": razorpay_configured,
         "cash_enabled": row.cash_enabled if row else False,
         "cash_max_order_paise": row.cash_max_order_paise if row else 15000,
     }
@@ -55,13 +77,21 @@ def start_upi_payment(order_id, student_id):
     order = Order.query.filter_by(id=order_id, student_id=student_id).with_for_update().first()
     if order is None:
         raise OrderError("ORDER_NOT_FOUND", "Order not found.", 404)
+    if order.order_status == OrderStatus.PENDING_PAYMENT and payment_window_closed(order):
+        expire_order(order)
+        db.session.commit()
+        raise OrderError("ORDER_EXPIRED", "This order's payment window has expired. Place a new order.", 409)
     if order.order_status != OrderStatus.PENDING_PAYMENT or order.payment_status != PaymentStatus.PENDING:
         raise OrderError("ORDER_NOT_PAYABLE", "This order is not waiting for payment.", 409)
 
     settings = _settings()
     vpa = settings["upi_vpa"]
     if not vpa:
-        raise OrderError("PAYMENTS_NOT_CONFIGURED", "UPI payments are not configured.", 503)
+        raise OrderError(
+            "PAYMENTS_NOT_CONFIGURED",
+            "UPI payments are not configured. Set the canteen UPI VPA in Admin Settings or UPI_VPA.",
+            503,
+        )
     payment = Payment.query.filter_by(order_id=order.id, status=PaymentRecordStatus.CREATED).first()
     if payment is None:
         payment = Payment(
@@ -108,6 +138,10 @@ def submit_upi_claim(order_id, student_id, raw_utr):
     order = Order.query.filter_by(id=order_id, student_id=student_id).with_for_update().first()
     if order is None:
         raise OrderError("ORDER_NOT_FOUND", "Order not found.", 404)
+    if order.order_status == OrderStatus.PENDING_PAYMENT and payment_window_closed(order):
+        expire_order(order)
+        db.session.commit()
+        raise OrderError("ORDER_EXPIRED", "This order's payment window has expired. Place a new order.", 409)
     if order.order_status != OrderStatus.PENDING_PAYMENT or order.payment_status != PaymentStatus.PENDING:
         raise OrderError("ORDER_NOT_PAYABLE", "This order is not waiting for payment.", 409)
 

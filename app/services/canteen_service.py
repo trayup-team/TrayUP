@@ -1,3 +1,4 @@
+import os
 import re
 from datetime import time
 
@@ -73,6 +74,9 @@ def _parse_hours(raw, field, errors):
 
 def get_settings():
     settings = db.session.get(CanteenSettings, SINGLETON_ID)
+    db_vpa = settings.upi_vpa if settings else None
+    env_vpa = os.getenv("UPI_VPA", "").strip()
+    effective_vpa = env_vpa if (not db_vpa or db_vpa == "canteen@ybl") and env_vpa else db_vpa
     return {
         **get_status(),
         "closed_message": settings.closed_message if settings else None,
@@ -82,7 +86,7 @@ def get_settings():
         "closes_at": _format_time(settings.closes_at) if settings else "18:00",
         "payment_provider": settings.payment_provider if settings else "sandbox",
         "merchant_display_name": settings.merchant_display_name if settings else DEFAULT_NAME,
-        "upi_vpa": settings.upi_vpa if settings else None,
+        "upi_vpa": effective_vpa,
         "cash_enabled": settings.cash_enabled if settings else False,
         "cash_max_order_paise": settings.cash_max_order_paise if settings else 15000,
     }
@@ -147,8 +151,8 @@ def update_details(data):
     payment_provider = current.payment_provider if current else "sandbox"
     if "payment_provider" in data:
         value = data["payment_provider"]
-        if value not in {"sandbox", "upi", "phonepe"}:
-            errors["payment_provider"] = "Choose sandbox, upi or phonepe."
+        if value not in {"sandbox", "upi", "phonepe", "razorpay"}:
+            errors["payment_provider"] = "Choose sandbox, upi, phonepe or razorpay."
         else:
             payment_provider = value
     merchant_display_name = current.merchant_display_name if current else DEFAULT_NAME
