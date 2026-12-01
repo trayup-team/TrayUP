@@ -16,51 +16,6 @@
   let lastLoadedAt = null;
   let stale = false;
   let loading = false;
-  const seenOrderIds = new Set();
-  let initialLoadComplete = false;
-
-  const DELAY_THRESHOLD_MINUTES = 10;
-  const DUE_SOON_MINUTES = 5;
-
-  function elapsedSecondsFor(order) {
-    const raw = order?.preparing_at || order?.paid_at || order?.created_at;
-    if (!raw) return 0;
-    const parsed = Date.parse(raw);
-    if (Number.isNaN(parsed)) return 0;
-    return Math.max(0, Math.floor((Date.now() - parsed) / 1000));
-  }
-
-  function formatDuration(totalSeconds) {
-    const mins = Math.floor(totalSeconds / 60);
-    const secs = totalSeconds % 60;
-    return `${String(mins).padStart(2, "0")}m ${String(secs).padStart(2, "0")}s`;
-  }
-
-  function computePriority(order, status) {
-    if (status === "ready") {
-      return { label: "READY FOR PICKUP", tone: "normal", delayed: false };
-    }
-    const elapsedMins = Math.floor(elapsedSecondsFor(order) / 60);
-    const totalQty = (order?.items || []).reduce((sum, item) => sum + Math.max(1, Number(item.quantity) || 1), 0);
-    const delayed = elapsedMins >= DELAY_THRESHOLD_MINUTES;
-    if (delayed) {
-      return { label: `HIGH PRIORITY · DELAYED (${elapsedMins}m)`, tone: "danger", delayed: true };
-    }
-    if (elapsedMins >= DUE_SOON_MINUTES || totalQty >= 5 || order?.pickup_slot) {
-      return { label: "MEDIUM PRIORITY · DUE SOON", tone: "warning", delayed: false };
-    }
-    return { label: "NORMAL PRIORITY", tone: "normal", delayed: false };
-  }
-
-  function tickPreparationTimers() {
-    document.querySelectorAll("[data-timer-start]").forEach((el) => {
-      const raw = el.getAttribute("data-timer-start");
-      const parsed = raw ? Date.parse(raw) : NaN;
-      if (Number.isNaN(parsed)) return;
-      const secs = Math.max(0, Math.floor((Date.now() - parsed) / 1000));
-      el.textContent = `⏱ ${formatDuration(secs)}`;
-    });
-  }
 
   function updateTime() {
     document.getElementById("live-time").textContent = new Date().toLocaleString("en-IN", {
@@ -69,11 +24,7 @@
   }
   updateTime();
   const clock = setInterval(updateTime, 30000);
-  const prepTimer = setInterval(tickPreparationTimers, 1000);
-  window.addEventListener("pagehide", () => {
-    clearInterval(clock);
-    clearInterval(prepTimer);
-  });
+  window.addEventListener("pagehide", () => clearInterval(clock));
 
   function errorMessage(error) {
     if (error && error.status === 401) return "You are not signed in as kitchen staff. Sign in to view orders.";
@@ -109,16 +60,9 @@
   function render(nextQueue, isDemo) {
     queue = nextQueue;
     const counts = statuses.map((status) => Array.isArray(queue[status]) ? queue[status].length : 0);
-    let delayedCount = 0;
-    ["received", "preparing"].forEach((st) => {
-      (Array.isArray(queue[st]) ? queue[st] : []).forEach((ord) => {
-        if (computePriority(ord, st).delayed) delayedCount += 1;
-      });
-    });
-
     document.getElementById("summary").innerHTML =
       (isDemo ? '<div class="metric"><span>Mode</span><strong>Demo · sample data</strong></div>' : "") +
-      [["New", counts[0]], ["Preparing", counts[1]], ["Ready for collection", counts[2]], ["Delayed alerts", delayedCount]]
+      [["New", counts[0]], ["Preparing", counts[1]], ["Ready for collection", counts[2]]]
         .map(([label, value]) => '<div class="metric"><span>' + label + '</span><strong>' + value + '</strong></div>').join("");
     statuses.forEach((status) => {
       const col = document.querySelector(`[data-status="${status}"]`);
@@ -129,28 +73,13 @@
         const safeId = Number.isInteger(id) && id > 0 ? String(id) : "";
         const items = (order.items || []).map((item) => "<li><span>" + Math.max(1, Number(item.quantity) || 1) + " × " +
           esc(item.item_name || item.name || item.menu_item_name || "Item") + "</span></li>").join("");
-        const priority = computePriority(order, status);
-        const timerStart = order.preparing_at || order.paid_at || order.created_at || "";
-        const elapsedSecs = elapsedSecondsFor(order);
-        const timerHtml = !Number.isNaN(Date.parse(timerStart))
-          ? `<span class="order-prep-timer" data-timer-start="${esc(timerStart)}" style="font-size:12px;font-weight:700">⏱ ${esc(formatDuration(elapsedSecs))}</span>`
-          : "";
-        const slotBadge = order.pickup_slot
-          ? `<div style="font-size:12px;margin:4px 0;color:var(--muted)">🕒 Pickup slot: <strong>${esc(order.pickup_slot)}</strong></div>`
-          : "";
-        const priorityBadge = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0"><span class="status ${esc(priority.tone)}" style="font-size:11px">${esc(priority.label)}</span>${timerHtml}</div>`;
-        const delayedBanner = priority.delayed
-          ? `<div class="status danger" style="margin:6px 0;display:block;font-size:12px">⚠ Delayed order alert — exceeds ${DELAY_THRESHOLD_MINUTES}m preparation target</div>`
-          : "";
         const action = status === "received"
           ? '<button class="btn btn-primary" data-next="preparing">Start preparing</button>'
           : status === "preparing"
             ? '<button class="btn btn-primary" data-next="ready">Mark ready</button>'
             : '<a class="btn btn-secondary" href="./scanner.html">Hand over at the scanner</a>';
         return '<article class="order-ticket" data-order="' + safeId + '"><header><span>' + esc(order.order_number || "Order") +
-          "</span><span>" + esc(order.created_at || "") + "</span></header>" +
-          priorityBadge + slotBadge + delayedBanner +
-          "<ul>" + items + "</ul>" + action + "</article>";
+          "</span><span>" + esc(order.created_at || "") + "</span></header><ul>" + items + "</ul>" + action + "</article>";
       }).join("");
       col.innerHTML = heading + (cards || '<div class="empty-state" style="background:transparent">No orders</div>');
       if (stale) col.querySelectorAll("[data-next]").forEach((button) => { button.disabled = true; });
@@ -166,18 +95,7 @@
     loading = true;
     try {
       const response = await trayApi.get("/kitchen/orders");
-      const nextQueue = response?.data?.queue || {};
-      const incomingReceived = Array.isArray(nextQueue.received) ? nextQueue.received : [];
-      incomingReceived.forEach((ord) => {
-        if (ord && ord.id != null) {
-          if (initialLoadComplete && !seenOrderIds.has(ord.id) && window.trayNotify) {
-            window.trayNotify(`New incoming order: ${ord.order_number || ord.id}`);
-          }
-          seenOrderIds.add(ord.id);
-        }
-      });
-      initialLoadComplete = true;
-      queue = nextQueue;
+      queue = response?.data?.queue || {};
       stale = false;
       lastLoadedAt = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
       render(queue, false);

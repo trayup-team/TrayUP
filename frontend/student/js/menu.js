@@ -22,9 +22,7 @@
   let heroPaused = reducedMotion.matches;
   let heroTransitioning = false;
   let heroDirection = 1;
-  let catalog = [];
-  let catalogLoading = true;
-  let catalogError = "";
+  let catalog = window.trayDemoData.products;
   const searchParams = new URLSearchParams(window.location.search);
   const requestedCategory = searchParams.get("category");
   if (requestedCategory === "Popular") activeCategory = "Featured";
@@ -248,58 +246,6 @@
   compactViewport.addEventListener?.("change", updateHeroAutoplay);
 
   function renderCatalog() {
-    const heading = document.querySelector(".menu-heading h2");
-    if (catalogLoading) {
-      grid.innerHTML = "";
-      const loadingState = document.createElement("div");
-      loadingState.className = "empty-state";
-      loadingState.style.gridColumn = "1/-1";
-      loadingState.setAttribute("role", "status");
-      const title = document.createElement("h3");
-      title.textContent = "Loading live canteen menu…";
-      const copy = document.createElement("p");
-      copy.textContent = "Fetching today's dishes and availability from the canteen server.";
-      loadingState.append(title, copy);
-      grid.appendChild(loadingState);
-      return;
-    }
-
-    if (catalogError) {
-      grid.innerHTML = "";
-      const errState = document.createElement("div");
-      errState.className = "empty-state";
-      errState.style.gridColumn = "1/-1";
-      errState.setAttribute("role", "alert");
-      const title = document.createElement("h3");
-      title.textContent = "Could not load the live menu";
-      const copy = document.createElement("p");
-      copy.textContent = catalogError;
-      const retryBtn = document.createElement("button");
-      retryBtn.className = "btn btn-primary";
-      retryBtn.type = "button";
-      retryBtn.dataset.retryMenu = "true";
-      retryBtn.textContent = "Try again";
-      errState.append(title, copy, retryBtn);
-      grid.appendChild(errState);
-      if (heading) heading.textContent = "Menu unavailable";
-      return;
-    }
-
-    if (!catalog.length) {
-      grid.innerHTML = "";
-      const emptyMenu = document.createElement("div");
-      emptyMenu.className = "empty-state";
-      emptyMenu.style.gridColumn = "1/-1";
-      const title = document.createElement("h3");
-      title.textContent = "No dishes on the menu yet";
-      const copy = document.createElement("p");
-      copy.textContent = "The canteen has not published any menu items right now. Please check back soon.";
-      emptyMenu.append(title, copy);
-      grid.appendChild(emptyMenu);
-      if (heading) heading.textContent = "Canteen menu";
-      return;
-    }
-
     const query = document.querySelector(".search input")?.value.trim() || "";
     const normalizedQuery = normalizeSearch(query);
     const availability = document.getElementById("availability-filter")?.value || "all";
@@ -336,16 +282,14 @@
         isFeaturedView ? "Browse the full menu to find something you love." : "Try a different category or search.";
       empty.append(title, copy);
       grid.appendChild(empty);
-      if (heading) {
-        heading.textContent = normalizedQuery ? "Search results" : isFeaturedView ? "Featured dishes" : activeCategory;
-      }
+      const heading = document.querySelector(".menu-heading h2");
+      heading.textContent = normalizedQuery ? "Search results" : isFeaturedView ? "Featured dishes" : activeCategory;
       return;
     }
-    if (heading) {
-      heading.textContent = normalizedQuery ? `Results for "${query}"` :
-        activeCategory === "Featured" ? "Featured dishes" :
-        activeCategory === "All" ? "All dishes" : activeCategory;
-    }
+    const heading = document.querySelector(".menu-heading h2");
+    heading.textContent = normalizedQuery ? `Results for "${query}"` :
+      activeCategory === "Featured" ? "Featured dishes" :
+      activeCategory === "All" ? "All dishes" : activeCategory;
     grid.innerHTML = visible.map((item) => `
       <article class="food-card" data-id="${escapeHtml(item.id)}">
         <div class="food-card-image-wrap">
@@ -436,10 +380,6 @@
   }
 
   grid.addEventListener("click", (event) => {
-    if (event.target.closest("[data-retry-menu]")) {
-      loadLiveCatalog();
-      return;
-    }
     const addButton = event.target.closest("[data-card-add]");
     const quantityButton = event.target.closest("[data-card-qty]");
     if (addButton || quantityButton) {
@@ -687,45 +627,32 @@
     }
   }, true);
 
-  async function loadLiveCatalog() {
-    catalogLoading = true;
-    catalogError = "";
-    renderHero();
-    renderCatalog();
+  renderCategoryRail();
+  renderHero();
+  renderCatalog();
+  renderCart();
 
-    try {
-      const liveItems = window.trayCatalog?.list
-        ? await window.trayCatalog.list()
-        : ((await trayApi.get("/menu")).items || []);
-      const demoProducts = Array.isArray(window.trayDemoData?.products) ? window.trayDemoData.products : [];
-      const demoByName = new Map(demoProducts.map((item) => [String(item.name || "").trim().toLowerCase(), item]));
-
-      catalog = (Array.isArray(liveItems) ? liveItems : []).map((raw, index) => {
-        const live = window.trayCatalog?.mapItem && !("price" in raw) ? window.trayCatalog.mapItem(raw) : raw;
-        const fallback = demoByName.get(String(live.name || "").trim().toLowerCase()) || {};
+  if (window.trayCatalog?.list) {
+    window.trayCatalog.list().then((liveItems) => {
+      if (!Array.isArray(liveItems) || !liveItems.length) return;
+      const demoById = new Map((window.trayDemoData?.products || []).map((item) => [Number(item.id), item]));
+      const demoByName = new Map((window.trayDemoData?.products || []).map((item) => [String(item.name || "").toLowerCase(), item]));
+      catalog = liveItems.map((live, index) => {
+        const fallback = demoById.get(Number(live.id)) || demoByName.get(String(live.name || "").toLowerCase()) || {};
         return {
+          ...fallback,
           ...live,
           image: live.image || fallback.image || "",
           description: live.description || fallback.description || "",
           isFeatured: Boolean(live.isFeatured ?? fallback.isFeatured ?? fallback.isPopular ?? (index < 6)),
         };
       });
-      if (catalog.length && !catalog.some((item) => item.isFeatured && item.isAvailable)) {
+      if (!catalog.some((item) => item.isFeatured && item.isAvailable)) {
         catalog.slice(0, 6).forEach((item) => { if (item.isAvailable) item.isFeatured = true; });
       }
-      catalogLoading = false;
-      catalogError = "";
-    } catch (error) {
-      catalog = [];
-      catalogLoading = false;
-      catalogError = (error && error.message) || "Please check your connection and try again.";
-    }
-
-    renderCategoryRail();
-    renderHero();
-    renderCatalog();
+      renderCategoryRail();
+      renderHero();
+      renderCatalog();
+    }).catch(() => {});
   }
-
-  renderCart();
-  loadLiveCatalog();
 })();

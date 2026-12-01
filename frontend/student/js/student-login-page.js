@@ -276,12 +276,7 @@
       }
       msg.textContent = 'Signed in as ' + response.data.name + '.';
       pass.value = '';
-      const returnPages = {
-        'checkout.html': './checkout.html',
-        'cart.html': './cart.html',
-        'profile.html': './profile.html',
-        'tracking.html': './tracking.html'
-      };
+      const returnPages = { 'checkout.html': './checkout.html', 'cart.html': './cart.html' };
       window.location.href = returnPages[new URLSearchParams(window.location.search).get('next')] || '../index.html';
     } catch (error) {
       msg.textContent = error.status === 429 ? 'Too many attempts. Wait a few minutes and try again.' : (error.message || 'Unable to log in');
@@ -385,20 +380,8 @@
   E('f-reg').addEventListener('submit', async e => { e.preventDefault(); if (busy) return; const v = validate(); if (!v) return;
     busy = true; load(E('r-go'), true);
     try {
-      const response = await trayApi.post('/auth/register', { name: v.name, mobile: v.mobile, password: v.password });
-      if (window.trayStorage && response?.data) {
-        trayStorage.set('trayup-user', response.data);
-        trayStorage.set('trayup-student-profile', {
-          name: response.data.name || v.name,
-          phone: response.data.mobile_number || v.mobile
-        });
-      }
-      const returnPages = {
-        'checkout.html': './checkout.html',
-        'cart.html': './cart.html',
-        'profile.html': './profile.html',
-        'tracking.html': './tracking.html'
-      };
+      await trayApi.post('/auth/register', { name: v.name, mobile: v.mobile, password: v.password });
+      const returnPages = { 'checkout.html': './checkout.html', 'cart.html': './cart.html' };
       window.location.href = returnPages[new URLSearchParams(window.location.search).get('next')] || '../index.html';
     } catch (error) {
       E('r-msg').textContent = error.status === 429 ? 'Too many registration attempts. Please try again later.' : (error.message || 'Could not create the account.');

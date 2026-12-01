@@ -5,8 +5,6 @@
   const targetOrderId = new URLSearchParams(window.location.search).get("order_id");
   const ordersById = new Map();
   const collectionTokens = new Map();
-  const collectionQrSvgs = new Map();
-  const previousOrderStatuses = new Map();
   let orders = [];
   let currentPage = 0;
   let hasNextPage = false;
@@ -109,37 +107,26 @@
         items.length > 0 && items.every((item) => item.productId != null);
       const isTargetOrder = Boolean(targetOrderId && (String(order.id) === String(targetOrderId) || String(order.order_number) === String(targetOrderId)));
       const isReadyForPickup = statusKey === "ready" && order.id != null;
-      const isPaidOrder = paymentStatus === "paid" && order.id != null;
-      const tokenValue = collectionTokens.get(String(order.id)) || order.receipt_token;
-      const qrSvgValue = collectionQrSvgs.get(String(order.id)) || order.receipt_qr_svg;
-      const pickupSlot = order.pickup_slot || "";
-      const deliveredDate = order.collected_at || order.delivered_at || "";
+      const tokenValue = collectionTokens.get(String(order.id));
 
       return `
         <article class="order-card${isTargetOrder ? " is-highlighted" : ""}" data-order="${safeKey}">
           <div class="order-card-header">
             <div class="order-card-heading">
               <strong class="receipt-order-number">Receipt ${safeNumber}</strong>
-              <p class="order-card-summary">${items.length} item${items.length === 1 ? "" : "s"} · ₹${total.toLocaleString("en-IN")}${pickupSlot ? ` · Slot ${escapeHtml(pickupSlot)}` : ""}</p>
+              <p class="order-card-summary">${items.length} item${items.length === 1 ? "" : "s"} · ₹${total.toLocaleString("en-IN")}</p>
             </div>
             <span class="status order-status ${statusClass(status)}">${escapeHtml(status)}</span>
           </div>
           ${orderCancelled || orderPendingPayment ? "" : renderOrderProgress(statusKey)}
-          ${(isReadyForPickup || isPaidOrder) ? `
+          ${isReadyForPickup ? `
             <div class="collection-code-box" data-collection-box="${escapeHtml(String(order.id))}">
               ${tokenValue
-                ? `<strong>Takeaway Receipt QR Code: <code>${escapeHtml(tokenValue)}</code></strong>` +
-                  (qrSvgValue ? `<div style="max-width:180px;margin:10px auto;padding:10px;background:#fff;border-radius:10px;border:1px solid var(--line)">${qrSvgValue}</div>` : "") +
-                  `<p>Show this QR code or receipt at the canteen counter scanner to verify your order and pick it up.</p>` +
-                  (isReadyForPickup && !collectionQrSvgs.has(String(order.id))
-                    ? `<button class="btn btn-secondary" type="button" data-show-collection="${escapeHtml(String(order.id))}">Load live collection QR</button>`
-                    : "")
+                ? `<strong>Collection code: <code>${escapeHtml(tokenValue)}</code></strong><p>Show this collection code at the canteen counter scanner to pick up your order.</p>`
                 : `<button class="btn btn-primary" type="button" data-show-collection="${escapeHtml(String(order.id))}">Show collection code</button>`}
             </div>` : ""}
           <div class="order-meta">
             ${placedDate ? `<span><strong>Placed</strong> ${escapeHtml(new Date(placedDate).toLocaleString())}</span>` : ""}
-            ${pickupSlot ? `<span><strong>Pickup Slot</strong> ${escapeHtml(pickupSlot)}</span>` : ""}
-            ${deliveredDate ? `<span><strong>Delivered</strong> ${escapeHtml(new Date(deliveredDate).toLocaleString())}</span>` : ""}
             <span><strong>Payment</strong> ${escapeHtml(paymentMethodLabel)} · ${escapeHtml(paymentStatusLabel)}</span>
             ${studentName ? `<span><strong>Name</strong> ${escapeHtml(studentName)}</span>` : ""}
             ${phoneNumber ? `<span><strong>Phone</strong> ${escapeHtml(phoneNumber)}</span>` : ""}
@@ -172,7 +159,6 @@
           </div>
           <div class="order-card-actions">
             <button class="btn btn-secondary" type="button" data-view="${safeKey}" aria-expanded="${isTargetOrder ? "true" : "false"}">${isTargetOrder ? "Hide Details" : "View Details"}</button>
-            ${order.id != null ? `<a class="btn btn-secondary" href="./confirmation.html?order_id=${escapeHtml(String(order.id))}">View QR Receipt</a>` : ""}
             <button class="btn btn-primary" type="button" data-reorder="${safeKey}" ${canReorder ? "" : "disabled"}>Reorder</button>
           </div>
         </article>`;
@@ -266,10 +252,8 @@
       showCollection.disabled = true;
       trayApi.get(`/orders/${encodeURIComponent(id)}/collection-qr`).then((res) => {
         const token = res?.data?.qr_payload?.token || res?.data?.token;
-        const qrSvg = res?.data?.qr_svg;
         if (token) {
           collectionTokens.set(String(id), token);
-          if (qrSvg) collectionQrSvgs.set(String(id), qrSvg);
           renderOrders();
         } else {
           showCollection.disabled = false;
@@ -316,48 +300,7 @@
     }
   });
 
-  async function pollOrderUpdates() {
-    if (loading || !orders.length) return;
-    const hasActive = orders.some((o) =>
-      !["collected", "cancelled"].includes(String(o.order_status || "").toLowerCase())
-    );
-    if (!hasActive) return;
-    try {
-      const response = await trayApi.get("/orders?page=1&per_page=10");
-      const fresh = response?.data?.orders;
-      if (!Array.isArray(fresh)) return;
-      let changed = false;
-      fresh.forEach((updated) => {
-        const key = String(updated.id ?? updated.order_number);
-        const prevStatus = previousOrderStatuses.get(key);
-        const nextStatus = String(updated.order_status || "").toLowerCase();
-        if (prevStatus && prevStatus !== nextStatus) {
-          changed = true;
-          if (window.trayNotify) {
-            window.trayNotify(`Order ${updated.order_number || updated.id} is now ${nextStatus.replace(/_/g, " ")}!`);
-          }
-        }
-        previousOrderStatuses.set(key, nextStatus);
-        const idx = orders.findIndex((o) => String(o.id ?? o.order_number) === key);
-        if (idx >= 0) {
-          if (orders[idx].order_status !== updated.order_status || orders[idx].payment_status !== updated.payment_status) {
-            changed = true;
-          }
-          orders[idx] = { ...orders[idx], ...updated };
-        }
-      });
-      if (changed) renderOrders();
-    } catch (_) {}
-  }
-
-  load(1).then(() => {
-    orders.forEach((o) => {
-      const key = String(o.id ?? o.order_number);
-      previousOrderStatuses.set(key, String(o.order_status || "").toLowerCase());
-    });
-  });
-  const liveTrackTimer = setInterval(pollOrderUpdates, 10000);
-  window.addEventListener("pagehide", () => clearInterval(liveTrackTimer));
+  load(1);
   document.addEventListener("error", (event) => {
     const img = event.target;
     if (img instanceof HTMLImageElement && img.classList.contains("order-food-image")) {

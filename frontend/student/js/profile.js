@@ -27,31 +27,6 @@
     contentEl.hidden = false;
   }
 
-  const cartCount = document.getElementById("cart-count");
-  if (cartCount && window.trayStorage) {
-    const cart = typeof trayStorage.getCart === "function" ? trayStorage.getCart() : trayStorage.get("trayup-cart", []);
-    cartCount.textContent = cart.reduce((sum, item) => sum + Number(item.qty || 0), 0);
-  }
-  document.getElementById("open-cart")?.addEventListener("click", () => {
-    window.location.href = "./cart.html";
-  });
-  document.querySelector(".search")?.addEventListener("submit", (event) => {
-    event.preventDefault();
-    const query = document.querySelector(".search input")?.value.trim() || "";
-    window.location.href = `../index.html?search=${encodeURIComponent(query)}`;
-  });
-  document.querySelector(".category-nav")?.addEventListener("click", (event) => {
-    const link = event.target.closest("[data-nav-category]");
-    if (!link || link.dataset.navCategory === "My Orders") return;
-    event.preventDefault();
-    window.location.href = `../index.html?category=${encodeURIComponent(link.dataset.navCategory)}`;
-  });
-
-  function clearStoredAuth() {
-    trayStorage.remove("trayup-user");
-    trayStorage.remove("trayup-student-profile");
-  }
-
   async function loadProfile() {
     const cachedUser = trayStorage.get("trayup-user", null);
     if (cachedUser && cachedUser.name) {
@@ -62,7 +37,7 @@
       const response = await trayAuth.currentUser();
       const user = response?.data;
       if (!user || String(user.role || "").toUpperCase() !== "STUDENT") {
-        clearStoredAuth();
+        trayStorage.remove("trayup-user");
         window.location.href = "./login.html?next=profile.html";
         return;
       }
@@ -73,8 +48,8 @@
       });
       displayUser(user);
     } catch (error) {
-      if (error?.status === 401 || error?.status === 403 || !cachedUser) {
-        clearStoredAuth();
+      if (!cachedUser) {
+        trayStorage.remove("trayup-user");
         window.location.href = "./login.html?next=profile.html";
       }
     }
@@ -86,7 +61,7 @@
     try {
       await trayAuth.logout();
     } catch (_) {}
-    clearStoredAuth();
+    trayStorage.remove("trayup-user");
     trayNotify("You have been signed out.");
     setTimeout(() => {
       window.location.href = "../index.html";

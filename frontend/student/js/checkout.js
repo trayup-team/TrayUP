@@ -19,6 +19,64 @@
   const summaryEl = document.getElementById("summary");
   const paymentPanel = document.getElementById("upi-payment-panel");
   const checkoutSteps = Array.from(document.querySelectorAll("[data-checkout-step]"));
+  const pickupPanel = document.getElementById("pickup-window-panel");
+  // Pre-order windows and places left, from GET /pickup/status. null means unknown. An unknown
+  // status never blocks a student by itself, because the server enforces every rule anyway.
+  let pickupStatus = null;
+  let pickupRefreshTimer = null;
+
+  function placesLeftFor(itemId) {
+    const row = pickupStatus?.places?.items?.find((entry) => Number(entry.menu_item_id) === Number(itemId));
+    return row ? Number(row.remaining) : null;
+  }
+
+  function shortItems() {
+    return cart.filter((item) => {
+      const left = placesLeftFor(item.id);
+      return left !== null && Number(item.qty) > left;
+    });
+  }
+
+  function pickupBlocked() {
+    return !!pickupStatus && (pickupStatus.preorder_open !== true || shortItems().length > 0);
+  }
+
+  function pickupBlockedMessage() {
+    if (pickupStatus.preorder_open !== true) {
+      const next = pickupStatus.next_window;
+      return `Pre-orders are closed right now. Next window: ${next.opens_label} to ${next.pickup_label}.`;
+    }
+    const short = shortItems()[0];
+    return `Only ${placesLeftFor(short.id)} of '${short.name}' left for the ${pickupStatus.places.pickup_label} pickup. Reduce the quantity to continue.`;
+  }
+
+  // A warning next to a cart line that asks for more places than are left.
+  function placesWarning(item) {
+    const left = placesLeftFor(item.id);
+    if (left === null || Number(item.qty) <= left) return "";
+    return `<small class="checkout-stock-warning">Only ${left} left for the ${escapeHtml(pickupStatus.places.pickup_label)} pickup</small>`;
+  }
+
+  function renderPickupPanel() {
+    if (!pickupStatus) {
+      pickupPanel.hidden = true;
+      pickupPanel.innerHTML = "";
+      return;
+    }
+    const { preorder_open: open, current_window: current, next_window: next, places } = pickupStatus;
+    const headline = open
+      ? `Pre-orders are open now for the ${current.pickup_label} pickup. They close at ${current.pickup_label}.`
+      : `Pre-orders are closed right now. Next window: ${next.opens_label} to ${next.pickup_label}.`;
+    const counts = cart
+      .map((item) => {
+        const left = placesLeftFor(item.id);
+        return left === null ? null : `${escapeHtml(item.name)}: ${left} left`;
+      })
+      .filter(Boolean);
+    pickupPanel.innerHTML = `<p class="pickup-headline">${escapeHtml(headline)}</p>`
+      + (counts.length ? `<p class="pickup-places">Places for the ${escapeHtml(places.pickup_label)} pickup: ${counts.join(" · ")}</p>` : "");
+    pickupPanel.hidden = false;
+  }
 
   function setCheckoutStep(currentStep) {
     checkoutSteps.forEach((step) => {
@@ -52,7 +110,7 @@
     totalEl.textContent = rupees(getEstimatedTotal());
     totalNote.textContent = "Estimate. The server confirms the final amount when you place the order.";
     summaryEl.innerHTML = cart.length
-      ? cart.map((item) => `<div class="checkout-summary-row"><span>${item.qty} × ${escapeHtml(item.name)}</span><span class="checkout-summary-actions"><strong>${rupees(item.price * item.qty)}</strong><button type="button" class="checkout-remove-item" data-remove-id="${Number(item.id)}" aria-label="Remove ${escapeHtml(item.name)}">Remove</button></span></div>`).join("")
+      ? cart.map((item) => `<div class="checkout-summary-row"><span>${item.qty} × ${escapeHtml(item.name)}${placesWarning(item)}</span><span class="checkout-summary-actions"><strong>${rupees(item.price * item.qty)}</strong><button type="button" class="checkout-remove-item" data-remove-id="${Number(item.id)}" aria-label="Remove ${escapeHtml(item.name)}">Remove</button></span></div>`).join("")
       : `<p style="color:var(--muted)">Your cart is empty</p>`;
     renderFoodImages();
   }
@@ -77,8 +135,6 @@
   const nameInput = document.getElementById("name");
   const phoneInput = document.getElementById("phone");
   const phoneError = document.getElementById("phone-error");
-  const pickupSlotSelect = document.getElementById("pickup-slot");
-  const pickupSlotNote = document.getElementById("pickup-slot-note");
   const claimButton = document.getElementById("submit-payment-claim");
   const utrInput = document.getElementById("utr-number");
   const paymentMessage = document.getElementById("upi-payment-message");
@@ -103,70 +159,7 @@
   function checkoutFingerprint(details) {
     const digits = details.phone.replace(/\D/g, "");
     const phone = digits.length === 10 ? `+91${digits}` : details.phone;
-    const base = [cart.map((item) => [Number(item.id), Number(item.qty)]), details.name, phone, details.instructions];
-    if (details.pickupSlot) base.push(details.pickupSlot);
-    return JSON.stringify(base);
-  }
-
-  function buildDefaultPickupSlots() {
-    const slots = [];
-    for (let h = 8; h < 18; h++) {
-      for (let m = 0; m < 60; m += 15) {
-        const endM = (m + 15) % 60;
-        const endH = m + 15 >= 60 ? h + 1 : h;
-        const pad = (n) => String(n).padStart(2, "0");
-        const slot = `${pad(h)}:${pad(m)} - ${pad(endH)}:${pad(endM)}`;
-        slots.push({ slot, label: slot, capacity: 15, booked: 0, remaining: 15, is_full: false });
-      }
-    }
-    return slots;
-  }
-
-  function renderPickupSlots(slots, capacity = 15) {
-    if (!pickupSlotSelect) return;
-    const current = pickupSlotSelect.value;
-    const options = [`<option value="">ASAP (Next available — up to ${Number(capacity) || 15} orders/slot)</option>`];
-    (Array.isArray(slots) ? slots : []).forEach((s) => {
-      const slotVal = String(s.slot || "");
-      if (!slotVal) return;
-      const rem = Number.isFinite(Number(s.remaining)) ? Number(s.remaining) : capacity;
-      const cap = Number.isFinite(Number(s.capacity)) ? Number(s.capacity) : capacity;
-      const full = Boolean(s.is_full) || rem <= 0;
-      const label = s.label || slotVal;
-      const statusText = full ? "FULL — Capacity reached" : `${rem}/${cap} spots available`;
-      options.push(
-        `<option value="${escapeHtml(slotVal)}" ${full ? "disabled" : ""} ${current === slotVal && !full ? "selected" : ""}>${escapeHtml(label)} (${escapeHtml(statusText)})</option>`
-      );
-    });
-    pickupSlotSelect.innerHTML = options.join("");
-  }
-
-  let slotsFetched = false;
-  async function refreshLivePickupSlots() {
-    if (slotsFetched || !pickupSlotSelect) return;
-    slotsFetched = true;
-    try {
-      const res = await trayApi.get("/canteen/pickup-slots");
-      const data = res?.data || res;
-      if (Array.isArray(data?.slots) && data.slots.length) {
-        renderPickupSlots(data.slots, data.slot_capacity || 15);
-      }
-    } catch (_) {
-      // Keep default generated slots if offline
-    }
-  }
-
-  if (pickupSlotSelect) {
-    renderPickupSlots(buildDefaultPickupSlots(), 15);
-    pickupSlotSelect.addEventListener("focus", refreshLivePickupSlots);
-    pickupSlotSelect.addEventListener("pointerdown", refreshLivePickupSlots);
-    pickupSlotSelect.addEventListener("change", () => {
-      if (pickupSlotNote) {
-        pickupSlotNote.textContent = pickupSlotSelect.value
-          ? `Scheduled collection window: ${pickupSlotSelect.value}. Present your QR receipt during this slot.`
-          : "Choose a 15-minute collection time window to avoid counter crowding.";
-      }
-    });
+    return JSON.stringify([cart.map((item) => [Number(item.id), Number(item.qty)]), details.name, phone, details.instructions]);
   }
 
   function idempotencyKeyFor(fingerprint) {
@@ -193,7 +186,9 @@
   }
 
   function updateSubmitButton() {
-    submitButton.disabled = submitting || !cart.length;
+    // Once the server has created the order, payment is no longer subject to the window.
+    const blocked = !serverOrder && pickupBlocked();
+    submitButton.disabled = submitting || !cart.length || blocked;
     const total = serverOrder ? serverOrder.total_paise / 100 : getEstimatedTotal();
     submitButton.textContent = submitting ? "Preparing payment…" : `Pay ${rupees(total)}`;
   }
@@ -208,6 +203,24 @@
   updateSubmitButton();
   setCheckoutStep(1);
 
+  async function refreshPickupStatus() {
+    if (serverOrder) return;
+    try {
+      const response = await trayApi.get("/pickup/status");
+      pickupStatus = response?.data || null;
+    } catch (error) {
+      pickupStatus = null;
+    }
+    renderPickupPanel();
+    renderEstimate();
+    updateSubmitButton();
+  }
+
+  refreshPickupStatus();
+  // A window can open or close while the student is still on this page.
+  pickupRefreshTimer = setInterval(refreshPickupStatus, 30000);
+  window.addEventListener("pagehide", () => clearInterval(pickupRefreshTimer));
+
   function validatePhone(showError) {
     const valid = trayValidation.phone(phoneInput.value);
     phoneError.hidden = valid || !showError;
@@ -215,14 +228,11 @@
     return valid;
   }
 
-  let userEditedName = false;
-  let userEditedPhone = false;
-
   async function prefillStudentDetails() {
     const savedProfile = trayStorage.get("trayup-student-profile", null);
     if (savedProfile && typeof savedProfile === "object") {
-      if (!userEditedName && !nameInput.value && savedProfile.name) nameInput.value = savedProfile.name;
-      if (!userEditedPhone && !phoneInput.value && savedProfile.phone) {
+      if (!nameInput.value && savedProfile.name) nameInput.value = savedProfile.name;
+      if (!phoneInput.value && savedProfile.phone) {
         phoneInput.value = savedProfile.phone;
         validatePhone(false);
       }
@@ -231,8 +241,8 @@
       const response = await trayAuth.currentUser();
       const student = response?.data;
       if (String(student?.role || "").toUpperCase() !== "STUDENT") return;
-      if (!userEditedName && student.name) nameInput.value = student.name;
-      if (!userEditedPhone && student.mobile_number) phoneInput.value = student.mobile_number;
+      if (student.name) nameInput.value = student.name;
+      if (student.mobile_number) phoneInput.value = student.mobile_number;
       trayStorage.set("trayup-student-profile", {
         name: nameInput.value,
         phone: phoneInput.value
@@ -245,26 +255,20 @@
     }
   }
 
-  nameInput.addEventListener("input", () => {
-    userEditedName = true;
-    nameInput.removeAttribute("aria-invalid");
-  });
+  nameInput.addEventListener("input", () => nameInput.removeAttribute("aria-invalid"));
   nameInput.addEventListener("change", () => {
-    userEditedName = true;
     const current = trayStorage.get("trayup-student-profile", {}) || {};
     trayStorage.set("trayup-student-profile", { ...current, name: nameInput.value.trim() });
   });
   phoneInput.addEventListener("blur", () => validatePhone(true));
-  phoneInput.addEventListener("input", () => {
-    userEditedPhone = true;
-    if (phoneValidationRequested || !phoneError.hidden) validatePhone(true);
-  });
   phoneInput.addEventListener("change", () => {
-    userEditedPhone = true;
     if (validatePhone(false)) {
       const current = trayStorage.get("trayup-student-profile", {}) || {};
       trayStorage.set("trayup-student-profile", { ...current, phone: phoneInput.value.trim() });
     }
+  });
+  phoneInput.addEventListener("input", () => {
+    if (phoneValidationRequested || !phoneError.hidden) validatePhone(true);
   });
 
   function completeOrder(order) {
@@ -273,47 +277,7 @@
     const params = new URLSearchParams();
     if (order.id != null) params.set("order_id", String(order.id));
     if (order.order_number) params.set("receipt", String(order.order_number));
-    const paymentStatus = String(order.payment_status || "").toLowerCase();
-    const isPaid = ["paid", "captured", "completed", "success"].includes(paymentStatus);
-    if (isPaid) {
-      window.location.href = `./order-placed-animation.html?${params.toString()}`;
-    } else {
-      window.location.href = `./confirmation.html?${params.toString()}`;
-    }
-  }
-
-  async function startRazorpayCheckout(order) {
-    const res = await trayPayment.createRazorpayOrder(order.id);
-    const data = res?.data || {};
-    if (typeof window.Razorpay === "function" && data.key_id && data.razorpay_order_id) {
-      const rzp = new window.Razorpay({
-        key: data.key_id,
-        amount: data.amount_paise,
-        currency: data.currency || "INR",
-        name: "TrayUP Canteen",
-        description: `Order ${data.order_number || order.order_number}`,
-        order_id: data.razorpay_order_id,
-        prefill: {
-          name: nameInput.value.trim(),
-          contact: phoneInput.value.trim()
-        },
-        handler: async (response) => {
-          try {
-            const verified = await trayPayment.verifyRazorpay({
-              razorpay_order_id: response.razorpay_order_id,
-              razorpay_payment_id: response.razorpay_payment_id,
-              razorpay_signature: response.razorpay_signature
-            });
-            completeOrder({ ...order, ...(verified?.data || {}) });
-          } catch (err) {
-            handleError(err);
-          }
-        }
-      });
-      rzp.open();
-      return;
-    }
-    completeOrder(order);
+    window.location.href = `./order-placed-animation.html?${params.toString()}`;
   }
 
   function showUpiPayment(data) {
@@ -337,7 +301,6 @@
     submitButton.hidden = true;
     nameInput.disabled = true;
     phoneInput.disabled = true;
-    if (pickupSlotSelect) pickupSlotSelect.disabled = true;
     document.getElementById("instructions").disabled = true;
 
     // On mobile phones, automatically trigger the native OS UPI app chooser
@@ -347,64 +310,6 @@
         window.location.href = data.upi_uri;
       } catch (_) {}
     }
-
-    startPaymentStatusPolling();
-  }
-
-  let statusPollTimer = null;
-  let statusCheckInFlight = false;
-  let visibilityHandler = null;
-
-  function stopPaymentStatusPolling() {
-    if (statusPollTimer !== null) {
-      clearInterval(statusPollTimer);
-      statusPollTimer = null;
-    }
-    if (visibilityHandler) {
-      document.removeEventListener("visibilitychange", visibilityHandler);
-      visibilityHandler = null;
-    }
-  }
-
-  async function pollPaymentStatusOnce() {
-    if (!serverOrder || statusCheckInFlight || paymentPanel.hidden) return;
-    statusCheckInFlight = true;
-    try {
-      const response = await trayPayment.checkStatus(serverOrder.id);
-      const statusData = response?.data;
-      if (statusData && String(statusData.payment_status || "").toUpperCase() === "PAID") {
-        stopPaymentStatusPolling();
-        completeOrder({ ...serverOrder, ...statusData }, {
-          ...orderDetails,
-          paymentMethod: "upi",
-          paymentProvider: "PhonePe / UPI"
-        });
-      }
-    } catch (_) {
-      // Silently ignore transient polling errors; UTR fallback remains available.
-    } finally {
-      statusCheckInFlight = false;
-    }
-  }
-
-  function startPaymentStatusPolling() {
-    stopPaymentStatusPolling();
-    const startedAt = Date.now();
-    const MAX_POLL_MS = 5 * 60 * 1000;
-    statusPollTimer = setInterval(() => {
-      if (Date.now() - startedAt > MAX_POLL_MS || paymentPanel.hidden) {
-        stopPaymentStatusPolling();
-        return;
-      }
-      pollPaymentStatusOnce();
-    }, 3000);
-
-    visibilityHandler = () => {
-      if (document.visibilityState === "visible") {
-        pollPaymentStatusOnce();
-      }
-    };
-    document.addEventListener("visibilitychange", visibilityHandler);
   }
 
   function handleError(error) {
@@ -419,6 +324,7 @@
     } else {
       if (error.code === "ORDER_CANCELLED") window.sessionStorage.removeItem("trayup-checkout-key");
       trayNotify(error.message || "The order could not be placed");
+      if (error.code === "PREORDER_CLOSED" || String(error.code || "").startsWith("PICKUP_")) refreshPickupStatus();
     }
 
     setBusy(false);
@@ -437,12 +343,10 @@
     const name = nameInput.value.trim();
     const phone = phoneInput.value.trim();
     const instructions = document.getElementById("instructions").value.trim();
-    const pickupSlot = pickupSlotSelect ? pickupSlotSelect.value.trim() : "";
     const details = {
       name,
       phone,
       instructions,
-      pickupSlot,
       paymentMethod: "upi",
       paymentProvider: "UPI / Soundbox"
     };
@@ -466,6 +370,14 @@
       return;
     }
 
+    if (!serverOrder) {
+      await refreshPickupStatus();
+      if (pickupBlocked()) {
+        trayNotify(pickupBlockedMessage());
+        return;
+      }
+    }
+
     setBusy(true, "Opening payment…");
     try {
       if (!serverOrder) {
@@ -476,18 +388,14 @@
         }
         const fingerprint = checkoutFingerprint(details);
         idempotencyKey = idempotencyKeyFor(fingerprint);
-        const orderPayload = {
+        const response = await trayApi.post("/orders", {
           items: cart.map((item) => ({ menu_item_id: item.id, quantity: item.qty })),
           customer_name: details.name,
           customer_phone: details.phone,
           instructions: details.instructions,
           payment_method: details.paymentMethod,
           initiate_upi: true
-        };
-        if (details.pickupSlot) {
-          orderPayload.pickup_slot = details.pickupSlot;
-        }
-        const response = await trayApi.post("/orders", orderPayload, { headers: { "Idempotency-Key": idempotencyKey } });
+        }, { headers: { "Idempotency-Key": idempotencyKey } });
         serverOrder = response.data;
         renderServerOrder(serverOrder);
       }
@@ -497,18 +405,11 @@
       }
       setCheckoutStep(2);
 
-      const configuredProvider = String(serverOrder.upi_payment?.payment_provider || "").toLowerCase();
-      if (configuredProvider === "razorpay") {
-        await startRazorpayCheckout(serverOrder);
-      } else if (serverOrder.upi_payment) {
+      if (serverOrder.upi_payment) {
         showUpiPayment(serverOrder.upi_payment);
       } else {
         const response = await trayPayment.initiateUpi(serverOrder.id);
-        if (String(response?.data?.payment_provider || "").toLowerCase() === "razorpay") {
-          await startRazorpayCheckout(serverOrder);
-        } else {
-          showUpiPayment(response.data);
-        }
+        showUpiPayment(response.data);
       }
       setBusy(false);
     } catch (error) {
@@ -570,7 +471,6 @@
       submitButton.disabled = false;
       nameInput.disabled = false;
       phoneInput.disabled = false;
-      if (pickupSlotSelect) pickupSlotSelect.disabled = false;
       document.getElementById("instructions").disabled = false;
       setCheckoutStep(1);
     }

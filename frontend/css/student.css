@@ -1650,3 +1650,20 @@
   color: #912018;
 }
 
+
+/* Pre-order windows and places left (checkout) */
+.pickup-window-panel {
+  margin: 0 0 1rem;
+  padding: 0.875rem 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--border, #e6dfd3);
+  background: var(--surface-muted, #faf7f2);
+}
+.pickup-window-panel .pickup-headline { margin: 0; font-weight: 600; }
+.pickup-window-panel .pickup-places { margin: 0.4rem 0 0; color: var(--muted, #6b6258); font-size: 0.95rem; }
+.checkout-stock-warning {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--danger, #b42318);
+  font-size: 0.85rem;
+}
