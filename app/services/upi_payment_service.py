@@ -1,6 +1,9 @@
 import hashlib
+import json
 import secrets
 import re
+import urllib.error
+import urllib.request
 
 from flask import current_app
 from sqlalchemy.exc import IntegrityError
@@ -283,3 +286,72 @@ def phonepe_webhook(raw_body, signature):
     event.processed_at = utcnow()
     db.session.commit()
     return "payment_confirmed"
+
+
+def check_phonepe_order_status(order):
+    """Fallback check against PhonePe Order Status API when webhook is delayed or missed."""
+    if order.payment_status == PaymentStatus.PAID:
+        return order
+
+    config = current_app.config
+    merchant_id = (config.get("PHONEPE_MERCHANT_ID") or "").strip()
+    salt_key = (config.get("PHONEPE_SALT_KEY") or "").strip()
+    salt_index = (config.get("PHONEPE_SALT_INDEX") or "1").strip()
+    base_url = (config.get("PHONEPE_BASE_URL") or "https://api.phonepe.com/apis/hermes").rstrip("/")
+
+    if not merchant_id or not salt_key:
+        return order
+
+    merchant_txn_id = f"phonepe_{order.order_number}"
+    path = f"/pg/v1/status/{merchant_id}/{merchant_txn_id}"
+    checksum = hashlib.sha256(f"{path}{salt_key}".encode("utf-8")).hexdigest()
+    x_verify = f"{checksum}###{salt_index}"
+
+    req = urllib.request.Request(
+        f"{base_url}{path}",
+        headers={
+            "Content-Type": "application/json",
+            "X-VERIFY": x_verify,
+            "X-MERCHANT-ID": merchant_id,
+        },
+        method="GET",
+    )
+
+    try:
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            payload = json.loads(resp.read().decode("utf-8"))
+    except (urllib.error.URLError, TimeoutError, ValueError):
+        return order
+
+    if not isinstance(payload, dict) or payload.get("success") is not True:
+        return order
+    if payload.get("code") != "PAYMENT_SUCCESS":
+        return order
+
+    data = payload.get("data") or {}
+    if data.get("amount") != order.total_paise:
+        return order
+
+    locked_order = Order.query.filter_by(id=order.id).with_for_update().first()
+    if locked_order is None or locked_order.payment_status == PaymentStatus.PAID:
+        return locked_order or order
+
+    utr = (data.get("paymentInstrument") or {}).get("utr")
+    if isinstance(utr, str) and _UTR_PATTERN.fullmatch(utr):
+        locked_order.utr_number = utr
+
+    previous = locked_order.order_status
+    locked_order.payment_method = "phonepe"
+    locked_order.payment_status = PaymentStatus.PAID
+    locked_order.order_status = OrderStatus.RECEIVED
+    commit_reservations(locked_order.id)
+    db.session.add(OrderStatusHistory(
+        order_id=locked_order.id,
+        previous_status=previous,
+        new_status=OrderStatus.RECEIVED,
+        changed_by=None,
+        changed_at=utcnow(),
+        notes="PhonePe payment confirmed via status API fallback",
+    ))
+    db.session.commit()
+    return locked_order

@@ -128,8 +128,10 @@ class Config:
     SMTP_USERNAME = os.getenv("SMTP_USERNAME", "")
     SMTP_PASSWORD = os.getenv("SMTP_PASSWORD", "")
     SMTP_USE_TLS = os.getenv("SMTP_USE_TLS", "true").lower() == "true"
+    PHONEPE_MERCHANT_ID = os.getenv("PHONEPE_MERCHANT_ID", "")
     PHONEPE_SALT_KEY = os.getenv("PHONEPE_SALT_KEY", "")
     PHONEPE_SALT_INDEX = os.getenv("PHONEPE_SALT_INDEX", "1")
+    PHONEPE_BASE_URL = os.getenv("PHONEPE_BASE_URL", "https://api.phonepe.com/apis/hermes")
     UPI_VPA = os.getenv("UPI_VPA", "")
 
     # Firebase project endpoint is deployment configuration, not source code.
