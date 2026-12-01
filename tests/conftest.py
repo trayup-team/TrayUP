@@ -101,3 +101,18 @@ def student_client(app, student):
         sess["_fresh"] = True
         sess["sid"] = issue_test_session(student)
     return test_client
+
+
+@pytest.fixture(autouse=True)
+def canteen_clock_in_preorder_window(monkeypatch):
+    """Pre-orders are taken only inside the pickup windows, so every test runs at 10:20 AM IST
+    (inside the 10:15 to 10:45 window, on 1 Dec 2026). Tests that need another time patch it again."""
+    from datetime import datetime, timezone
+
+    from app.services import pickup_service
+
+    monkeypatch.setattr(
+        pickup_service,
+        "utcnow",
+        lambda: datetime(2026, 12, 1, 4, 50, tzinfo=timezone.utc),
+    )
