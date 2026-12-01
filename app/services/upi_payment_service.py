@@ -2,10 +2,10 @@ import hashlib
 import json
 import secrets
 import re
-import urllib.error
-import urllib.request
+from urllib.parse import urlsplit
 
 from flask import current_app
+import requests
 from sqlalchemy.exc import IntegrityError
 
 from app.extensions import db
@@ -302,25 +302,38 @@ def check_phonepe_order_status(order):
     if not merchant_id or not salt_key:
         return order
 
+    try:
+        parsed_base_url = urlsplit(base_url)
+        if (
+            parsed_base_url.scheme != "https"
+            or not parsed_base_url.hostname
+            or parsed_base_url.username
+            or parsed_base_url.password
+        ):
+            return order
+    except ValueError:
+        return order
+
     merchant_txn_id = f"phonepe_{order.order_number}"
     path = f"/pg/v1/status/{merchant_id}/{merchant_txn_id}"
     checksum = hashlib.sha256(f"{path}{salt_key}".encode("utf-8")).hexdigest()
     x_verify = f"{checksum}###{salt_index}"
 
-    req = urllib.request.Request(
-        f"{base_url}{path}",
-        headers={
-            "Content-Type": "application/json",
-            "X-VERIFY": x_verify,
-            "X-MERCHANT-ID": merchant_id,
-        },
-        method="GET",
-    )
-
     try:
-        with urllib.request.urlopen(req, timeout=5) as resp:
-            payload = json.loads(resp.read().decode("utf-8"))
-    except (urllib.error.URLError, TimeoutError, ValueError):
+        response = requests.get(
+            f"{base_url}{path}",
+            headers={
+                "Content-Type": "application/json",
+                "X-VERIFY": x_verify,
+                "X-MERCHANT-ID": merchant_id,
+            },
+            timeout=5,
+            allow_redirects=False,
+        )
+        if response.status_code != 200:
+            return order
+        payload = response.json()
+    except (requests.RequestException, ValueError):
         return order
 
     if not isinstance(payload, dict) or payload.get("success") is not True:

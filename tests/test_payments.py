@@ -554,11 +554,32 @@ def test_payment_status_route_returns_pending_when_phonepe_unconfigured(student_
     assert data["payment_status"] == "pending"
 
 
+def test_payment_status_route_skips_insecure_phonepe_base_url(
+    student_client, app, menu, monkeypatch
+):
+    app.config["PHONEPE_MERCHANT_ID"] = "M_TEST_123"
+    app.config["PHONEPE_SALT_KEY"] = "salt_test_123"
+    app.config["PHONEPE_BASE_URL"] = "http://api.phonepe.test"
+
+    order_resp = student_client.post("/api/orders", json={
+        "items": [{"menu_item_id": menu["samosa"].id, "quantity": 1}],
+    })
+    assert order_resp.status_code == 201
+    order_id = order_resp.get_json()["data"]["id"]
+
+    monkeypatch.setattr(
+        "requests.get",
+        lambda *args, **kwargs: pytest.fail("insecure PhonePe URL must not be requested"),
+    )
+    response = student_client.get(f"/api/payments/{order_id}/status")
+
+    assert response.status_code == 200
+    assert response.get_json()["data"]["payment_status"] == "pending"
+
+
 def test_payment_status_route_confirms_paid_via_phonepe_status_api_fallback(
     student_client, app, menu, monkeypatch
 ):
-    import json
-
     app.config["PHONEPE_MERCHANT_ID"] = "M_TEST_123"
     app.config["PHONEPE_SALT_KEY"] = "salt_test_123"
     app.config["PHONEPE_SALT_INDEX"] = "1"
@@ -571,12 +592,10 @@ def test_payment_status_route_confirms_paid_via_phonepe_status_api_fallback(
     order_id = order_data["id"]
 
     class FakeResp:
-        def __enter__(self):
-            return self
-        def __exit__(self, *args):
-            return False
-        def read(self):
-            return json.dumps({
+        status_code = 200
+
+        def json(self):
+            return {
                 "success": True,
                 "code": "PAYMENT_SUCCESS",
                 "data": {
@@ -584,9 +603,15 @@ def test_payment_status_route_confirms_paid_via_phonepe_status_api_fallback(
                     "amount": order_data["total_paise"],
                     "paymentInstrument": {"utr": "123456789012"},
                 },
-            }).encode("utf-8")
+            }
 
-    monkeypatch.setattr("urllib.request.urlopen", lambda req, timeout=5: FakeResp())
+    def fake_get(url, *, headers, timeout, allow_redirects):
+        assert url.startswith("https://")
+        assert timeout == 5
+        assert allow_redirects is False
+        return FakeResp()
+
+    monkeypatch.setattr("requests.get", fake_get)
 
     response = student_client.get(f"/api/payments/{order_id}/status")
     assert response.status_code == 200
@@ -598,8 +623,6 @@ def test_payment_status_route_confirms_paid_via_phonepe_status_api_fallback(
 def test_payment_status_route_ignores_amount_mismatch_from_phonepe(
     student_client, app, menu, monkeypatch
 ):
-    import json
-
     app.config["PHONEPE_MERCHANT_ID"] = "M_TEST_123"
     app.config["PHONEPE_SALT_KEY"] = "salt_test_123"
     app.config["PHONEPE_SALT_INDEX"] = "1"
@@ -612,21 +635,25 @@ def test_payment_status_route_ignores_amount_mismatch_from_phonepe(
     order_id = order_data["id"]
 
     class FakeResp:
-        def __enter__(self):
-            return self
-        def __exit__(self, *args):
-            return False
-        def read(self):
-            return json.dumps({
+        status_code = 200
+
+        def json(self):
+            return {
                 "success": True,
                 "code": "PAYMENT_SUCCESS",
                 "data": {
                     "merchantTransactionId": f"phonepe_{order_data['order_number']}",
                     "amount": order_data["total_paise"] - 100,
                 },
-            }).encode("utf-8")
+            }
 
-    monkeypatch.setattr("urllib.request.urlopen", lambda req, timeout=5: FakeResp())
+    def fake_get(url, *, headers, timeout, allow_redirects):
+        assert url.startswith("https://")
+        assert timeout == 5
+        assert allow_redirects is False
+        return FakeResp()
+
+    monkeypatch.setattr("requests.get", fake_get)
 
     response = student_client.get(f"/api/payments/{order_id}/status")
     assert response.status_code == 200
