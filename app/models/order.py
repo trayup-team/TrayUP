@@ -63,6 +63,7 @@ class Order(db.Model):
     instructions = db.Column(db.String(500), nullable=True)
     payment_method = db.Column(db.String(32), nullable=True)
     utr_number = db.Column(db.String(32), nullable=True, unique=True, index=True)
+    pickup_session_at = db.Column(db.DateTime(timezone=True), nullable=True, index=True)
 
     subtotal_paise = db.Column(db.Integer, nullable=False, default=0)
     discount_paise = db.Column(db.Integer, nullable=False, default=0)

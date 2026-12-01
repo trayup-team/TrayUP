@@ -14,6 +14,11 @@ from app.services.collection_service import expire_collection_tokens
 from app.services.canteen_service import get_status
 from app.services.errors import OrderError
 from app.services.order_details import CustomerDetails, request_fingerprint
+from app.services.pickup_service import (
+    release_pickup_places,
+    require_open_window,
+    reserve_pickup_places,
+)
 from app.services.pickup_slot_service import (
     assert_slot_has_capacity,
     encode_instructions_with_slot,
@@ -111,6 +116,7 @@ def expire_order(order, now=None):
 
     order.order_status = OrderStatus.CANCELLED
     order.payment_status = PaymentStatus.FAILED
+    release_pickup_places(order.id)
     release_reservations(order.id)
 
     db.session.add(OrderStatusHistory(
@@ -234,6 +240,7 @@ def create_order(
             _reuse_existing(existing, requested, fingerprint)
             return existing, None
 
+    pickup_window = require_open_window()
     canteen = get_status()
     if not canteen["is_accepting_orders"]:
         # Show the message the canteen staff wrote, if they wrote one.
@@ -265,6 +272,7 @@ def create_order(
         request_fingerprint=fingerprint,
         customer_name=customer.name,
         customer_phone=customer.phone,
+        pickup_session_at=pickup_window.session_at,
         instructions=encode_instructions_with_slot(customer.instructions, getattr(customer, "pickup_slot", None)),
     )
 
@@ -282,6 +290,7 @@ def create_order(
     try:
         db.session.add(order)
         db.session.flush()  # Assigns order.id, which the stock reservations need.
+        reserve_pickup_places(order, priced.lines, pickup_window)
         reserve_stock(order.id, priced.lines)
         db.session.commit()
     except IntegrityError:
@@ -332,6 +341,7 @@ def cancel_order(order_id, staff_user_id, reason):
         now = utcnow()
         previous_status = order.order_status
 
+        release_pickup_places(order.id)
         release_reservations(order.id)
         return_sold_stock(order.id)
         expire_collection_tokens(order.id, now)
