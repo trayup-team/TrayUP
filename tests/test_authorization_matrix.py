@@ -61,7 +61,6 @@ MATRIX = [
     ("POST", "/api/recovery/request", PUBLIC),
     ("GET", "/api/canteen/status", PUBLIC),
     ("GET", "/api/canteen/pickup-slots", PUBLIC),
-    ("GET", "/api/pickup/status", PUBLIC),
     ("POST", "/api/auth/login", PUBLIC),
     ("POST", "/api/auth/register", PUBLIC),
     ("POST", "/api/payments/webhook", PUBLIC),  # protected by Razorpay's signature, not by login
