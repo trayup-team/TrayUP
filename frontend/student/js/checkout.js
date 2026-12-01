@@ -347,6 +347,64 @@
         window.location.href = data.upi_uri;
       } catch (_) {}
     }
+
+    startPaymentStatusPolling();
+  }
+
+  let statusPollTimer = null;
+  let statusCheckInFlight = false;
+  let visibilityHandler = null;
+
+  function stopPaymentStatusPolling() {
+    if (statusPollTimer !== null) {
+      clearInterval(statusPollTimer);
+      statusPollTimer = null;
+    }
+    if (visibilityHandler) {
+      document.removeEventListener("visibilitychange", visibilityHandler);
+      visibilityHandler = null;
+    }
+  }
+
+  async function pollPaymentStatusOnce() {
+    if (!serverOrder || statusCheckInFlight || paymentPanel.hidden) return;
+    statusCheckInFlight = true;
+    try {
+      const response = await trayPayment.checkStatus(serverOrder.id);
+      const statusData = response?.data;
+      if (statusData && statusData.payment_status === "PAID") {
+        stopPaymentStatusPolling();
+        completeOrder({ ...serverOrder, ...statusData }, {
+          ...orderDetails,
+          paymentMethod: "upi",
+          paymentProvider: "PhonePe / UPI"
+        });
+      }
+    } catch (_) {
+      // Silently ignore transient polling errors; UTR fallback remains available.
+    } finally {
+      statusCheckInFlight = false;
+    }
+  }
+
+  function startPaymentStatusPolling() {
+    stopPaymentStatusPolling();
+    const startedAt = Date.now();
+    const MAX_POLL_MS = 5 * 60 * 1000;
+    statusPollTimer = setInterval(() => {
+      if (Date.now() - startedAt > MAX_POLL_MS || paymentPanel.hidden) {
+        stopPaymentStatusPolling();
+        return;
+      }
+      pollPaymentStatusOnce();
+    }, 3000);
+
+    visibilityHandler = () => {
+      if (document.visibilityState === "visible") {
+        pollPaymentStatusOnce();
+      }
+    };
+    document.addEventListener("visibilitychange", visibilityHandler);
   }
 
   function handleError(error) {

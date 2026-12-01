@@ -9,6 +9,7 @@
       if (utrNumber) body.utr_number = utrNumber;
       return trayApi.post("/payments/upi/submit-claim", body);
     },
-    completeSandbox: (orderId) => trayApi.post("/payments/sandbox/complete", { order_id: orderId })
+    completeSandbox: (orderId) => trayApi.post("/payments/sandbox/complete", { order_id: orderId }),
+    checkStatus: (orderId) => trayApi.get(`/payments/${orderId}/status`)
   };
 })();
