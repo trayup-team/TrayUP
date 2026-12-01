@@ -187,7 +187,7 @@ def complete_sandbox_payment_route():
 @login_required
 @roles_required(UserRole.STUDENT)
 def payment_status_route(order_id):
-    order = Order.query.filter_by(id=order_id, user_id=current_user.id).first()
+    order = Order.query.filter_by(id=order_id, student_id=current_user.id).first()
     if order is None:
         return error_response("ORDER_NOT_FOUND", "Order not found.", 404)
     if order.payment_status != PaymentStatus.PAID:

@@ -372,7 +372,7 @@
     try {
       const response = await trayPayment.checkStatus(serverOrder.id);
       const statusData = response?.data;
-      if (statusData && statusData.payment_status === "PAID") {
+      if (statusData && String(statusData.payment_status || "").toUpperCase() === "PAID") {
         stopPaymentStatusPolling();
         completeOrder({ ...serverOrder, ...statusData }, {
           ...orderDetails,
