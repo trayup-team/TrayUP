@@ -85,6 +85,7 @@ MATRIX = [
     ("POST", "/api/payments/verify", STUDENT_ONLY),
     ("GET", "/api/payments/methods", STUDENT_ONLY),
     ("GET", "/api/payments/<int:order_id>/upi-qr.svg", STUDENT_ONLY),
+    ("GET", "/api/payments/<int:order_id>/status", STUDENT_ONLY),
     ("POST", "/api/payments/upi/initiate", STUDENT_ONLY),
     ("POST", "/api/payments/upi/submit-claim", STUDENT_ONLY),
     ("POST", "/api/payments/sandbox/complete", STUDENT_ONLY),
