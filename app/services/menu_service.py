@@ -281,6 +281,11 @@ def delete_menu_item(item):
     Past order lines keep their name and price, with the menu link cleared. Finished stock
     rows (sold or released) are removed along with the item.
     """
+    if isinstance(item, int) and not isinstance(item, bool):
+        item = db.session.get(MenuItem, item)
+        if item is None:
+            raise OrderError("MENU_ITEM_NOT_FOUND", "Menu item not found.", 404)
+
     held = StockReservation.query.filter_by(
         menu_item_id=item.id,
         status=ReservationStatus.RESERVED,

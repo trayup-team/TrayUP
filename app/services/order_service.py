@@ -105,10 +105,10 @@ def _reuse_existing(existing, requested, fingerprint):
 def payment_window_closed(order, now=None):
     """True once an unpaid order has waited longer than ORDER_PAYMENT_EXPIRY_MINUTES."""
     now = now or utcnow()
-    if order.expires_at is not None:
-        return as_utc(order.expires_at) <= now
     minutes = current_app.config["ORDER_PAYMENT_EXPIRY_MINUTES"]
-    return as_utc(order.created_at) <= now - timedelta(minutes=minutes)
+    configured_expiry = as_utc(order.created_at) + timedelta(minutes=minutes)
+    explicit_expiry = as_utc(order.expires_at) if order.expires_at is not None else configured_expiry
+    return min(configured_expiry, explicit_expiry) <= now
 
 
 def expire_order(order, now=None):
