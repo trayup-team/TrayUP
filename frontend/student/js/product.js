@@ -152,31 +152,7 @@
       trayNotify("Could not save your cart in browser storage.");
       return;
     }
-    window.location.href = "./checkout.html?mode=now";
-  }
-
-  // Pre-order: check the window before the dish goes into the cart, so a closed window
-  // leaves the cart as it was.
-  async function preorderProduct() {
-    if (!currentProduct?.isAvailable) return;
-    const buttons = ["preorder-product", "mobile-preorder-product"].map((id) => document.getElementById(id)).filter(Boolean);
-    buttons.forEach((button) => { button.disabled = true; });
-    try {
-      const check = await trayPickup.checkOrderType(trayPickup.PREORDER);
-      if (!check.ok) {
-        trayNotify(check.message);
-        return;
-      }
-      const result = addProductToCart();
-      if (result === "cancelled") return;
-      if (!result) {
-        trayNotify("Could not save your cart in browser storage.");
-        return;
-      }
-      window.location.href = "./checkout.html?mode=preorder";
-    } finally {
-      buttons.forEach((button) => { button.disabled = !currentProduct?.isAvailable; });
-    }
+    window.location.href = "./checkout.html";
   }
 
   function bindInteractiveControls() {
@@ -213,8 +189,6 @@
     document.getElementById("order-product")?.addEventListener("click", orderProduct);
     document.getElementById("mobile-add-product")?.addEventListener("click", addProduct);
     document.getElementById("mobile-order-product")?.addEventListener("click", orderProduct);
-    document.getElementById("preorder-product")?.addEventListener("click", preorderProduct);
-    document.getElementById("mobile-preorder-product")?.addEventListener("click", preorderProduct);
 
     const relatedTrack = document.getElementById("related-product-track");
     document.querySelector("[data-related-previous]")?.addEventListener("click", () => {
@@ -348,7 +322,7 @@
       nutritionSection.hidden = true;
     }
 
-    ["add-product", "order-product", "preorder-product", "mobile-add-product", "mobile-order-product", "mobile-preorder-product"].forEach((id) => {
+    ["add-product", "order-product", "mobile-add-product", "mobile-order-product"].forEach((id) => {
       const btn = document.getElementById(id);
       if (btn) btn.disabled = !product.isAvailable;
     });

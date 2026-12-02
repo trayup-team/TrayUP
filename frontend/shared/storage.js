@@ -10,6 +10,7 @@
   const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
   const CONTROL_CHARACTERS = /[\x00-\x1f\x7f]/;
   const STATUSES = ["Open", "Closed"];
+  const CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
   // Stored values are untrusted: anything in localStorage can be edited by the
   // user, by another script on the same origin, or left behind by an older
@@ -95,7 +96,15 @@
   function readValue(key, fallback, validate) {
     try {
       const raw = localStorage.getItem(key);
-      const parsed = raw ? JSON.parse(raw) : fallback;
+      if (!raw) return fallback;
+      let parsed = JSON.parse(raw);
+      if (isPlainObject(parsed) && parsed.__trayup_ttl === true) {
+        if (typeof parsed.expiresAt !== "number" || Date.now() > parsed.expiresAt) {
+          try { localStorage.removeItem(key); } catch (_) {}
+          return fallback;
+        }
+        parsed = parsed.value;
+      }
       if (!validate) return parsed;
       const checked = validate(parsed);
       return checked === null ? fallback : checked;
@@ -108,9 +117,18 @@
     get(key, fallback, validate) {
       return readValue(key, fallback, validate);
     },
-    set(key, value) {
-      try { localStorage.setItem(key, JSON.stringify(value)); return true; }
-      catch (_) { return false; }
+    set(key, value, ttlMs = CACHE_TTL_MS) {
+      try {
+        const envelope = {
+          __trayup_ttl: true,
+          expiresAt: Date.now() + (typeof ttlMs === "number" && ttlMs > 0 ? ttlMs : CACHE_TTL_MS),
+          value,
+        };
+        localStorage.setItem(key, JSON.stringify(envelope));
+        return true;
+      } catch (_) {
+        return false;
+      }
     },
     remove(key) {
       try { localStorage.removeItem(key); return true; }

@@ -73,37 +73,5 @@
     renderCart();
   });
 
-  // Order now or pre-order: check the canteen's live times first, then go to checkout in that mode.
-  const orderChoiceMessage = document.getElementById("order-choice-message");
-  const orderChoiceButtons = Array.from(document.querySelectorAll("#preorder-cart, #order-now-cart"));
-
-  function showOrderChoiceMessage(message) {
-    orderChoiceMessage.textContent = message;
-    orderChoiceMessage.hidden = !message;
-    if (message) trayNotify(message);
-  }
-
-  async function chooseOrderMode(mode) {
-    if (!getCart().length) {
-      showOrderChoiceMessage("Your cart is empty.");
-      return;
-    }
-    orderChoiceButtons.forEach((button) => { button.disabled = true; });
-    showOrderChoiceMessage("");
-    try {
-      const result = await trayPickup.checkOrderType(mode);
-      if (!result.ok) {
-        showOrderChoiceMessage(result.message);
-        return;
-      }
-      window.location.href = `./checkout.html?mode=${encodeURIComponent(mode)}`;
-    } finally {
-      orderChoiceButtons.forEach((button) => { button.disabled = false; });
-    }
-  }
-
-  document.getElementById("order-now-cart").addEventListener("click", () => chooseOrderMode(trayPickup.ORDER_NOW));
-  document.getElementById("preorder-cart").addEventListener("click", () => chooseOrderMode(trayPickup.PREORDER));
-
   renderCart();
 })();
