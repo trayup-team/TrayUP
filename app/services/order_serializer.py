@@ -76,6 +76,7 @@ def serialize_order(order, raw_token=None, include_qr_svg=False):
         "customer_phone": order.customer_phone,
         "instructions": clean_instructions,
         "pickup_slot": pickup_slot,
+        "order_type": "preorder" if order.pickup_session_at else "now",
         "pickup_at": order.pickup_session_at.isoformat() if order.pickup_session_at else None,
         "receipt_token": receipt_token,
         "created_at": order.created_at.isoformat(),

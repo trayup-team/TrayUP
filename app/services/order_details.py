@@ -71,10 +71,12 @@ def parse_customer_details(payload):
     )
 
 
-def request_fingerprint(requested_items, customer):
-    """SHA-256 over the sorted (menu_item_id, quantity) pairs and the checkout details.
+def request_fingerprint(requested_items, customer, order_type="now"):
+    """SHA-256 over the sorted (menu_item_id, quantity) pairs, the checkout details and the order type.
 
     requested_items is the list returned by normalize_requested_items. Its order does not matter.
+    The order type is only added for pre-orders, so fingerprints of 'order now' requests stay
+    exactly as they were before pre-ordering existed, and a retry in flight still matches.
     """
     payload = {
         "items": sorted([int(menu_id), int(quantity)] for menu_id, quantity in requested_items),
@@ -84,5 +86,7 @@ def request_fingerprint(requested_items, customer):
     }
     if getattr(customer, "pickup_slot", None):
         payload["pickup_slot"] = customer.pickup_slot
+    if order_type != "now":
+        payload["order_type"] = order_type
     encoded = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
     return hashlib.sha256(encoded).hexdigest()
