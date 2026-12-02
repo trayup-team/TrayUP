@@ -1,8 +1,8 @@
 # Free-plan limits that affect this app (https://render.com/docs/free):
 #   - Free web services cannot send outbound mail on ports 25, 465 or 587. The recovery emails
 #     (MAIL_PORT=587) will not be delivered on the free plan.
-#   - Free Postgres has no backups, holds 1 GB, and expires 30 days after creation. It stores
-#     orders and payment records, so use a paid plan before real customers use the system.
+#   - Database: use an external permanent free PostgreSQL host (e.g. Neon) via DATABASE_URL
+#     instead of Render's 30-day expiring free Postgres.
 #   - Free web services spin down after 15 minutes without traffic and can restart at any time.
 # Changing a plan costs money, so the plans below are unchanged. Change them deliberately.
 services:
@@ -20,10 +20,16 @@ services:
         value: production
       - key: SECRET_KEY
         generateValue: true
+      # External permanent free PostgreSQL (e.g. Neon). Paste connection string in Render dashboard.
       - key: DATABASE_URL
-        fromDatabase:
-          name: trayup-postgres
-          property: connectionString
+        sync: false
+      # Keep students signed in for 1 full week (7 days = 10080 minutes idle, 168 hours absolute).
+      - key: SESSION_IDLE_MINUTES_STUDENT
+        value: "10080"
+      - key: SESSION_ABSOLUTE_HOURS_STUDENT
+        value: "168"
+      - key: STUDENT_DATA_RETENTION_DAYS
+        value: "7"
       # Explicit, so a missing shared store cannot be masked by an in-memory fallback.
       - key: RATELIMIT_ALLOW_MEMORY
         value: "false"
@@ -58,6 +64,18 @@ services:
         sync: false
       - key: CANTEEN_2_UPI_VPA
         sync: false
+      - key: PHONEPE_MERCHANT_ID
+        sync: false
+      - key: PHONEPE_SALT_KEY
+        sync: false
+      - key: PHONEPE_SALT_INDEX
+        value: "1"
+      - key: CANTEEN_2_PHONEPE_MERCHANT_ID
+        sync: false
+      - key: CANTEEN_2_PHONEPE_SALT_KEY
+        sync: false
+      - key: CANTEEN_2_PHONEPE_SALT_INDEX
+        value: "1"
       # Email for password-recovery codes. Production refuses MAIL_BACKEND=console or memory.
       - key: MAIL_BACKEND
         value: smtp
@@ -82,9 +100,3 @@ services:
     region: singapore
     maxmemoryPolicy: allkeys-lru
 
-databases:
-  - name: trayup-postgres
-    databaseName: trayup
-    user: trayup
-    plan: free
-    region: singapore
