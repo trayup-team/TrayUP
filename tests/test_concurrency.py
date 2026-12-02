@@ -129,8 +129,12 @@ def sha256(value):
 
 # ---------- Item 46: stock reservations under simultaneous ordering ----------
 
-def _place_order(student_id, menu_item_id, quantity):
-    order, _ = create_order(student_id, [{"menu_item_id": menu_item_id, "quantity": quantity}])
+def _place_order(student_id, menu_item_id, quantity, order_type="now"):
+    order, _ = create_order(
+        student_id,
+        [{"menu_item_id": menu_item_id, "quantity": quantity}],
+        order_type=order_type,
+    )
     return order.id
 
 
