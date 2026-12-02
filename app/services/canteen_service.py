@@ -43,19 +43,6 @@ def get_public_canteens():
     return outlets
 
 
-# Used only when the canteen settings row is missing. Normal installs read the admin's hours.
-DEFAULT_ORDERING_OPENS = time(8, 0)
-DEFAULT_ORDERING_CLOSES = time(17, 0)
-
-
-def ordering_hours():
-    """Return (opens, closes) as times. Students may order in this window, in canteen local time."""
-    settings = db.session.get(CanteenSettings, SINGLETON_ID)
-    opens = settings.opens_at if settings is not None and settings.opens_at else DEFAULT_ORDERING_OPENS
-    closes = settings.closes_at if settings is not None and settings.closes_at else DEFAULT_ORDERING_CLOSES
-    return opens, closes
-
-
 def get_status():
     settings = db.session.get(CanteenSettings, SINGLETON_ID)
     if settings is None or settings.is_accepting_orders:

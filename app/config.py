@@ -72,7 +72,8 @@ class Config:
     # Server-side session lifetimes. Privileged roles get short idle and absolute limits.
     SESSION_IDLE_MINUTES_PRIVILEGED = _positive_int_env("SESSION_IDLE_MINUTES_PRIVILEGED", 30)
     SESSION_ABSOLUTE_HOURS_PRIVILEGED = _positive_int_env("SESSION_ABSOLUTE_HOURS_PRIVILEGED", 8)
-    SESSION_IDLE_MINUTES_STUDENT = _positive_int_env("SESSION_IDLE_MINUTES_STUDENT", 720)
+    SESSION_IDLE_MINUTES_STUDENT = _positive_int_env("SESSION_IDLE_MINUTES_STUDENT", 10080)
+    STUDENT_DATA_RETENTION_DAYS = _positive_int_env("STUDENT_DATA_RETENTION_DAYS", 7)
     SESSION_ABSOLUTE_HOURS_STUDENT = _positive_int_env("SESSION_ABSOLUTE_HOURS_STUDENT", 168)
 
     # Administrator two-factor authentication: how long a password step stays valid while
@@ -133,6 +134,10 @@ class Config:
     PHONEPE_SALT_KEY = os.getenv("PHONEPE_SALT_KEY", "")
     PHONEPE_SALT_INDEX = os.getenv("PHONEPE_SALT_INDEX", "1")
     PHONEPE_BASE_URL = os.getenv("PHONEPE_BASE_URL", "https://api.phonepe.com/apis/hermes")
+    CANTEEN_2_PHONEPE_MERCHANT_ID = os.getenv("CANTEEN_2_PHONEPE_MERCHANT_ID", "")
+    CANTEEN_2_PHONEPE_SALT_KEY = os.getenv("CANTEEN_2_PHONEPE_SALT_KEY", "")
+    CANTEEN_2_PHONEPE_SALT_INDEX = os.getenv("CANTEEN_2_PHONEPE_SALT_INDEX", "1")
+    CANTEEN_2_PHONEPE_BASE_URL = os.getenv("CANTEEN_2_PHONEPE_BASE_URL", "")
     UPI_VPA = os.getenv("UPI_VPA", "")
     CANTEEN_2_UPI_VPA = os.getenv("CANTEEN_2_UPI_VPA", "")
 
@@ -164,6 +169,9 @@ class TestingConfig(Config):
     MAIL_BACKEND = "memory"
     RECOVERY_DELIVERY = "memory"
     PHONEPE_SALT_KEY = "test_phonepe_salt_key_1234567890"
+    CANTEEN_2_PHONEPE_MERCHANT_ID = ""
+    CANTEEN_2_PHONEPE_SALT_KEY = "test_phonepe_c2_salt_key_9876543210"
+    CANTEEN_2_PHONEPE_SALT_INDEX = "1"
     UPI_VPA = "canteen@ybl"
     CANTEEN_2_UPI_VPA = ""
 

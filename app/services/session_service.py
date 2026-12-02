@@ -173,3 +173,51 @@ def prune_sessions():
     )
     db.session.commit()
     return count
+
+
+def prune_expired_student_data(retention_days=None):
+    """Prune expired sessions and scrub temporary student PII from closed orders older than 7 days.
+
+    Preserves aggregate order/payment rows so canteen accounting and foreign keys remain intact,
+    while ensuring temporary student contact/session data is only retained for the configured week.
+    """
+    from app.models.order import Order, OrderStatus
+
+    days = int(
+        retention_days
+        if retention_days is not None
+        else current_app.config.get("STUDENT_DATA_RETENTION_DAYS", 7)
+    )
+    if days < 1:
+        raise ValueError("retention_days must be at least 1.")
+
+    cutoff = utcnow() - timedelta(days=days)
+    sessions_removed = prune_sessions()
+
+    closed_statuses = (OrderStatus.COLLECTED, OrderStatus.CANCELLED)
+    stale_orders = (
+        Order.query
+        .filter(
+            Order.order_status.in_(closed_statuses),
+            Order.updated_at < cutoff,
+            or_(
+                Order.customer_name.isnot(None),
+                Order.customer_phone.isnot(None),
+                Order.instructions.isnot(None),
+                Order.tracking_token_hash.isnot(None),
+            ),
+        )
+        .all()
+    )
+    for order in stale_orders:
+        order.customer_name = None
+        order.customer_phone = None
+        order.instructions = None
+        order.tracking_token_hash = None
+
+    db.session.commit()
+    return {
+        "retention_days": days,
+        "sessions_removed": sessions_removed,
+        "orders_anonymized": len(stale_orders),
+    }

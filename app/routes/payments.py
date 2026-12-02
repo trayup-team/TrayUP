@@ -201,17 +201,19 @@ def payment_status_route(order_id):
 
 
 @payments_bp.post("/webhook/phonepe")
+@payments_bp.post("/webhook/phonepe/<canteen_id>")
 @csrf.exempt
-def phonepe_webhook_route():
+def phonepe_webhook_route(canteen_id="canteen_1"):
     try:
         outcome = phonepe_webhook(
             request.get_data(cache=False),
             request.headers.get("X-VERIFY", ""),
+            canteen_id=canteen_id,
         )
     except OrderError as exc:
         db.session.rollback()
         return _order_error(exc)
-    return success_response("PhonePe webhook received", {"outcome": outcome})
+    return success_response("PhonePe webhook received", {"outcome": outcome, "canteen_id": canteen_id})
 
 
 @payments_bp.route("/verify", methods=["POST"])

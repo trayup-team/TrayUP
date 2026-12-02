@@ -15,11 +15,8 @@ from app.services.canteen_service import get_status
 from app.services.errors import OrderError
 from app.services.order_details import CustomerDetails, request_fingerprint
 from app.services.pickup_service import (
-    ORDER_TYPE_PREORDER,
-    normalize_order_type,
     release_pickup_places,
     require_open_window,
-    require_ordering_open,
     reserve_pickup_places,
 )
 from app.services.pickup_slot_service import (
@@ -146,8 +143,7 @@ def expire_unpaid_orders(batch_size=DEFAULT_EXPIRY_BATCH_SIZE):
 
     Orders are processed in batches of `batch_size`. Each batch commits on its own, so a long
     backlog never holds one large transaction open, and a failure undoes only the batch in
-    progress. Paid orders are never touched. Orders locked by another transaction are skipped
-    and picked up by a later sweep. Runs lazily before each new order, and from the
+    progress. Paid orders are never touched. Runs lazily before each new order, and from the
     `expire-orders` CLI command.
     """
     if not isinstance(batch_size, int) or not 1 <= batch_size <= MAX_EXPIRY_BATCH_SIZE:
@@ -162,10 +158,7 @@ def expire_unpaid_orders(batch_size=DEFAULT_EXPIRY_BATCH_SIZE):
                 _unpaid_pending_orders()
                 .filter(Order.id > last_id)
                 .order_by(Order.id)
-                # SKIP LOCKED: an order another transaction is changing (a payment being
-                # confirmed, say) is left for the next sweep instead of being waited on. Two
-                # sweeps locking the same batches in different orders is what deadlocked.
-                .with_for_update(skip_locked=True)
+                .with_for_update()
                 .limit(batch_size)
                 .all()
             )
@@ -230,13 +223,8 @@ def create_order(
     raw_items,
     idempotency_key=None,
     customer=None,
-    order_type="now",
 ):
     """Create a pending_payment order and reserve its stock in one transaction.
-
-    order_type is "now" (any time while the canteen is open for ordering) or "preorder"
-    (only inside a pickup window, and counted against each item's places for that pickup).
-    Stock is held for both.
 
     Returns (order, raw_tracking_token). raw_tracking_token is None when an existing
     order is returned for a retried key, because the raw token was shown the first time.
@@ -244,10 +232,9 @@ def create_order(
     """
     key = _validate_idempotency_key(idempotency_key)
     customer = customer or CustomerDetails()
-    order_type = normalize_order_type(order_type)
 
     requested = normalize_requested_items(raw_items)
-    fingerprint = request_fingerprint(requested, customer, order_type)
+    fingerprint = request_fingerprint(requested, customer)
 
     if key:
         existing = _find_existing_order(student_id, key)
@@ -255,11 +242,7 @@ def create_order(
             _reuse_existing(existing, requested, fingerprint)
             return existing, None
 
-    if order_type == ORDER_TYPE_PREORDER:
-        pickup_window = require_open_window()
-    else:
-        require_ordering_open()
-        pickup_window = None
+    pickup_window = require_open_window()
     canteen = get_status()
     if not canteen["is_accepting_orders"]:
         # Show the message the canteen staff wrote, if they wrote one.
@@ -293,7 +276,7 @@ def create_order(
         request_fingerprint=fingerprint,
         customer_name=customer.name,
         customer_phone=customer.phone,
-        pickup_session_at=pickup_window.session_at if pickup_window is not None else None,
+        pickup_session_at=pickup_window.session_at,
         instructions=encode_instructions_with_slot(customer.instructions, getattr(customer, "pickup_slot", None)),
     )
 
@@ -311,8 +294,7 @@ def create_order(
     try:
         db.session.add(order)
         db.session.flush()  # Assigns order.id, which the stock reservations need.
-        if pickup_window is not None:
-            reserve_pickup_places(order, priced.lines, pickup_window)
+        reserve_pickup_places(order, priced.lines, pickup_window)
         reserve_stock(order.id, priced.lines)
         db.session.commit()
     except IntegrityError:

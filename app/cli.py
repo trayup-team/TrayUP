@@ -16,7 +16,7 @@ from app.services.order_service import (
 )
 from app.services.menu_service import MenuValidationError, create_menu_item, validate_menu_payload
 from app.services.category_service import create_category
-from app.services.session_service import prune_sessions, revoke_user_sessions
+from app.services.session_service import prune_expired_student_data, prune_sessions, revoke_user_sessions
 from app.services.time_utils import utcnow
 from app.security.account_rules import (
     is_valid_email,
@@ -290,6 +290,25 @@ def reset_admin_credentials_command(current_email, new_email):
     click.echo(f"Updated administrator credentials. Revoked {revoked} session(s).")
 
 
+
+
+@click.command("prune-expired-data")
+@click.option(
+    "--days",
+    type=click.IntRange(1, 365),
+    default=None,
+    help="Retention window in days (defaults to STUDENT_DATA_RETENTION_DAYS, 7).",
+)
+@with_appcontext
+def prune_expired_data_command(days):
+    """Remove expired/revoked sessions and scrub student PII from closed orders older than 7 days."""
+    result = prune_expired_student_data(retention_days=days)
+    click.echo(
+        f"Pruned {result['sessions_removed']} expired session(s) and cleared student details from "
+        f"{result['orders_anonymized']} closed order(s) older than {result['retention_days']} day(s)."
+    )
+
+
 def register_cli(app):
     app.cli.add_command(seed_menu_command)
     app.cli.add_command(create_user_command)
@@ -298,5 +317,6 @@ def register_cli(app):
     app.cli.add_command(reset_mfa_command)
     app.cli.add_command(revoke_sessions_command)
     app.cli.add_command(prune_sessions_command)
+    app.cli.add_command(prune_expired_data_command)
     app.cli.add_command(setup_admin_command)
     app.cli.add_command(reset_admin_credentials_command)

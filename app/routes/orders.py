@@ -42,7 +42,6 @@ def create_order_route():
             raw_items=payload.get("items"),
             idempotency_key=request.headers.get("Idempotency-Key"),
             customer=customer,
-            order_type=payload.get("order_type", "now"),
         )
     except OrderError as exc:
         return _order_error(exc)

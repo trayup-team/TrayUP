@@ -14,6 +14,7 @@ from app.models.order import Order, OrderStatus, PaymentStatus
 from app.models.order_status_history import OrderStatusHistory
 from app.models.payment import Payment, PaymentRecordStatus
 from app.models.webhook_event import WebhookEvent, WebhookStatus
+from app.services.canteen_service import VALID_CANTEEN_IDS
 from app.services.errors import OrderError
 from app.services.firebase_service import sync_order_to_firebase
 from app.services.inventory_service import commit_reservations, release_reservations
@@ -254,13 +255,43 @@ def reject_upi_payment(order_id, staff_id, reason):
     return order
 
 
-def phonepe_webhook(raw_body, signature):
+def _phonepe_credentials(canteen_id="canteen_1"):
+    """Return isolated PhonePe merchant credentials for the specified canteen.
+
+    Canteen 2 never falls back to Canteen 1's merchant ID or salt key so each
+    canteen owner's settlements and webhook verification remain strictly separate.
+    """
+    cid = (canteen_id or "canteen_1").strip()
+    if cid not in VALID_CANTEEN_IDS:
+        raise OrderError("INVALID_CANTEEN", "Invalid canteen identifier.", 400)
+
     config = current_app.config
+    default_base_url = (config.get("PHONEPE_BASE_URL") or "https://api.phonepe.com/apis/hermes").rstrip("/")
+    if cid == "canteen_2":
+        return {
+            "canteen_id": cid,
+            "merchant_id": (config.get("CANTEEN_2_PHONEPE_MERCHANT_ID") or "").strip(),
+            "salt_key": (config.get("CANTEEN_2_PHONEPE_SALT_KEY") or "").strip(),
+            "salt_index": (config.get("CANTEEN_2_PHONEPE_SALT_INDEX") or "1").strip(),
+            "base_url": ((config.get("CANTEEN_2_PHONEPE_BASE_URL") or "").strip() or default_base_url).rstrip("/"),
+        }
+    return {
+        "canteen_id": cid,
+        "merchant_id": (config.get("PHONEPE_MERCHANT_ID") or "").strip(),
+        "salt_key": (config.get("PHONEPE_SALT_KEY") or "").strip(),
+        "salt_index": (config.get("PHONEPE_SALT_INDEX") or "1").strip(),
+        "base_url": default_base_url,
+    }
+
+
+def phonepe_webhook(raw_body, signature, canteen_id="canteen_1"):
+    creds = _phonepe_credentials(canteen_id)
+    cid = creds["canteen_id"]
     payload, _ = decode_phonepe_callback(
         raw_body,
         signature,
-        config.get("PHONEPE_SALT_KEY", ""),
-        config.get("PHONEPE_SALT_INDEX", "1"),
+        creds["salt_key"],
+        creds["salt_index"],
     )
     data = payload.get("data") if isinstance(payload, dict) else None
     if not isinstance(data, dict):
@@ -270,14 +301,19 @@ def phonepe_webhook(raw_body, signature):
     if not isinstance(event_id, str) or not event_id or not isinstance(merchant_transaction_id, str):
         raise OrderError("INVALID_DECODED_DATA", "PhonePe transaction details are missing.", 400)
 
-    existing = WebhookEvent.query.filter_by(provider="phonepe", provider_event_id=event_id).first()
+    callback_merchant_id = (data.get("merchantId") or "").strip() if isinstance(data.get("merchantId"), str) else ""
+    if creds["merchant_id"] and callback_merchant_id and callback_merchant_id != creds["merchant_id"]:
+        raise OrderError("MERCHANT_MISMATCH", "PhonePe merchant ID does not match this canteen.", 409)
+
+    provider_name = "phonepe" if cid == "canteen_1" else f"phonepe:{cid}"
+    existing = WebhookEvent.query.filter_by(provider=provider_name, provider_event_id=event_id).first()
     if existing is not None and existing.processing_status == WebhookStatus.PROCESSED:
         return "already_processed"
 
     order_number = merchant_transaction_id.removeprefix("phonepe_")
     order = Order.query.filter_by(order_number=order_number).with_for_update().first()
     event = WebhookEvent(
-        provider="phonepe",
+        provider=provider_name,
         provider_event_id=event_id,
         event_type=str(payload.get("code", "unknown")),
         payload_hash=hashlib.sha256(raw_body).hexdigest(),
@@ -288,6 +324,14 @@ def phonepe_webhook(raw_body, signature):
         event.processing_status = WebhookStatus.IGNORED
         db.session.commit()
         return "ignored"
+
+    order_canteen_id = (getattr(order, "canteen_id", "canteen_1") or "canteen_1").strip()
+    if order_canteen_id != cid:
+        raise OrderError(
+            "CANTEEN_MISMATCH",
+            "Order does not belong to this canteen's PhonePe merchant account.",
+            409,
+        )
 
     if data.get("amount") != order.total_paise:
         raise OrderError("PAYMENT_MISMATCH", "PhonePe amount does not match the order.", 409)
@@ -326,7 +370,7 @@ def phonepe_webhook(raw_body, signature):
         new_status=OrderStatus.RECEIVED,
         changed_by=None,
         changed_at=now,
-        notes="PhonePe payment confirmed",
+        notes=f"PhonePe payment confirmed ({cid})",
     ))
     event.processing_status = WebhookStatus.PROCESSED
     event.processed_at = now
@@ -340,11 +384,16 @@ def check_phonepe_order_status(order):
     if order.payment_status == PaymentStatus.PAID:
         return order
 
-    config = current_app.config
-    merchant_id = (config.get("PHONEPE_MERCHANT_ID") or "").strip()
-    salt_key = (config.get("PHONEPE_SALT_KEY") or "").strip()
-    salt_index = (config.get("PHONEPE_SALT_INDEX") or "1").strip()
-    base_url = (config.get("PHONEPE_BASE_URL") or "https://api.phonepe.com/apis/hermes").rstrip("/")
+    cid = (getattr(order, "canteen_id", "canteen_1") or "canteen_1").strip()
+    try:
+        creds = _phonepe_credentials(cid)
+    except OrderError:
+        return order
+
+    merchant_id = creds["merchant_id"]
+    salt_key = creds["salt_key"]
+    salt_index = creds["salt_index"]
+    base_url = creds["base_url"]
 
     if not merchant_id or not salt_key:
         return order

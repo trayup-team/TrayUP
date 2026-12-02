@@ -28,16 +28,14 @@ from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from app.extensions import db
 from app.models.menu import MenuItem
 from app.models.pickup import PickupCapacity, PickupReservation, PickupStatus
-from app.services.canteen_service import ordering_hours
 from app.services.errors import OrderError
 from app.services.time_utils import as_utc, utcnow
 
 # Pickup times in canteen local time. Each window opens WINDOW_LENGTH before its pickup time.
 SESSION_TIMES = (time(10, 45), time(12, 45))
 WINDOW_LENGTH = timedelta(minutes=30)
-ORDER_TYPE_NOW = "now"  # Ordered at any time while the canteen is open for ordering
-ORDER_TYPE_PREORDER = "preorder"  # Pre-ordered for a pickup session, inside the windows
-ORDER_TYPES = (ORDER_TYPE_NOW, ORDER_TYPE_PREORDER)
+ORDERING_OPENS = time(8, 0)
+ORDERING_CLOSES = time(17, 0)
 
 
 @dataclass(frozen=True)
@@ -101,59 +99,24 @@ def _describe(window):
     return f"{_clock(window.opens_at)} to {_clock(window.session_at)}"
 
 
-def _format_hour(value):
-    """'8:00 AM' style for a time of day."""
-    return datetime.combine(datetime.min.date(), value).strftime("%I:%M %p").lstrip("0")
-
-
-def ordering_open(now=None):
-    """True while the canteen takes orders: opens <= local time < closes, from the canteen settings."""
-    now = now or utcnow()
-    opens, closes = ordering_hours()
-    local_time = now.astimezone(_local_tz()).time()
-    return opens <= local_time < closes
-
-
-def _ordering_closed_message():
-    opens, closes = ordering_hours()
-    return f"Ordering is open from {_format_hour(opens)} to {_format_hour(closes)}. Please order during those hours."
-
-
-def require_ordering_open(now=None):
-    """Raise ORDERING_CLOSED outside the canteen's ordering hours. Applies to every order."""
-    if not ordering_open(now):
-        raise OrderError("ORDERING_CLOSED", _ordering_closed_message(), 409)
-
-
-def _preorder_closed_message(now):
-    if not ordering_open(now):
-        return "Pre-orders are closed for now. " + _ordering_closed_message()
+def _closed_message(now):
     upcoming = _next_window_today(now)
     if upcoming is not None:
-        return f"Pre-orders are closed for now. The next pre-order window is {_describe(upcoming)} today."
+        return f"Pre-orders are closed right now. The next pre-order window is {_describe(upcoming)} today."
     tomorrow = _first_window_tomorrow(now)
     return (
-        "Pre-orders are closed for now. "
+        "Pre-orders are closed for today. "
         f"The next pre-order window opens tomorrow at {_clock(tomorrow.opens_at)}."
     )
 
 
 def require_open_window(now=None):
-    """Return the open pre-order window, or raise PREORDER_CLOSED. Only pre-orders need a window."""
+    """Return the open window, or raise PREORDER_CLOSED. Called before any order is priced."""
     now = now or utcnow()
     window = current_window(now)
-    if window is None or not ordering_open(now):
-        raise OrderError("PREORDER_CLOSED", _preorder_closed_message(now), 409)
+    if window is None:
+        raise OrderError("PREORDER_CLOSED", _closed_message(now), 409)
     return window
-
-
-def normalize_order_type(raw):
-    """'now' (default) or 'preorder'. Anything else is rejected."""
-    if raw is None:
-        return ORDER_TYPE_NOW
-    if raw not in ORDER_TYPES:
-        raise OrderError("INVALID_ORDER_TYPE", "Order type must be 'now' or 'preorder'.", 400)
-    return raw
 
 
 def _sold_out_message(item_name, session_at, now):
@@ -310,17 +273,14 @@ def _places_snapshot(session_at):
 def pickup_status(now=None):
     """Read-only summary for the student site. Never changes anything.
 
-    `places` is for the session students are pre-ordering for now: the open window's pickup, or
+    `places` is for the session students are ordering for now: the open window's pickup, or
     the next one when pre-ordering is closed.
     """
     now = now or utcnow()
-    can_order = ordering_open(now)
-    window = current_window(now) if can_order else None
+    window = current_window(now)
     next_window = _next_window_today(now) or _first_window_tomorrow(now)
     focus = window or next_window
-    opens, closes = ordering_hours()
     return {
-        "ordering_open": can_order,
         "preorder_open": window is not None,
         "current_window": _window_dict(window) if window is not None else None,
         "next_window": _window_dict(next_window),
@@ -331,9 +291,7 @@ def pickup_status(now=None):
             "items": _places_snapshot(focus.session_at),
         },
         "ordering_hours": {
-            "opens": opens.strftime("%H:%M"),
-            "closes": closes.strftime("%H:%M"),
-            "opens_label": _format_hour(opens),
-            "closes_label": _format_hour(closes),
+            "opens": ORDERING_OPENS.strftime("%H:%M"),
+            "closes": ORDERING_CLOSES.strftime("%H:%M"),
         },
     }
