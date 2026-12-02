@@ -475,6 +475,7 @@ def test_phonepe_webhook_canteen_2_uses_own_salt_and_confirms_order(app, student
     from app.models.menu import MenuItem
     c2_item = MenuItem(
         name="Canteen 2 Dosa",
+        category="Meals",
         price_paise=6000,
         stock_quantity=20,
         is_available=True,
@@ -508,6 +509,7 @@ def test_phonepe_webhook_blocks_cross_canteen_order_and_wrong_key(app, student, 
     from app.models.menu import MenuItem
     c2_item = MenuItem(
         name="Canteen 2 Coffee",
+        category="Beverages",
         price_paise=2500,
         stock_quantity=20,
         is_available=True,
@@ -552,6 +554,7 @@ def test_phonepe_status_fallback_uses_canteen_2_credentials(app, student, menu, 
     from app.models.menu import MenuItem
     c2_item = MenuItem(
         name="Canteen 2 Idli",
+        category="Meals",
         price_paise=4000,
         stock_quantity=20,
         is_available=True,

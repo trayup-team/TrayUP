@@ -65,6 +65,7 @@ MATRIX = [
     ("POST", "/api/auth/register", PUBLIC),
     ("POST", "/api/payments/webhook", PUBLIC),  # protected by Razorpay's signature, not by login
     ("POST", "/api/payments/webhook/phonepe", PUBLIC),  # protected by PhonePe's signature
+    ("POST", "/api/payments/webhook/phonepe/<canteen_id>", PUBLIC),  # canteen-specific PhonePe signature
     # Any logged-in user
     ("GET", "/api/auth/me", AUTH),
     ("POST", "/api/auth/logout", AUTH),
@@ -137,6 +138,7 @@ assert len(MATRIX_KEYS) == len(MATRIX), "duplicate matrix row"
 def _concrete_path(rule):
     """Fill route parameters with a nonexistent id, or a harmless filename for static paths."""
     path = re.sub(r"<int:[a-z_]+>", "999999", rule)
+    path = path.replace("<canteen_id>", "canteen_2")
     return path.replace("<path:filename>", "index.html")
 
 
