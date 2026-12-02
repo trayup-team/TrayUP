@@ -14,9 +14,13 @@
   <div class="cart-foot cart-page-foot" id="cart-foot" hidden>
     <div class="cart-total"><span>Subtotal</span><strong id="cart-total">₹0</strong></div>
     <button class="btn btn-secondary" id="clear-cart" type="button">Clear cart</button>
-    <a class="btn btn-primary" href="./checkout.html">Continue to checkout</a>
+    <div class="order-choices">
+      <button class="btn btn-secondary" id="preorder-cart" type="button">Pre-order</button>
+      <button class="btn btn-primary" id="order-now-cart" type="button">Order now</button>
+    </div>
+    <p class="order-choice-note" id="order-choice-message" role="status" aria-live="polite" hidden></p>
   </div>
 </main>
-<script src="../shared/config.js"></script><script src="../shared/storage.js"></script><script src="../shared/components.js?v=featured-nav-v1"></script><script src="../shared/notifications.js"></script>
-<script src="./js/cart-page.js"></script>
+<script src="../shared/config.js"></script><script src="../shared/storage.js"></script><script src="../shared/api.js"></script><script src="../shared/components.js?v=featured-nav-v1"></script><script src="../shared/notifications.js"></script><script src="../shared/pickup.js?v=order-modes-v1"></script>
+<script src="./js/cart-page.js?v=order-modes-v1"></script>
 </body></html>

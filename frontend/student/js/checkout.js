@@ -24,6 +24,17 @@
   // status never blocks a student by itself, because the server enforces every rule anyway.
   let pickupStatus = null;
   let pickupRefreshTimer = null;
+  // "now": order any time while the canteen takes orders. "preorder": only inside a pickup window.
+  const orderMode = new URLSearchParams(window.location.search).get("mode") === "preorder" ? "preorder" : "now";
+  const sliderWrap = document.getElementById("slide-to-order-wrap");
+  const slider = document.getElementById("slide-to-order");
+  const sliderKnob = document.getElementById("slide-to-order-knob");
+  const sliderLabel = document.getElementById("slide-to-order-label");
+  // Slider state is declared here, before the first render, which reads it.
+  const SLIDE_THRESHOLD = 0.85;
+  let slideStartX = null;
+  let slideOffset = 0;
+  let slideReturnTimer = null;
   let paymentPollTimer = null;
 
   function placesLeftFor(itemId) {
@@ -31,7 +42,13 @@
     return row ? Number(row.remaining) : null;
   }
 
+  function nextWindowLabel() {
+    const next = pickupStatus?.next_window;
+    return next ? `Next window: ${next.opens_label} to ${next.pickup_label}.` : "";
+  }
+
   function shortItems() {
+    if (orderMode !== "preorder") return [];
     return cart.filter((item) => {
       const left = placesLeftFor(item.id);
       return left !== null && Number(item.qty) > left;
@@ -39,20 +56,26 @@
   }
 
   function pickupBlocked() {
-    return !!pickupStatus && (pickupStatus.preorder_open !== true || shortItems().length > 0);
+    if (!pickupStatus) return false;
+    if (pickupStatus.ordering_open === false) return true;
+    if (orderMode !== "preorder") return false;
+    return pickupStatus.preorder_open !== true || shortItems().length > 0;
   }
 
   function pickupBlockedMessage() {
-    if (pickupStatus.preorder_open !== true) {
-      const next = pickupStatus.next_window;
-      return `Pre-orders are closed right now. Next window: ${next.opens_label} to ${next.pickup_label}.`;
+    if (pickupStatus.ordering_open === false) {
+      const prefix = orderMode === "preorder" ? "Pre-orders are closed for now. " : "";
+      return `${prefix}${trayPickup.orderingHoursText(pickupStatus)}`;
     }
+    if (orderMode !== "preorder") return trayPickup.orderingHoursText(pickupStatus);
+    if (pickupStatus.preorder_open !== true) return `Pre-orders are closed for now. ${nextWindowLabel()}`.trim();
     const short = shortItems()[0];
     return `Only ${placesLeftFor(short.id)} of '${short.name}' left for the ${pickupStatus.places.pickup_label} pickup. Reduce the quantity to continue.`;
   }
 
-  // A warning next to a cart line that asks for more places than are left.
+  // A warning next to a cart line that asks for more places than are left (pre-orders only).
   function placesWarning(item) {
+    if (orderMode !== "preorder") return "";
     const left = placesLeftFor(item.id);
     if (left === null || Number(item.qty) <= left) return "";
     return `<small class="checkout-stock-warning">Only ${left} left for the ${escapeHtml(pickupStatus.places.pickup_label)} pickup</small>`;
@@ -64,16 +87,25 @@
       pickupPanel.innerHTML = "";
       return;
     }
-    const { preorder_open: open, current_window: current, next_window: next, places } = pickupStatus;
-    const headline = open
-      ? `Pre-orders are open now for the ${current.pickup_label} pickup. They close at ${current.pickup_label}.`
-      : `Pre-orders are closed right now. Next window: ${next.opens_label} to ${next.pickup_label}.`;
-    const counts = cart
-      .map((item) => {
-        const left = placesLeftFor(item.id);
-        return left === null ? null : `${escapeHtml(item.name)}: ${left} left`;
-      })
-      .filter(Boolean);
+    const { preorder_open: open, current_window: current, places } = pickupStatus;
+    let headline;
+    let counts = [];
+    if (pickupStatus.ordering_open === false) {
+      const prefix = orderMode === "preorder" ? "Pre-orders are closed for now. " : "";
+      headline = `${prefix}${trayPickup.orderingHoursText(pickupStatus)}`;
+    } else if (orderMode === "preorder") {
+      headline = open
+        ? `Pre-orders are open now for the ${current.pickup_label} pickup. They close at ${current.pickup_label}.`
+        : `Pre-orders are closed for now. ${nextWindowLabel()}`.trim();
+      counts = cart
+        .map((item) => {
+          const left = placesLeftFor(item.id);
+          return left === null ? null : `${escapeHtml(item.name)}: ${left} left`;
+        })
+        .filter(Boolean);
+    } else {
+      headline = `Order now. ${trayPickup.orderingHoursText(pickupStatus)}`;
+    }
     pickupPanel.innerHTML = `<p class="pickup-headline">${escapeHtml(headline)}</p>`
       + (counts.length ? `<p class="pickup-places">Places for the ${escapeHtml(places.pickup_label)} pickup: ${counts.join(" · ")}</p>` : "");
     pickupPanel.hidden = false;
@@ -199,7 +231,7 @@
   function checkoutFingerprint(details) {
     const digits = details.phone.replace(/\D/g, "");
     const phone = digits.length === 10 ? `+91${digits}` : details.phone;
-    return JSON.stringify([cart.map((item) => [Number(item.id), Number(item.qty)]), details.name, phone, details.instructions]);
+    return JSON.stringify([cart.map((item) => [Number(item.id), Number(item.qty)]), details.name, phone, details.instructions, orderMode]);
   }
 
   function idempotencyKeyFor(fingerprint) {
@@ -236,6 +268,7 @@
     submitButton.disabled = submitting || !cart.length || blocked;
     const total = serverOrder ? serverOrder.total_paise / 100 : getEstimatedTotal();
     submitButton.textContent = submitting ? "Preparing payment…" : `Pay ${rupees(total)}`;
+    renderSlider();
   }
 
   function setBusy(busy, busyLabel) {
@@ -260,6 +293,76 @@
     renderEstimate();
     updateSubmitButton();
   }
+
+  // ---- Slide to order: drag the knob all the way across to send the order to payment ----
+  function sliderEnabled() {
+    return !submitButton.disabled && !submitting;
+  }
+
+  function slideLimit() {
+    return Math.max(0, slider.clientWidth - sliderKnob.offsetWidth - 8);
+  }
+
+  function setSlideOffset(px, animate) {
+    const limit = slideLimit();
+    slideOffset = Math.min(Math.max(px, 0), limit);
+    sliderKnob.style.transition = animate ? "transform 0.2s ease" : "none";
+    sliderKnob.style.transform = `translateX(${slideOffset}px)`;
+    slider.style.setProperty("--slide-progress", limit ? String(slideOffset / limit) : "0");
+  }
+
+  function sendOrderFromSlider() {
+    if (!sliderEnabled()) {
+      setSlideOffset(0, true);
+      return;
+    }
+    setSlideOffset(slideLimit(), true);
+    // Same path as the form's submit: checks the details and window, creates the order, opens payment.
+    if (form.requestSubmit) form.requestSubmit(submitButton);
+    else submitButton.click();
+    clearTimeout(slideReturnTimer);
+    slideReturnTimer = setTimeout(() => setSlideOffset(0, true), 700);
+  }
+
+  function renderSlider() {
+    sliderWrap.hidden = submitButton.hidden;
+    const enabled = sliderEnabled();
+    slider.setAttribute("aria-disabled", String(!enabled));
+    slider.tabIndex = enabled ? 0 : -1;
+    slider.classList.toggle("is-disabled", !enabled);
+    sliderLabel.textContent = submitting ? "Preparing payment…" : `Slide to order · ${submitButton.textContent}`;
+    if (!enabled) setSlideOffset(0, false);
+  }
+
+  slider.addEventListener("pointerdown", (event) => {
+    if (!sliderEnabled()) return;
+    slideStartX = event.clientX - slideOffset;
+    slider.setPointerCapture(event.pointerId);
+    sliderKnob.style.transition = "none";
+  });
+  slider.addEventListener("pointermove", (event) => {
+    if (slideStartX === null) return;
+    setSlideOffset(event.clientX - slideStartX, false);
+  });
+  slider.addEventListener("pointerup", (event) => {
+    if (slideStartX === null) return;
+    slideStartX = null;
+    if (slider.hasPointerCapture?.(event.pointerId)) slider.releasePointerCapture(event.pointerId);
+    const limit = slideLimit();
+    if (limit > 0 && slideOffset >= limit * SLIDE_THRESHOLD) sendOrderFromSlider();
+    else setSlideOffset(0, true);
+  });
+  slider.addEventListener("pointercancel", () => {
+    slideStartX = null;
+    setSlideOffset(0, true);
+  });
+  // Keyboard: Enter or Space sends the order, for people who cannot drag.
+  slider.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      sendOrderFromSlider();
+    }
+  });
 
   refreshPickupStatus();
   // A window can open or close while the student is still on this page.
@@ -359,6 +462,7 @@
     paymentMessage.textContent = "After paying, enter your 12-digit UTR number and tap “I Have Paid”.";
     paymentPanel.hidden = false;
     submitButton.hidden = true;
+    renderSlider();
     nameInput.disabled = true;
     phoneInput.disabled = true;
     document.getElementById("instructions").disabled = true;
@@ -387,7 +491,7 @@
     } else {
       if (error.code === "ORDER_CANCELLED") window.sessionStorage.removeItem("trayup-checkout-key");
       trayNotify(error.message || "The order could not be placed");
-      if (error.code === "PREORDER_CLOSED" || String(error.code || "").startsWith("PICKUP_")) refreshPickupStatus();
+      if (["PREORDER_CLOSED", "ORDERING_CLOSED"].includes(error.code) || String(error.code || "").startsWith("PICKUP_")) refreshPickupStatus();
     }
 
     setBusy(false);
@@ -463,6 +567,7 @@
           customer_phone: details.phone,
           instructions: details.instructions,
           payment_method: details.paymentMethod,
+          order_type: orderMode,
           initiate_upi: true
         }, { headers: { "Idempotency-Key": idempotencyKey } });
         serverOrder = response.data;

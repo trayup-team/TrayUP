@@ -25,7 +25,14 @@
 <div class="field"><label for="name">Name</label><input id="name" name="name" required autocomplete="name"></div>
 <div class="field"><label for="phone">Phone number</label><input id="phone" name="phone" type="tel" required autocomplete="tel" aria-describedby="phone-error"><small id="phone-error" class="field-error" role="alert" hidden>Number is invalid</small></div>
 <div class="field"><label for="instructions">Special instructions</label><textarea id="instructions" name="instructions" rows="3" placeholder="Less spicy, no onion…"></textarea></div>
-<button class="btn btn-primary checkout-submit" id="checkout-submit-btn" type="submit">Pay Now</button>
+<div class="slide-to-order-wrap" id="slide-to-order-wrap">
+  <div class="slide-to-order" id="slide-to-order" role="button" tabindex="0" aria-disabled="false" aria-label="Slide to place your order and go to payment">
+    <span class="slide-to-order-label" id="slide-to-order-label">Slide to order</span>
+    <span class="slide-to-order-knob" id="slide-to-order-knob" aria-hidden="true">›</span>
+  </div>
+  <p class="slide-to-order-hint">Slide the button all the way across to send your order to payment.</p>
+</div>
+<button class="btn btn-primary checkout-submit checkout-submit-logic" id="checkout-submit-btn" type="submit">Pay Now</button>
 <section id="upi-payment-panel" class="upi-payment-panel" aria-live="polite" hidden>
   <div class="upi-pay-banner">Pay <span id="upi-amount-pill">₹0</span></div>
   <h2 class="upi-title">Complete Payment</h2>
@@ -50,7 +57,7 @@
 </form>
 <aside class="card checkout-summary"><h2>Order summary</h2><div id="summary" class="checkout-summary-lines"></div><div class="cart-total checkout-grand-total"><span>Total</span><strong id="checkout-total">₹0</strong></div><p id="total-note" class="checkout-trust-note"></p><h3 class="checkout-food-heading">Your food</h3><div id="summary-food-images" class="checkout-food-images" aria-label="Photos of foods in your order"></div></aside>
 </div></main>
-<script src="../shared/config.js"></script><script src="../shared/storage.js"></script><script src="../shared/api.js"></script><script src="../shared/auth.js"></script><script src="../shared/notifications.js"></script><script src="../shared/components.js?v=featured-nav-v1"></script><script src="../shared/validation.js"></script><script src="../shared/demo-data.js?v=curated-media-v2"></script>
+<script src="../shared/config.js"></script><script src="../shared/storage.js"></script><script src="../shared/api.js"></script><script src="../shared/auth.js"></script><script src="../shared/notifications.js"></script><script src="../shared/components.js?v=featured-nav-v1"></script><script src="../shared/pickup.js?v=order-modes-v1"></script><script src="../shared/validation.js"></script><script src="../shared/demo-data.js?v=curated-media-v2"></script>
 <script src="./js/payment.js?v=upi-sandbox-v1"></script>
 <script src="./js/checkout.js?v=pickup-windows-v1"></script>
 </body></html>
