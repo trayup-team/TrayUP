@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DWC Hydroponic System – Interactive 3D Model</title>
+  <link rel="stylesheet" href="./css/style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="viewport">
+    <canvas id="scene"></canvas>
+    <div id="labels"></div>
+  </div>
+
+  <aside id="panel">
+    <header>
+      <h1>Deep Water Culture System</h1>
+      <p>Interactive engineering model</p>
+    </header>
+
+    <section class="group">
+      <label class="field">
+        <span>Crop</span>
+        <select id="crop">
+          <option value="butterhead">Butterhead lettuce</option>
+          <option value="greenleaf">Green leaf lettuce</option>
+          <option value="redleaf">Red leaf lettuce</option>
+          <option value="romaine">Romaine lettuce</option>
+          <option value="spinach">Spinach</option>
+          <option value="basil">Genovese basil</option>
+        </select>
+      </label>
+
+      <div class="field">
+        <span>Number of plants</span>
+        <div class="count-row">
+          <input id="count-range" type="range" min="1" max="80" step="1" value="10" />
+          <input id="count" type="number" min="1" max="80" step="1" value="10" />
+        </div>
+        <div class="presets">
+          <button data-count="2">2</button>
+          <button data-count="10">10</button>
+          <button data-count="20">20</button>
+          <button data-count="50">50</button>
+        </div>
+      </div>
+
+      <label class="field">
+        <span>Growth stage <em id="maturity-val">Harvest-ready</em></span>
+        <input id="maturity" type="range" min="0.25" max="1" step="0.05" value="0.9" />
+      </label>
+
+      <label class="field">
+        <span>Reservoir</span>
+        <select id="reservoir">
+          <option value="black">Black HDPE tote, black lid</option>
+          <option value="black-yellow">Black tote, yellow lid</option>
+          <option value="white">White food-grade HDPE</option>
+          <option value="grey">Grey tote, white lid</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Net pots</span>
+        <select id="potcolor">
+          <option value="black">Black polypropylene</option>
+          <option value="white">White polypropylene</option>
+        </select>
+      </label>
+    </section>
+
+    <section class="group">
+      <label class="toggle">
+        <input id="cutaway" type="checkbox" />
+        <span class="switch"></span>
+        <span>Inspect Internal Structure</span>
+      </label>
+      <div class="btn-row">
+        <button id="reset-cam">Reset camera</button>
+        <button id="reseed">New variation</button>
+      </div>
+      <label class="field inline">
+        <span>Render quality</span>
+        <select id="quality">
+          <option value="high">High</option>
+          <option value="balanced" selected>Balanced</option>
+          <option value="performance">Performance</option>
+        </select>
+      </label>
+    </section>
+
+    <section class="group specs">
+      <h2>Specification</h2>
+      <dl id="specs"></dl>
+    </section>
+  </aside>
+
+  <div id="focus-card" hidden>
+    <button id="focus-close" aria-label="Close">&times;</button>
+    <h3 id="focus-title"></h3>
+    <dl id="focus-body"></dl>
+  </div>
+
+  <div id="hint">
+    <span><b>Drag</b> rotate</span>
+    <span><b>Right-drag</b> pan</span>
+    <span><b>Scroll</b> zoom</span>
+    <span><b>Double-click</b> focus component</span>
+    <span><b>R</b> reset view</span>
+  </div>
+
+  <div id="loading"><div class="spinner"></div><span id="loading-text">Generating model…</span></div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
