@@ -465,3 +465,132 @@ def test_expired_order_releases_stock_and_pickup_places_on_upi_claim(app, studen
     db.session.refresh(samosa)
     assert samosa.reserved_quantity == 0
 
+
+
+# ==============================================================================
+# Multi-Canteen Separate PhonePe Merchant & Webhook Tests
+# ==============================================================================
+
+def test_phonepe_webhook_canteen_2_uses_own_salt_and_confirms_order(app, student, menu, client):
+    from app.models.menu import MenuItem
+    c2_item = MenuItem(
+        name="Canteen 2 Dosa",
+        price_paise=6000,
+        stock_quantity=20,
+        is_available=True,
+        canteen_id="canteen_2",
+    )
+    db.session.add(c2_item)
+    db.session.commit()
+
+    order, _ = create_order(student.id, [{"menu_item_id": c2_item.id, "quantity": 1}])
+    assert order.canteen_id == "canteen_2"
+
+    raw_bytes, b64_resp, _ = make_phonepe_payload(order.order_number, order.total_paise, utr="555566667777")
+    c2_sig = sign_phonepe(b64_resp, salt_key=app.config["CANTEEN_2_PHONEPE_SALT_KEY"], salt_index="1")
+
+    res = client.post(
+        "/api/payments/webhook/phonepe/canteen_2",
+        data=raw_bytes,
+        headers={"X-VERIFY": c2_sig, "Content-Type": "application/json"},
+    )
+    assert res.status_code == 200
+    assert res.get_json()["data"]["outcome"] == "payment_confirmed"
+    assert res.get_json()["data"]["canteen_id"] == "canteen_2"
+
+    reloaded = db.session.get(Order, order.id)
+    assert reloaded.payment_status == PaymentStatus.PAID
+    assert reloaded.order_status == OrderStatus.RECEIVED
+    assert reloaded.utr_number == "555566667777"
+
+
+def test_phonepe_webhook_blocks_cross_canteen_order_and_wrong_key(app, student, menu, client):
+    from app.models.menu import MenuItem
+    c2_item = MenuItem(
+        name="Canteen 2 Coffee",
+        price_paise=2500,
+        stock_quantity=20,
+        is_available=True,
+        canteen_id="canteen_2",
+    )
+    db.session.add(c2_item)
+    db.session.commit()
+
+    c2_order, _ = create_order(student.id, [{"menu_item_id": c2_item.id, "quantity": 1}])
+    raw_bytes, b64_resp, _ = make_phonepe_payload(c2_order.order_number, c2_order.total_paise, utr="666677778888")
+
+    # Canteen 1's key signed against Canteen 2's webhook endpoint must fail signature verification
+    c1_sig = sign_phonepe(b64_resp, salt_key=app.config["PHONEPE_SALT_KEY"], salt_index="1")
+    res_bad_key = client.post(
+        "/api/payments/webhook/phonepe/canteen_2",
+        data=raw_bytes,
+        headers={"X-VERIFY": c1_sig, "Content-Type": "application/json"},
+    )
+    assert res_bad_key.status_code == 400
+    assert res_bad_key.get_json()["error"]["code"] == "INVALID_SIGNATURE"
+
+    # Canteen 1's webhook endpoint cannot confirm a Canteen 2 order
+    res_cross = client.post(
+        "/api/payments/webhook/phonepe/canteen_1",
+        data=raw_bytes,
+        headers={"X-VERIFY": c1_sig, "Content-Type": "application/json"},
+    )
+    assert res_cross.status_code == 409
+    assert res_cross.get_json()["error"]["code"] == "CANTEEN_MISMATCH"
+
+    # Invalid canteen slug returns 400
+    res_invalid = client.post(
+        "/api/payments/webhook/phonepe/canteen_99",
+        data=raw_bytes,
+        headers={"X-VERIFY": c1_sig, "Content-Type": "application/json"},
+    )
+    assert res_invalid.status_code == 400
+    assert res_invalid.get_json()["error"]["code"] == "INVALID_CANTEEN"
+
+
+def test_phonepe_status_fallback_uses_canteen_2_credentials(app, student, menu, client, monkeypatch):
+    from app.models.menu import MenuItem
+    c2_item = MenuItem(
+        name="Canteen 2 Idli",
+        price_paise=4000,
+        stock_quantity=20,
+        is_available=True,
+        canteen_id="canteen_2",
+    )
+    db.session.add(c2_item)
+    db.session.commit()
+
+    c2_order, _ = create_order(student.id, [{"menu_item_id": c2_item.id, "quantity": 1}])
+    app.config["CANTEEN_2_PHONEPE_MERCHANT_ID"] = "MERCHANT_C2"
+    app.config["CANTEEN_2_PHONEPE_SALT_KEY"] = "c2_secret_salt_key"
+    app.config["CANTEEN_2_PHONEPE_SALT_INDEX"] = "2"
+
+    captured = {}
+
+    class DummyResponse:
+        status_code = 200
+        def json(self):
+            return {
+                "success": True,
+                "code": "PAYMENT_SUCCESS",
+                "data": {
+                    "merchantId": "MERCHANT_C2",
+                    "amount": c2_order.total_paise,
+                    "paymentInstrument": {"utr": "777788889999"},
+                },
+            }
+
+    def fake_get(url, headers=None, timeout=None, allow_redirects=None):
+        captured["url"] = url
+        captured["headers"] = headers
+        return DummyResponse()
+
+    import app.services.upi_payment_service as upi_svc
+    monkeypatch.setattr(upi_svc.requests, "get", fake_get)
+
+    res = client.get(f"/api/payments/{c2_order.id}/status")
+    assert res.status_code == 200
+    assert res.get_json()["data"]["payment_status"] == PaymentStatus.PAID
+    assert "/pg/v1/status/MERCHANT_C2/" in captured["url"]
+    assert captured["headers"]["X-MERCHANT-ID"] == "MERCHANT_C2"
+    assert captured["headers"]["X-VERIFY"].endswith("###2")
