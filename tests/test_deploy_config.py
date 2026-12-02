@@ -65,8 +65,24 @@ def test_in_memory_rate_limit_fallback_is_off_in_the_blueprint():
 
 
 def test_no_duplicate_modules_at_repo_root():
-    for name in ("session_service.py", "user.py", "admin_staff.py", "staff_service.py"):
-        assert not (ROOT / name).exists(), f"{name} duplicates a module under app/"
+    for name in (
+        "session_service.py",
+        "user.py",
+        "admin_staff.py",
+        "staff_service.py",
+        "__init__.py",
+        "cli.py",
+        "config.py",
+        "extensions.py",
+        "responses.py",
+        "seed_data.py",
+        "models",
+        "routes",
+        "security",
+        "services",
+        "data",
+    ):
+        assert not (ROOT / name).exists(), f"{name} duplicates a module/package under app/"
 
 
 def test_migration_filenames_start_with_their_revision_id():

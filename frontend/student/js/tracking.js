@@ -1,7 +1,7 @@
 (function () {
   document.getElementById("app-header").innerHTML = trayComponents.header("My Orders");
   const target = document.getElementById("tracking");
-  const products = window.trayDemoData.products;
+  const products = window.trayDemoData?.products || [];
   const targetOrderId = new URLSearchParams(window.location.search).get("order_id");
   const ordersById = new Map();
   const collectionTokens = new Map();
@@ -10,6 +10,7 @@
   let hasNextPage = false;
   let loading = false;
   let loadMoreError = "";
+  let livePollTimer = null;
 
   function escapeHtml(value) {
     return String(value ?? "").replace(/[&<>"']/g, (character) => ({
@@ -57,6 +58,7 @@
         const product = entryName
           ? products.find((item) => item.name.toLowerCase() === String(entryName).toLowerCase())
           : products.find((item) => item.id === Number(entry.productId || entry.menu_item_id || entry.id));
+        const itemId = entry.menu_item_id ?? entry.productId ?? product?.id ?? null;
         const quantity = Number(entry.quantity || entry.qty || 1);
         const price = entry.unit_price_paise != null ? Number(entry.unit_price_paise) / 100 :
           Number(entry.price ?? entry.unit_price ?? product?.price ?? 0);
@@ -68,7 +70,7 @@
           price,
           lineTotal: entry.line_total_paise != null ? Number(entry.line_total_paise) / 100 : price * quantity,
           quantity,
-          productId: product?.id
+          productId: itemId
         };
       });
       const orderKey = String(order.id || order.order_number || "Order");
@@ -84,49 +86,57 @@
       const studentName = order.customer_name || order.studentName || order.student_name || "";
       const phoneNumber = order.customer_phone || order.phoneNumber || order.phone_number || order.phone || "";
       const instructions = order.instructions || order.description || "";
+      const canteenName = order.canteen_name || "";
       const paymentMethod = String(order.paymentMethod || order.payment_method || "Not selected");
       const paymentStatus = String(order.paymentStatus || order.payment_status || "pending").toLowerCase();
       const paymentProvider = String(order.paymentProvider || order.payment_provider || "");
       const paymentMethodLabels = {
         cash: "Cash on pickup",
         online: "Online",
-        upi: "UPI",
+        upi: "Direct UPI",
         upi_soundbox: "UPI / Soundbox",
         sandbox: "Test Sandbox"
       };
       const paymentMethodLabel = paymentProvider || paymentMethodLabels[paymentMethod.toLowerCase()] || paymentMethod;
       const paymentStatusLabel = paymentStatus === "cash_due" ? "Due in cash" :
         paymentStatus === "demo_pending" || paymentStatus === "online_pending" ? "Pending" :
+        paymentStatus === "awaiting_confirmation" ? "Awaiting UTR verification" :
         paymentStatus === "paid" ? "Paid" :
         paymentStatus.replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
       const normalizedStatus = statusKey.replace(/_/g, " ");
       const orderPendingPayment = normalizedStatus === "pending payment";
       const orderCancelled = normalizedStatus === "cancelled";
       const placedDate = order.createdAt || order.created_at;
+      const deliveredDate = order.delivered_at;
       const canReorder = !orderCancelled &&
         items.length > 0 && items.every((item) => item.productId != null);
       const isTargetOrder = Boolean(targetOrderId && (String(order.id) === String(targetOrderId) || String(order.order_number) === String(targetOrderId)));
+      const isPaid = paymentStatus === "paid";
       const isReadyForPickup = statusKey === "ready" && order.id != null;
-      const tokenValue = collectionTokens.get(String(order.id));
+      const tokenValue = collectionTokens.get(String(order.id)) || order.receipt_token || "";
+      const qrSvg = order.receipt_qr_svg || "";
 
       return `
         <article class="order-card${isTargetOrder ? " is-highlighted" : ""}" data-order="${safeKey}">
           <div class="order-card-header">
             <div class="order-card-heading">
               <strong class="receipt-order-number">Receipt ${safeNumber}</strong>
-              <p class="order-card-summary">${items.length} item${items.length === 1 ? "" : "s"} · ₹${total.toLocaleString("en-IN")}</p>
+              <p class="order-card-summary">${canteenName ? `${escapeHtml(canteenName)} · ` : ""}${items.length} item${items.length === 1 ? "" : "s"} · ₹${total.toLocaleString("en-IN", { maximumFractionDigits: 2 })}</p>
             </div>
             <span class="status order-status ${statusClass(status)}">${escapeHtml(status)}</span>
           </div>
           ${orderCancelled || orderPendingPayment ? "" : renderOrderProgress(statusKey)}
-          ${isReadyForPickup ? `
+          ${(isReadyForPickup || (isPaid && !orderCancelled && statusKey !== "collected" && qrSvg)) ? `
             <div class="collection-code-box" data-collection-box="${escapeHtml(String(order.id))}">
+              ${qrSvg ? `<div style="display:inline-block;padding:8px;background:#fff;border-radius:10px;margin-bottom:8px">${qrSvg}</div>` : ""}
               ${tokenValue
-                ? `<strong>Collection code: <code>${escapeHtml(tokenValue)}</code></strong><p>Show this collection code at the canteen counter scanner to pick up your order.</p>`
+                ? `<strong>Collection code: <code>${escapeHtml(tokenValue)}</code></strong><p>${isReadyForPickup ? "Your food is ready! Show this QR receipt at the canteen counter scanner." : "Show this QR receipt at the counter scanner once your order is marked Ready."}</p>`
                 : `<button class="btn btn-primary" type="button" data-show-collection="${escapeHtml(String(order.id))}">Show collection code</button>`}
             </div>` : ""}
           <div class="order-meta">
-            ${placedDate ? `<span><strong>Placed</strong> ${escapeHtml(new Date(placedDate).toLocaleString())}</span>` : ""}
+            ${canteenName ? `<span><strong>Canteen</strong> ${escapeHtml(canteenName)}</span>` : ""}
+            ${placedDate ? `<span><strong>Ordered</strong> ${escapeHtml(new Date(placedDate).toLocaleString("en-IN"))}</span>` : ""}
+            ${deliveredDate ? `<span><strong>Delivered</strong> ${escapeHtml(new Date(deliveredDate).toLocaleString("en-IN"))}</span>` : ""}
             <span><strong>Payment</strong> ${escapeHtml(paymentMethodLabel)} · ${escapeHtml(paymentStatusLabel)}</span>
             ${studentName ? `<span><strong>Name</strong> ${escapeHtml(studentName)}</span>` : ""}
             ${phoneNumber ? `<span><strong>Phone</strong> ${escapeHtml(phoneNumber)}</span>` : ""}
@@ -138,9 +148,9 @@
                 <div class="order-food-slide">
                   <div>
                     <strong>${escapeHtml(item.name)}</strong>
-                    <p>Qty ${item.quantity} · ₹${Number(item.price).toLocaleString("en-IN")} each</p>
+                    <p>Qty ${item.quantity} · ₹${Number(item.price).toLocaleString("en-IN", { maximumFractionDigits: 2 })} each</p>
                     ${item.description ? `<p>${escapeHtml(item.description)}</p>` : ""}
-                    <strong>Item total: ₹${Number(item.lineTotal).toLocaleString("en-IN")}</strong>
+                    <strong>Item total: ₹${Number(item.lineTotal).toLocaleString("en-IN", { maximumFractionDigits: 2 })}</strong>
                   </div>
                   ${item.image ? `<img class="order-food-image" src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}">` : ""}
                 </div>
@@ -155,10 +165,11 @@
             ` : ""}
           </div>
           <div class="order-details" ${isTargetOrder ? "" : "hidden"}>
-            ${placedDate ? `Placed ${escapeHtml(new Date(placedDate).toLocaleString())} · ` : ""}Payment status ${escapeHtml(paymentStatusLabel)} · Order total ₹${total.toLocaleString("en-IN")}
+            ${placedDate ? `Placed ${escapeHtml(new Date(placedDate).toLocaleString("en-IN"))} · ` : ""}${deliveredDate ? `Delivered ${escapeHtml(new Date(deliveredDate).toLocaleString("en-IN"))} · ` : ""}Payment status ${escapeHtml(paymentStatusLabel)} · Order total ₹${total.toLocaleString("en-IN", { maximumFractionDigits: 2 })}
           </div>
           <div class="order-card-actions">
             <button class="btn btn-secondary" type="button" data-view="${safeKey}" aria-expanded="${isTargetOrder ? "true" : "false"}">${isTargetOrder ? "Hide Details" : "View Details"}</button>
+            ${order.id != null ? `<a class="btn btn-secondary" href="./confirmation.html?order_id=${encodeURIComponent(order.id)}">Receipt</a>` : ""}
             <button class="btn btn-primary" type="button" data-reorder="${safeKey}" ${canReorder ? "" : "disabled"}>Reorder</button>
           </div>
         </article>`;
@@ -171,6 +182,30 @@
         if (current) current.textContent = String(Math.round(track.scrollLeft / track.clientWidth) + 1);
       }, { passive: true });
     });
+  }
+
+  async function refreshActiveOrdersSilently() {
+    if (loading || !orders.length) return;
+    const hasActive = orders.some((o) => {
+      const st = String(o.order_status || o.status || "").toLowerCase();
+      return st !== "collected" && st !== "cancelled";
+    });
+    if (!hasActive) return;
+    try {
+      const response = await trayApi.get("/orders?page=1&per_page=10");
+      const fresh = response?.data?.orders;
+      if (!Array.isArray(fresh)) return;
+      if (currentPage <= 1) {
+        orders = fresh;
+        hasNextPage = Boolean(response?.data?.pagination?.has_next);
+      } else {
+        const map = new Map(fresh.map((entry) => [String(entry.id), entry]));
+        orders = orders.map((entry) => map.get(String(entry.id)) || entry);
+      }
+      renderOrders();
+    } catch (_) {
+      // Ignore background refresh errors so existing orders stay visible.
+    }
   }
 
   async function load(pageNumber) {
@@ -277,19 +312,44 @@
     if (reorder) {
       const order = ordersById.get(reorder.dataset.reorder);
       if (!order) return;
-      const cart = typeof trayStorage.getCart === "function"
+      const orderCanteenId = order.canteen_id || "canteen_1";
+      let cart = typeof trayStorage.getCart === "function"
         ? trayStorage.getCart()
         : trayStorage.get("trayup-cart", []);
+      const conflict = cart.find((entry) => (entry.canteenId || entry.canteen_id || "canteen_1") !== orderCanteenId);
+      if (conflict) {
+        const replace = window.confirm(
+          `Your cart has items from another canteen. Replace it with items from ${order.canteen_name || "this order"}?`
+        );
+        if (!replace) return;
+        cart = [];
+      }
       (order.items || []).forEach((entry) => {
         const entryName = entry.item_name || entry.name || entry.menu_item_name || "";
+        const itemId = Number(entry.menu_item_id ?? entry.productId ?? entry.id);
         const product = entryName
           ? products.find((item) => item.name.toLowerCase() === String(entryName).toLowerCase())
-          : products.find((item) => item.id === Number(entry.productId || entry.menu_item_id || entry.id));
-        if (!product) return;
+          : products.find((item) => item.id === itemId);
+        const resolvedId = Number.isFinite(itemId) && itemId > 0 ? itemId : product?.id;
+        if (!resolvedId) return;
         const quantity = Number(entry.quantity || entry.qty || 1);
-        const existing = cart.find((item) => item.id === product.id);
+        const unitPrice = entry.unit_price_paise != null ? Number(entry.unit_price_paise) / 100 : Number(product?.price || 0);
+        const existing = cart.find((item) => Number(item.id) === Number(resolvedId));
         if (existing) existing.qty += quantity;
-        else cart.push({ ...product, vegetarian: product.isVeg, available: product.isAvailable, qty: quantity });
+        else {
+          cart.push({
+            ...(product || {}),
+            id: resolvedId,
+            name: entryName || product?.name || "Food item",
+            price: unitPrice,
+            image: product?.image || "",
+            vegetarian: product?.isVeg ?? true,
+            available: true,
+            canteenId: orderCanteenId,
+            canteenName: order.canteen_name || "",
+            qty: quantity
+          });
+        }
       });
       if (!trayStorage.set("trayup-cart", cart)) {
         trayNotify("Could not save items to your cart.");
@@ -301,6 +361,8 @@
   });
 
   load(1);
+  livePollTimer = setInterval(refreshActiveOrdersSilently, 10000);
+  window.addEventListener("pagehide", () => clearInterval(livePollTimer));
   document.addEventListener("error", (event) => {
     const img = event.target;
     if (img instanceof HTMLImageElement && img.classList.contains("order-food-image")) {

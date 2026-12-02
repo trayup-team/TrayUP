@@ -54,6 +54,10 @@ services:
         sync: false
       - key: RAZORPAY_WEBHOOK_SECRET
         sync: false
+      - key: UPI_VPA
+        sync: false
+      - key: CANTEEN_2_UPI_VPA
+        sync: false
       # Email for password-recovery codes. Production refuses MAIL_BACKEND=console or memory.
       - key: MAIL_BACKEND
         value: smtp

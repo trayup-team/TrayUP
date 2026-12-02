@@ -134,6 +134,7 @@ class Config:
     PHONEPE_SALT_INDEX = os.getenv("PHONEPE_SALT_INDEX", "1")
     PHONEPE_BASE_URL = os.getenv("PHONEPE_BASE_URL", "https://api.phonepe.com/apis/hermes")
     UPI_VPA = os.getenv("UPI_VPA", "")
+    CANTEEN_2_UPI_VPA = os.getenv("CANTEEN_2_UPI_VPA", "")
 
     # Firebase project endpoint is deployment configuration, not source code.
     FIREBASE_ENABLED = os.getenv("FIREBASE_ENABLED", "false").lower() == "true"
@@ -157,13 +158,14 @@ class TestingConfig(Config):
     RATELIMIT_ENABLED = False
     RATELIMIT_STORAGE_URI = "memory://"
     RAZORPAY_KEY_ID = ""
-    RAZORPAY_KEY_SECRET = ""  # nosec B105 - intentionally empty in tests; never a usable credential.
+    RAZORPAY_KEY_SECRET = ""  # nosec B105
     RAZORPAY_WEBHOOK_SECRET = "test_webhook_secret"  # nosec B105
     FIREBASE_ENABLED = False
     MAIL_BACKEND = "memory"
     RECOVERY_DELIVERY = "memory"
     PHONEPE_SALT_KEY = "test_phonepe_salt_key_1234567890"
     UPI_VPA = "canteen@ybl"
+    CANTEEN_2_UPI_VPA = ""
 
 
 class ProductionConfig(Config):

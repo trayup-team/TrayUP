@@ -24,6 +24,14 @@ class CanteenSettings(db.Model):
         db.String(100), nullable=False, default="TrayUP Canteen", server_default="TrayUP Canteen"
     )
     upi_vpa = db.Column(db.String(100), nullable=True)
+    second_canteen_enabled = db.Column(db.Boolean, nullable=False, default=True, server_default=db.true())
+    second_canteen_name = db.Column(
+        db.String(120), nullable=False, default="TrayUP Canteen 2", server_default="TrayUP Canteen 2"
+    )
+    second_merchant_display_name = db.Column(
+        db.String(100), nullable=False, default="TrayUP Canteen 2", server_default="TrayUP Canteen 2"
+    )
+    second_upi_vpa = db.Column(db.String(100), nullable=True)
     cash_enabled = db.Column(db.Boolean, nullable=False, default=False, server_default=db.false())
     cash_max_order_paise = db.Column(db.Integer, nullable=False, default=15000, server_default="15000")
     updated_at = db.Column(db.DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)

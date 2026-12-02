@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>Order Confirmation — trayUP</title>
+  <title>Order Confirmation — TrayUP</title>
   <link rel="stylesheet" href="../css/global.css?v=customer-design-system-v8">
   <link rel="stylesheet" href="../css/components.css?v=customer-design-system-v8">
   <link rel="stylesheet" href="../css/student.css?v=customer-design-system-v8">
@@ -39,10 +39,22 @@
       </div>
     </section>
 
+    <section class="card" id="qr-receipt-panel" hidden style="padding:20px;margin-top:20px;text-align:center" aria-labelledby="qr-receipt-title">
+      <p class="eyebrow">TAKEAWAY VERIFICATION PASS</p>
+      <h2 id="qr-receipt-title" style="font-family:var(--serif);font-size:24px;margin:4px 0 8px">Show this QR code at the canteen scanner</h2>
+      <p style="color:var(--muted);margin:0 auto 14px;max-width:480px">Kitchen staff scan this QR receipt to verify your identity, payment amount, ordered timestamp, and itemized food list before handover.</p>
+      <div id="receipt-qr-container" style="display:inline-block;padding:12px;background:#fff;border-radius:12px;border:1px solid var(--border,#e5e5e5)"></div>
+      <p style="margin:10px 0 0;font-size:14px">Collection token: <code id="receipt-token-code">—</code></p>
+    </section>
+
     <section class="confirmation-details" aria-label="Order details">
       <article class="confirmation-detail"><span>Student name</span><strong id="confirmation-name">—</strong></article>
       <article class="confirmation-detail"><span>Phone number</span><strong id="confirmation-phone">—</strong></article>
+      <article class="confirmation-detail"><span>Canteen counter</span><strong id="confirmation-canteen">—</strong></article>
+      <article class="confirmation-detail"><span>Amount</span><strong id="confirmation-amount">—</strong></article>
       <article class="confirmation-detail"><span>Payment status</span><strong id="confirmation-payment">—</strong></article>
+      <article class="confirmation-detail"><span>Ordered at</span><strong id="confirmation-ordered-at">—</strong></article>
+      <article class="confirmation-detail" id="confirmation-delivered-card" hidden><span>Delivered at</span><strong id="confirmation-delivered-at">—</strong></article>
       <article class="confirmation-detail" style="grid-column:1/-1"><span>Special instructions</span><strong id="confirmation-instructions">No special instructions</strong></article>
     </section>
 
@@ -52,7 +64,7 @@
     </section>
 
     <section style="margin-top:20px;text-align:center">
-      <h2 style="font-family:var(--serif);font-size:28px;font-weight:400">Thank you for using trayUP</h2>
+      <h2 style="font-family:var(--serif);font-size:28px;font-weight:400">Thank you for using TrayUP</h2>
       <p style="color:var(--muted)">Enjoy your meal!</p>
       <div class="confirmation-actions">
         <a class="btn btn-primary" href="./tracking.html">Track your order</a>

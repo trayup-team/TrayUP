@@ -5,7 +5,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.extensions import db
 from app.responses import error_response, success_response
-from app.services.canteen_service import get_status
+from app.services.canteen_service import get_public_canteens, get_status
 from app.services.pickup_service import pickup_status
 from app.services.pickup_slot_service import list_pickup_slots
 from app.services.menu_service import (
@@ -38,8 +38,12 @@ def csrf_token():
 
 @public_bp.get("/menu")
 def menu():
-    items = list_public_menu_items()
-    return jsonify(items=[serialize_public_menu_item(item) for item in items]), 200
+    canteen_id = request.args.get("canteen_id")
+    items = list_public_menu_items(canteen_id=canteen_id)
+    return jsonify(
+        items=[serialize_public_menu_item(item) for item in items],
+        canteens=get_public_canteens(),
+    ), 200
 
 
 @public_bp.get("/menu/popular")

@@ -438,13 +438,13 @@
   async function start(config) {
     const app = document.getElementById("app");
     if (!app) throw new Error("Page is missing its #app element.");
-    document.title = config.title + " — trayUP Admin";
+    document.title = config.title + " — TrayUP Admin";
 
     const menuButton = el("button", { class: "icon-button menu-toggle", type: "button", "aria-label": "Open navigation", "aria-expanded": "false" }, [icon(ICONS.menuToggle)]);
     const sidebar = el("aside", { class: "sidebar", id: "sidebar" }, [
       el("a", { class: "brand", href: "dashboard.html" }, [
         el("span", { class: "brand-mark", "aria-hidden": "true", text: "T" }),
-        el("span", { class: "brand-name", text: "trayUP" }),
+        el("span", { class: "brand-name", text: "TrayUP" }),
         el("span", { class: "brand-tag", text: "Admin" })
       ]),
       el("nav", { class: "nav", "aria-label": "Administration" }, NAV.map((item) =>

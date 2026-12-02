@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 from app.extensions import db
 from app.models.order import Order, OrderStatus, PaymentStatus
 from app.models.order_status_history import OrderStatusHistory
+from app.services.canteen_service import VALID_CANTEEN_IDS
 from app.services.collection_service import issue_collection_token
 from app.services.errors import OrderError
 from app.services.firebase_service import sync_order_to_firebase
@@ -52,7 +53,7 @@ def parse_queue_limit(raw):
     return value
 
 
-def get_kitchen_queue(status_filter, limit):
+def get_kitchen_queue(status_filter, limit, canteen_id=None):
     """Return {status: [orders]} for paid orders that still need kitchen work.
 
     Unpaid orders never appear here. Each group is oldest first.
@@ -67,13 +68,21 @@ def get_kitchen_queue(status_filter, limit):
             f"Status filter must be one of: {', '.join(KITCHEN_QUEUE_STATUSES)}.",
         )
 
+    if canteen_id is not None:
+        canteen_id = canteen_id.strip()
+        if canteen_id and canteen_id not in VALID_CANTEEN_IDS:
+            raise OrderError("INVALID_FILTER", "Canteen filter must be canteen_1 or canteen_2.")
+
     queue = {}
     for status in statuses:
+        query = Order.query.filter(
+            Order.payment_status == PaymentStatus.PAID,
+            Order.order_status == status,
+        )
+        if canteen_id:
+            query = query.filter(Order.canteen_id == canteen_id)
         queue[status] = (
-            Order.query.filter(
-                Order.payment_status == PaymentStatus.PAID,
-                Order.order_status == status,
-            )
+            query
             .order_by(Order.created_at.asc(), Order.id.asc())
             .limit(limit)
             .all()

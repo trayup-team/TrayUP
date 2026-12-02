@@ -1,5 +1,6 @@
 from app.models.order import PaymentStatus
 from app.models.order_status_history import OrderStatusHistory
+from app.services.canteen_service import canteen_display_name
 from app.services.collection_service import build_receipt_token
 from app.services.pickup_slot_service import extract_slot_and_instructions
 from app.services.upi_service import render_token_qr_svg
@@ -56,9 +57,12 @@ def serialize_order(order, raw_token=None, include_qr_svg=False):
     is_paid = order.payment_status == PaymentStatus.PAID
     receipt_token = build_receipt_token(order) if is_paid else None
 
+    canteen_id = getattr(order, "canteen_id", "canteen_1") or "canteen_1"
     data = {
         "id": order.id,
         "order_number": order.order_number,
+        "canteen_id": canteen_id,
+        "canteen_name": canteen_display_name(canteen_id),
         "order_status": order.order_status,
         "payment_status": order.payment_status,
         "payment_method": getattr(order, "payment_method", None),

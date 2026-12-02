@@ -42,6 +42,13 @@ class Order(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     order_number = db.Column(db.String(20), unique=True, nullable=False, index=True)
+    canteen_id = db.Column(
+        db.String(32),
+        nullable=False,
+        default="canteen_1",
+        server_default="canteen_1",
+        index=True,
+    )
 
     student_id = db.Column(
         db.Integer,

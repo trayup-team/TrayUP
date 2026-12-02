@@ -14,6 +14,7 @@
   const heroTransitionDuration = 700;
   let activeCategory = "Featured";
   let activeMood = "";
+  let activeCanteen = "all";
   let heroProducts = [];
   let heroIndex = 0;
   let heroTimer = null;
@@ -22,19 +23,24 @@
   let heroPaused = reducedMotion.matches;
   let heroTransitioning = false;
   let heroDirection = 1;
-  let catalog = window.trayDemoData.products;
+  let catalog = [];
+  let catalogLoading = true;
+  let catalogError = "";
+
   const searchParams = new URLSearchParams(window.location.search);
   const requestedCategory = searchParams.get("category");
   if (requestedCategory === "Popular") activeCategory = "Featured";
   else if (categories.includes(requestedCategory)) activeCategory = requestedCategory;
+  const requestedCanteen = searchParams.get("canteen");
+  if (requestedCanteen) activeCanteen = requestedCanteen;
   const initialSearch = searchParams.get("search");
   if (initialSearch) activeCategory = "All";
   header.innerHTML = trayComponents.header(activeCategory);
   const searchInput = document.querySelector(".search input");
-  if (initialSearch) searchInput.value = initialSearch;
+  if (initialSearch && searchInput) searchInput.value = initialSearch;
 
   function rupees(value) {
-    return `₹${Number(value).toLocaleString("en-IN")}`;
+    return `₹${Number(value).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
   }
 
   function normalizeSearch(value) {
@@ -53,7 +59,8 @@
     const name = normalizeSearch(item.name);
     const category = normalizeSearch(item.category);
     const description = normalizeSearch(item.description);
-    const searchable = `${name} ${category} ${description}`;
+    const canteenName = normalizeSearch(item.canteenName);
+    const searchable = `${name} ${category} ${description} ${canteenName}`;
     const queryWords = query.split(" ").filter(Boolean);
 
     if (name === query) return 100;
@@ -96,16 +103,47 @@
     return Boolean(matches[mood] && matches[mood].test(text));
   }
 
+  function populateCanteenFilter() {
+    const select = document.getElementById("canteen-filter");
+    if (!select) return;
+    const apiCanteens = window.trayCatalog?.getCanteens ? window.trayCatalog.getCanteens() : [];
+    const map = new Map();
+    apiCanteens.forEach((entry) => {
+      if (entry && entry.id) map.set(String(entry.id), String(entry.name || entry.id));
+    });
+    catalog.forEach((item) => {
+      const cid = String(item.canteenId || "canteen_1");
+      if (!map.has(cid)) {
+        map.set(cid, item.canteenName || (cid === "canteen_2" ? "Secondary Canteen" : "Main Canteen"));
+      }
+    });
+    const entries = Array.from(map.entries());
+    select.innerHTML = `<option value="all">All canteens</option>` +
+      entries.map(([id, name]) => `<option value="${escapeHtml(id)}">${escapeHtml(name)}</option>`).join("");
+    select.hidden = entries.length <= 1;
+    if (activeCanteen !== "all" && map.has(activeCanteen)) {
+      select.value = activeCanteen;
+    } else {
+      activeCanteen = "all";
+      select.value = "all";
+    }
+  }
+
   function renderCategoryRail() {
     const rail = document.getElementById("category-rail");
+    if (!rail) return;
+    const scoped = activeCanteen === "all"
+      ? catalog
+      : catalog.filter((item) => (item.canteenId || "canteen_1") === activeCanteen);
     const categoryItems = [];
-    Array.from(new Set(catalog.map((item) => item.category))).forEach((category) => {
-      const item = catalog.find((product) => product.category === category && product.isAvailable);
+    Array.from(new Set(scoped.map((item) => item.category))).forEach((category) => {
+      const item = scoped.find((product) => product.category === category && product.isAvailable)
+        || scoped.find((product) => product.category === category);
       if (item) categoryItems.push({ category, item });
     });
     rail.innerHTML = categoryItems.map(({ category, item }, index) => `
       <button class="category-tile" type="button" data-category="${escapeHtml(category)}" aria-label="Browse ${escapeHtml(category)}">
-        <img src="${escapeHtml(item.image)}" alt="" loading="lazy">
+        ${item.image ? `<img src="${escapeHtml(item.image)}" alt="" loading="lazy">` : ""}
         <span class="category-number">0${index + 1}</span>
         <strong>${escapeHtml(category)}</strong>
         <span class="category-arrow" aria-hidden="true">↗</span>
@@ -114,13 +152,14 @@
   }
 
   function heroSlideMarkup(item) {
+    const canteenBadge = item.canteenName ? `${escapeHtml(item.canteenName)} · ` : "";
     return `
       <a class="hero-slide" href="./student/product.html?id=${encodeURIComponent(item.id)}"
         aria-label="Order ${escapeHtml(item.name)} for ${rupees(item.price)}. ${escapeHtml(item.description)}"
         aria-hidden="true" tabindex="-1" inert>
         <img class="hero-slide-image" src="${escapeHtml(item.image)}" alt="" loading="eager">
         <div class="hero-copy">
-          <div class="hero-kicker">Campus canteen menu</div>
+          <div class="hero-kicker">${canteenBadge}Campus canteen menu</div>
           <span class="hero-category">${escapeHtml(item.category)} · Featured dish</span>
           <h1>${escapeHtml(item.name)}</h1>
           <p>${escapeHtml(item.description)}</p>
@@ -134,11 +173,19 @@
   }
 
   function renderHero() {
-    heroProducts = catalog
-      .filter((item) => item.isFeatured && item.isAvailable);
+    if (catalogLoading || catalogError || !catalog.length) {
+      heroCarousel.hidden = true;
+      window.clearInterval(heroTimer);
+      return;
+    }
+    const scoped = activeCanteen === "all"
+      ? catalog
+      : catalog.filter((item) => (item.canteenId || "canteen_1") === activeCanteen);
+    heroProducts = scoped.filter((item) => item.isFeatured && item.isAvailable);
 
     if (!heroProducts.length) {
       heroCarousel.hidden = true;
+      window.clearInterval(heroTimer);
       return;
     }
 
@@ -168,8 +215,8 @@
     if (!heroTransitioning) return;
     window.clearTimeout(heroTransitionTimer);
     heroTransitionTimer = null;
-    if (heroDirection > 0) heroTrack.firstElementChild.remove();
-    else heroTrack.lastElementChild.remove();
+    if (heroDirection > 0) heroTrack.firstElementChild?.remove();
+    else heroTrack.lastElementChild?.remove();
     heroTrack.style.transition = "none";
     heroTrack.style.transform = "translateX(0)";
     setAccessibleHeroSlide(0);
@@ -246,15 +293,46 @@
   compactViewport.addEventListener?.("change", updateHeroAutoplay);
 
   function renderCatalog() {
+    const menuHeading = document.querySelector(".menu-heading h2");
+    if (catalogLoading) {
+      if (menuHeading) menuHeading.textContent = "Loading menu…";
+      grid.innerHTML = `<div class="empty-state" role="status" style="grid-column:1/-1"><h3>Loading live canteen menu…</h3><p>Fetching today's dishes and availability.</p></div>`;
+      return;
+    }
+
+    if (catalogError) {
+      if (menuHeading) menuHeading.textContent = "Menu unavailable";
+      grid.innerHTML = `
+        <div class="empty-state" role="alert" style="grid-column:1/-1">
+          <h3>Could not load the live menu</h3>
+          <p>${escapeHtml(catalogError)}</p>
+          <button class="btn btn-primary" type="button" data-retry-menu>Try again</button>
+        </div>`;
+      return;
+    }
+
+    if (!catalog.length) {
+      if (menuHeading) menuHeading.textContent = "Menu";
+      grid.innerHTML = `
+        <div class="empty-state" style="grid-column:1/-1">
+          <h3>No dishes on the menu yet</h3>
+          <p>The canteen team hasn't published dishes right now. Please check back soon.</p>
+        </div>`;
+      return;
+    }
+
     const query = document.querySelector(".search input")?.value.trim() || "";
     const normalizedQuery = normalizeSearch(query);
     const availability = document.getElementById("availability-filter")?.value || "all";
     const diet = document.getElementById("diet-filter")?.value || "all";
     const isFeaturedView = activeCategory === "Featured";
-    let visible = catalog
+    const multiCanteen = new Set(catalog.map((item) => item.canteenId || "canteen_1")).size > 1;
+
+    const visible = catalog
       .map((item) => ({ item, score: searchScore(item, query) }))
       .filter(({ item, score }) =>
         score > 0 &&
+        (activeCanteen === "all" || (item.canteenId || "canteen_1") === activeCanteen) &&
         (!activeMood || matchesMood(item, activeMood)) &&
         (normalizedQuery ||
           activeCategory === "All" ||
@@ -279,27 +357,35 @@
         isFeaturedView ? "No featured dishes right now" : "No dishes found";
       const copy = document.createElement("p");
       copy.textContent = normalizedQuery ? `No menu items matched "${query}". Try another dish or category.` :
-        isFeaturedView ? "Browse the full menu to find something you love." : "Try a different category or search.";
+        isFeaturedView ? "Browse the full menu to find something you love." : "Try a different category, canteen, or search.";
       empty.append(title, copy);
       grid.appendChild(empty);
-      const heading = document.querySelector(".menu-heading h2");
-      heading.textContent = normalizedQuery ? "Search results" : isFeaturedView ? "Featured dishes" : activeCategory;
+      if (menuHeading) {
+        menuHeading.textContent = normalizedQuery ? "Search results" : isFeaturedView ? "Featured dishes" : activeCategory;
+      }
       return;
     }
-    const heading = document.querySelector(".menu-heading h2");
-    heading.textContent = normalizedQuery ? `Results for "${query}"` :
-      activeCategory === "Featured" ? "Featured dishes" :
-      activeCategory === "All" ? "All dishes" : activeCategory;
-    grid.innerHTML = visible.map((item) => `
+
+    if (menuHeading) {
+      menuHeading.textContent = normalizedQuery ? `Results for "${query}"` :
+        activeCategory === "Featured" ? "Featured dishes" :
+        activeCategory === "All" ? "All dishes" : activeCategory;
+    }
+
+    grid.innerHTML = visible.map((item) => {
+      const eyebrow = multiCanteen && item.canteenName
+        ? `${escapeHtml(item.category)} · ${escapeHtml(item.canteenName)}`
+        : escapeHtml(item.category);
+      return `
       <article class="food-card" data-id="${escapeHtml(item.id)}">
-        <div class="food-card-image-wrap">
+        <div class="food-card-image-wrap${item.image ? "" : " food-image-unavailable"}">
           <a class="food-card-image-link" href="./student/product.html?id=${encodeURIComponent(item.id)}" aria-label="View ${escapeHtml(item.name)} details">
-            <img class="food-card-image" src="${escapeHtml(item.image)}" alt="" loading="lazy">
+            ${item.image ? `<img class="food-card-image" src="${escapeHtml(item.image)}" alt="" loading="lazy">` : ""}
           </a>
           ${item.isFeatured ? '<span class="food-card-ribbon">Featured</span>' : ""}
         </div>
         <div class="food-card-body">
-          <span class="eyebrow">${escapeHtml(item.category)}</span>
+          <span class="eyebrow">${eyebrow}</span>
           <h3><a href="./student/product.html?id=${encodeURIComponent(item.id)}">${escapeHtml(item.name)}</a></h3>
           <p class="food-card-description">${escapeHtml(item.description || "")}</p>
           <div class="food-card-status-row">
@@ -318,8 +404,8 @@
             </div>
           </div>
         </div>
-      </article>
-    `).join("");
+      </article>`;
+    }).join("");
     updateCardQuantities();
   }
 
@@ -340,7 +426,7 @@
 
   function renderCart() {
     const cart = getCart();
-    const quantity = cart.reduce((sum, item) => sum + item.qty, 0);
+    const quantity = cart.reduce((sum, item) => sum + Number(item.qty || 0), 0);
     document.getElementById("cart-count").textContent = quantity;
     mobileCartCount.textContent = quantity;
     mobileCartCount.hidden = quantity === 0;
@@ -348,8 +434,8 @@
     document.getElementById("cart-total").textContent = rupees(cart.reduce((sum, item) => sum + item.price * item.qty, 0));
     document.getElementById("cart-items").innerHTML = cart.length ? cart.map((item) => `
       <div class="cart-item">
-        <img src="${escapeHtml(item.image)}" alt="">
-        <div><strong>${escapeHtml(item.name)}</strong><span>${rupees(item.price)}</span>
+        ${item.image ? `<img src="${escapeHtml(item.image)}" alt="">` : ""}
+        <div><strong>${escapeHtml(item.name)}</strong><span>${rupees(item.price)}${item.canteenName ? ` · ${escapeHtml(item.canteenName)}` : ""}</span>
           <div class="qty-control">
             <button type="button" data-qty="-1" data-id="${escapeHtml(item.id)}" aria-label="Remove one ${escapeHtml(item.name)}">−</button>
             <span>${Number(item.qty) || 0}</span>
@@ -368,7 +454,7 @@
   function updateCardQuantities() {
     const cart = getCart();
     document.querySelectorAll("[data-card-actions]").forEach((actions) => {
-      const item = cart.find((entry) => entry.id === Number(actions.dataset.cardActions));
+      const item = cart.find((entry) => Number(entry.id) === Number(actions.dataset.cardActions));
       const quantity = item ? item.qty : 0;
       const addButton = actions.querySelector("[data-card-add]");
       const controls = actions.querySelector("[data-card-quantity-control]");
@@ -380,21 +466,44 @@
   }
 
   grid.addEventListener("click", (event) => {
+    if (event.target.closest("[data-retry-menu]")) {
+      loadLiveCatalog();
+      return;
+    }
     const addButton = event.target.closest("[data-card-add]");
     const quantityButton = event.target.closest("[data-card-qty]");
     if (addButton || quantityButton) {
       event.stopPropagation();
       const id = Number((addButton || quantityButton).dataset.id || (addButton || quantityButton).dataset.cardAdd);
-      const product = catalog.find((item) => item.id === id);
+      const product = catalog.find((item) => Number(item.id) === id);
       if (!product || !product.isAvailable) return;
-      const cart = getCart();
-      const item = cart.find((entry) => entry.id === id);
+      let cart = getCart();
       const change = quantityButton ? Number(quantityButton.dataset.cardQty) : 1;
+      if (change > 0) {
+        const desiredCanteen = product.canteenId || "canteen_1";
+        const conflict = cart.find((entry) => (entry.canteenId || entry.canteen_id || "canteen_1") !== desiredCanteen);
+        if (conflict) {
+          const otherName = conflict.canteenName || conflict.canteen_name || "another canteen";
+          const nextName = product.canteenName || "this canteen";
+          const confirmed = window.confirm(
+            `Your tray has items from ${otherName}. Start a new tray for ${nextName} so payment settles directly to ${nextName}?`
+          );
+          if (!confirmed) return;
+          cart = [];
+        }
+      }
+      const item = cart.find((entry) => Number(entry.id) === id);
       if (item) item.qty += change;
-      else if (change > 0) cart.push({ ...product, qty: change });
+      else if (change > 0) {
+        cart.push({
+          ...product,
+          canteenId: product.canteenId || "canteen_1",
+          canteenName: product.canteenName || "",
+          qty: change
+        });
+      }
       const saved = saveCart(cart.filter((entry) => entry.qty > 0));
       if (saved && change > 0 && window.trayNotify) window.trayNotify("Good choice! Added to your tray.");
-      return;
     }
   });
 
@@ -405,12 +514,13 @@
 
   function renderSuggestions(query) {
     const trimmed = query.trim();
-    if (!trimmed) {
+    if (!trimmed || catalogLoading || catalogError) {
       suggestionList.hidden = true;
       suggestionList.innerHTML = "";
       return;
     }
     const matches = catalog
+      .filter((item) => activeCanteen === "all" || (item.canteenId || "canteen_1") === activeCanteen)
       .map((item) => ({ item, score: searchScore(item, trimmed) }))
       .filter(({ score }) => score > 0)
       .sort((a, b) => b.score - a.score)
@@ -419,8 +529,8 @@
     suggestionList.innerHTML = matches.length
       ? matches.map(({ item }) => `
         <button class="search-suggestion" type="button" role="option" data-suggestion-id="${escapeHtml(item.id)}">
-          <img src="${escapeHtml(item.image)}" alt="" loading="lazy">
-          <span><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(item.category)}</small></span>
+          ${item.image ? `<img src="${escapeHtml(item.image)}" alt="" loading="lazy">` : ""}
+          <span><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(item.category)}${item.canteenName ? ` · ${escapeHtml(item.canteenName)}` : ""}</small></span>
           <b>${rupees(item.price)}</b>
         </button>`).join("")
       : '<p class="search-no-results">Couldn’t find that craving. Try another dish.</p>';
@@ -484,6 +594,14 @@
   document.addEventListener("click", (event) => {
     if (!searchForm.contains(event.target)) suggestionList.hidden = true;
   });
+
+  document.getElementById("canteen-filter")?.addEventListener("change", (event) => {
+    activeCanteen = event.target.value || "all";
+    renderCategoryRail();
+    renderHero();
+    renderCatalog();
+  });
+
   document.getElementById("availability-filter").addEventListener("change", renderCatalog);
   document.getElementById("diet-filter").addEventListener("change", (event) => {
     if (event.target.value !== "all") {
@@ -499,6 +617,9 @@
     suggestionList.hidden = true;
     document.getElementById("availability-filter").value = "all";
     document.getElementById("diet-filter").value = "all";
+    const canteenSelect = document.getElementById("canteen-filter");
+    if (canteenSelect) canteenSelect.value = "all";
+    activeCanteen = "all";
     activeMood = "";
     document.getElementById("clear-mood").hidden = true;
     document.querySelectorAll("[data-mood]").forEach((button) => button.classList.remove("active"));
@@ -506,6 +627,8 @@
     document.querySelectorAll(".category-nav a").forEach((entry) =>
       entry.classList.toggle("active", entry.dataset.navCategory === "Featured")
     );
+    renderCategoryRail();
+    renderHero();
     renderCatalog();
   });
 
@@ -593,7 +716,7 @@
     const item = options[Math.floor(Math.random() * options.length)];
     result.innerHTML = `
       <a class="roulette-dish" href="./student/product.html?id=${encodeURIComponent(item.id)}">
-        <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}">
+        ${item.image ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}">` : ""}
         <span class="roulette-dish-info"><small>YOUR RANDOM PICK</small><strong>${escapeHtml(item.name)}</strong><b>${rupees(item.price)}</b></span>
         <span class="roulette-dish-arrow" aria-hidden="true">↗</span>
       </a>`;
@@ -613,7 +736,7 @@
     const button = event.target.closest("[data-qty]");
     if (!button) return;
     const cart = getCart();
-    const item = cart.find((entry) => entry.id === Number(button.dataset.id));
+    const item = cart.find((entry) => Number(entry.id) === Number(button.dataset.id));
     if (!item) return;
     item.qty += Number(button.dataset.qty);
     saveCart(cart.filter((entry) => entry.qty > 0));
@@ -627,32 +750,64 @@
     }
   }, true);
 
-  renderCategoryRail();
-  renderHero();
-  renderCatalog();
-  renderCart();
+  async function loadLiveCatalog() {
+    catalogLoading = true;
+    catalogError = "";
+    renderHero();
+    renderCatalog();
 
-  if (window.trayCatalog?.list) {
-    window.trayCatalog.list().then((liveItems) => {
-      if (!Array.isArray(liveItems) || !liveItems.length) return;
-      const demoById = new Map((window.trayDemoData?.products || []).map((item) => [Number(item.id), item]));
-      const demoByName = new Map((window.trayDemoData?.products || []).map((item) => [String(item.name || "").toLowerCase(), item]));
+    if (!window.trayCatalog?.list) {
+      catalogLoading = false;
+      catalogError = "Menu service is unavailable right now.";
+      renderCatalog();
+      return;
+    }
+
+    try {
+      const liveItems = await window.trayCatalog.list();
+      if (!Array.isArray(liveItems)) {
+        throw new Error("The canteen returned an invalid menu response.");
+      }
+      const demoByName = new Map(
+        (window.trayDemoData?.products || []).map((item) => [String(item.name || "").toLowerCase(), item])
+      );
       catalog = liveItems.map((live, index) => {
-        const fallback = demoById.get(Number(live.id)) || demoByName.get(String(live.name || "").toLowerCase()) || {};
+        const enrichment = demoByName.get(String(live.name || "").toLowerCase()) || {};
         return {
-          ...fallback,
+          ...enrichment,
           ...live,
-          image: live.image || fallback.image || "",
-          description: live.description || fallback.description || "",
-          isFeatured: Boolean(live.isFeatured ?? fallback.isFeatured ?? fallback.isPopular ?? (index < 6)),
+          id: live.id,
+          name: live.name,
+          category: live.category || enrichment.category || "Snacks",
+          price: live.price,
+          image: live.image || enrichment.image || "",
+          description: live.description || enrichment.description || "",
+          isAvailable: Boolean(live.isAvailable),
+          isVeg: typeof live.isVeg === "boolean" ? live.isVeg : Boolean(enrichment.isVeg ?? true),
+          canteenId: live.canteenId || "canteen_1",
+          canteenName: live.canteenName || "",
+          isFeatured: Boolean(live.isFeatured ?? enrichment.isFeatured ?? enrichment.isPopular ?? (index < 6))
         };
       });
-      if (!catalog.some((item) => item.isFeatured && item.isAvailable)) {
+      if (catalog.length && !catalog.some((item) => item.isFeatured && item.isAvailable)) {
         catalog.slice(0, 6).forEach((item) => { if (item.isAvailable) item.isFeatured = true; });
       }
+      catalogLoading = false;
+      catalogError = "";
+      populateCanteenFilter();
       renderCategoryRail();
       renderHero();
       renderCatalog();
-    }).catch(() => {});
+    } catch (error) {
+      catalog = [];
+      catalogLoading = false;
+      catalogError = error?.message || "Please check your connection and try again.";
+      renderCategoryRail();
+      renderHero();
+      renderCatalog();
+    }
   }
+
+  renderCart();
+  loadLiveCatalog();
 })();

@@ -260,6 +260,7 @@ def create_order(
 
     order = Order(
         order_number=_generate_order_number(),
+        canteen_id=priced.canteen_id,
         student_id=student_id,
         idempotency_key=key,
         subtotal_paise=priced.subtotal_paise,

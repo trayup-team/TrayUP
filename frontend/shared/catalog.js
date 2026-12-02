@@ -10,6 +10,8 @@
     const hasDiet = typeof raw.is_veg === "boolean";
     return {
       id: Number(raw.id),
+      canteenId: raw.canteen_id || "canteen_1",
+      canteenName: raw.canteen_name || "TrayUP Canteen",
       name: raw.name,
       description: raw.description || "",
       category: raw.category,
@@ -25,13 +27,24 @@
     };
   }
 
+  let canteensCache = null;
+
   function list() {
     if (!listPromise) {
       listPromise = trayApi.get("/menu")
-        .then((response) => (response.items || []).map(mapItem))
+        .then((response) => {
+          if (Array.isArray(response?.canteens)) {
+            canteensCache = response.canteens;
+          }
+          return (response.items || []).map(mapItem);
+        })
         .catch((error) => { listPromise = null; throw error; });
     }
     return listPromise;
+  }
+
+  function getCanteens() {
+    return Array.isArray(canteensCache) ? canteensCache : null;
   }
 
   async function get(id) {
@@ -49,5 +62,5 @@
     return promise;
   }
 
-  window.trayCatalog = { list, get, popularity, mapItem };
+  window.trayCatalog = { list, get, popularity, mapItem, getCanteens };
 })();

@@ -7,7 +7,7 @@
     "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
   })[character]);
 
-  content.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><h1 class="admin-title">Menu items</h1><button class="btn btn-primary" id="add-item" type="button">Add item</button></div><p id="menu-status" role="status" style="margin-top:12px;color:var(--muted)"></p><div id="item-form-container"></div><div class="card table-card" style="margin-top:22px"><table class="data-table"><thead><tr><th>Item</th><th>Category</th><th>Price</th><th>Availability</th><th>Actions</th></tr></thead><tbody id="menu-body"></tbody></table></div>`;
+  content.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><h1 class="admin-title">Menu items</h1><button class="btn btn-primary" id="add-item" type="button">Add item</button></div><p id="menu-status" role="status" style="margin-top:12px;color:var(--muted)"></p><div id="item-form-container"></div><div class="card table-card" style="margin-top:22px"><table class="data-table"><thead><tr><th>Item</th><th>Canteen</th><th>Category</th><th>Price</th><th>Availability</th><th>Actions</th></tr></thead><tbody id="menu-body"></tbody></table></div>`;
 
   const body = document.getElementById("menu-body");
   const status = document.getElementById("menu-status");
@@ -26,10 +26,16 @@
     return "Not recorded";
   }
 
+  function canteenLabel(item) {
+    if (item.canteen_name) return item.canteen_name;
+    return item.canteen_id === "canteen_2" ? "Canteen 2" : "Canteen 1";
+  }
+
   function render() {
     body.innerHTML = items.length ? items.map((item) => `
       <tr>
         <td><strong>${escapeHtml(item.name)}</strong><br><small style="color:var(--muted)">${escapeHtml(dietLabel(item.is_veg))}</small></td>
+        <td>${escapeHtml(canteenLabel(item))}</td>
         <td>${escapeHtml(item.category)}</td>
         <td>${rupees(item.price_paise)}</td>
         <td><span class="status ${item.is_available ? "" : "danger"}">${item.is_available ? "Available" : "Hidden from students"}</span></td>
@@ -37,7 +43,7 @@
           <button class="btn btn-secondary" data-edit="${escapeHtml(item.id)}" type="button">Edit</button>
           <button class="btn btn-secondary" data-toggle="${escapeHtml(item.id)}" type="button">${item.is_available ? "Disable" : "Enable"}</button>
         </td>
-      </tr>`).join("") : '<tr><td colspan="5">No menu items yet.</td></tr>';
+      </tr>`).join("") : '<tr><td colspan="6">No menu items yet.</td></tr>';
   }
 
   function field(label, input, key) {
@@ -48,6 +54,10 @@
 
   function addForm() {
     const name = ui.el("input", { name: "name", required: true, maxlength: 120 });
+    const canteenSelect = ui.el("select", { name: "canteen_id" }, [
+      ui.el("option", { value: "canteen_1", text: "Canteen 1 (Primary)" }),
+      ui.el("option", { value: "canteen_2", text: "Canteen 2 (Secondary)" })
+    ]);
     const category = ui.el("select", { name: "category", required: true }, [
       ui.el("option", { value: "", text: "Choose a category" }),
       ...categories.map((entry) => ui.el("option", { value: entry.name, text: entry.name }))
@@ -57,6 +67,7 @@
       ui.el("h2", { style: "font-size:18px;margin:0 0 12px", text: "Add a menu item" }),
       ui.el("div", { class: "ui-form" }, [
         field("Item name", name, "name"),
+        field("Canteen counter", canteenSelect, "canteen_id"),
         field("Category", category, "category"),
         field("Price (₹)", price, "price")
       ]),
@@ -131,10 +142,16 @@
       if (price === null) { status.textContent = "Enter a valid price."; return; }
       const categoryName = prompt("Category", item.category);
       if (categoryName === null) return;
+      const canteenAnswer = prompt("Canteen counter (canteen_1 or canteen_2)", item.canteen_id || "canteen_1");
+      if (canteenAnswer === null) return;
       const dietAnswer = prompt("Diet: veg, nonveg, or leave blank if not recorded", item.is_veg === true ? "veg" : item.is_veg === false ? "nonveg" : "");
       if (dietAnswer === null) return;
       save(() => trayApi.patch(`/admin/menu/${item.id}`, {
-        name: name.trim(), category: categoryName.trim(), price_paise: price, is_veg: parseDiet(dietAnswer)
+        name: name.trim(),
+        category: categoryName.trim(),
+        price_paise: price,
+        canteen_id: canteenAnswer.trim() || "canteen_1",
+        is_veg: parseDiet(dietAnswer)
       }), "Menu item updated");
       return;
     }
@@ -155,6 +172,7 @@
     const data = new FormData(event.target);
     const name = String(data.get("name") || "").trim();
     const category = String(data.get("category") || "").trim();
+    const canteenId = String(data.get("canteen_id") || "canteen_1").trim() || "canteen_1";
     const price = ui.rupeesToPaise(data.get("price"));
     if (!name) formErrors.name = "Enter an item name.";
     if (!category) formErrors.category = "Choose a category.";
@@ -164,7 +182,13 @@
       return;
     }
     save(() => trayApi.post("/admin/menu", {
-      name, category, price_paise: price, stock_quantity: null, is_veg: null, is_available: true
+      name,
+      category,
+      canteen_id: canteenId,
+      price_paise: price,
+      stock_quantity: null,
+      is_veg: null,
+      is_available: true
     }), "Menu item added");
   });
 

@@ -8,7 +8,9 @@ from app.models.menu import MenuItem
 from app.models.menu_category import MenuCategory
 from app.models.order import Order, OrderStatus
 from app.models.order_item import OrderItem
+from app.models.pickup import PickupCapacity, PickupReservation, PickupStatus
 from app.models.stock_reservation import ReservationStatus, StockReservation
+from app.services.canteen_service import VALID_CANTEEN_IDS, canteen_display_name, get_public_canteens
 from app.services.errors import OrderError
 from app.services.time_utils import utcnow
 from app.security.url_rules import image_url_problem
@@ -37,6 +39,7 @@ ALLOWED_FIELDS = frozenset({
     "name", "description", "category", "price_paise",
     "image_url", "is_available", "stock_quantity",
     "is_veg", "ingredients", "preparation", "recipe_steps",
+    "canteen_id",
 })
 
 
@@ -176,6 +179,15 @@ def validate_menu_payload(data, partial=False):
             "preparation", data["preparation"], PREPARATION_MAX_LENGTH, errors, optional=True
         )
 
+    if "canteen_id" in data:
+        cid = data["canteen_id"]
+        if isinstance(cid, str) and cid.strip() in VALID_CANTEEN_IDS:
+            cleaned["canteen_id"] = cid.strip()
+        else:
+            errors["canteen_id"] = "Choose canteen_1 or canteen_2."
+    elif not partial:
+        cleaned["canteen_id"] = "canteen_1"
+
     if errors:
         raise MenuValidationError(errors)
     return cleaned
@@ -185,8 +197,11 @@ def serialize_menu_item(item):
     available = None
     if item.stock_quantity is not None:
         available = max(item.stock_quantity - item.reserved_quantity, 0)
+    cid = getattr(item, "canteen_id", "canteen_1") or "canteen_1"
     return {
         "id": item.id,
+        "canteen_id": cid,
+        "canteen_name": canteen_display_name(cid),
         "name": item.name,
         "description": item.description,
         "category": item.category,
@@ -213,8 +228,11 @@ def is_orderable(item):
 
 
 def serialize_public_menu_item(item):
+    cid = getattr(item, "canteen_id", "canteen_1") or "canteen_1"
     return {
         "id": item.id,
+        "canteen_id": cid,
+        "canteen_name": canteen_display_name(cid),
         "name": item.name,
         "description": item.description,
         "category": item.category,
@@ -228,15 +246,22 @@ def serialize_public_menu_item(item):
     }
 
 
-def list_public_menu_items():
-    return (
+def list_public_menu_items(canteen_id=None):
+    enabled_ids = [c["id"] for c in get_public_canteens()]
+    query = (
         MenuItem.query
         .outerjoin(MenuCategory, func.lower(MenuCategory.name) == func.lower(MenuItem.category))
         .filter(MenuItem.is_available.is_(True))
+        .filter(MenuItem.canteen_id.in_(enabled_ids))
         .filter(or_(
             MenuItem.stock_quantity.is_(None),
             MenuItem.stock_quantity > MenuItem.reserved_quantity,
         ))
+    )
+    if canteen_id and canteen_id in VALID_CANTEEN_IDS:
+        query = query.filter(MenuItem.canteen_id == canteen_id)
+    return (
+        query
         .order_by(func.coalesce(MenuCategory.sort_order, 10000), MenuItem.category, MenuItem.name, MenuItem.id)
         .all()
     )
@@ -273,6 +298,8 @@ def delete_menu_item(item):
             {OrderItem.menu_item_id: None},
             synchronize_session=False,
         )
+        PickupReservation.query.filter_by(menu_item_id=item_id).delete(synchronize_session=False)
+        PickupCapacity.query.filter_by(menu_item_id=item_id).delete(synchronize_session=False)
         StockReservation.query.filter_by(menu_item_id=item_id).delete(synchronize_session=False)
         db.session.delete(item)
         db.session.commit()

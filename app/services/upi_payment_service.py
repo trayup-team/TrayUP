@@ -15,8 +15,10 @@ from app.models.order_status_history import OrderStatusHistory
 from app.models.payment import Payment, PaymentRecordStatus
 from app.models.webhook_event import WebhookEvent, WebhookStatus
 from app.services.errors import OrderError
+from app.services.firebase_service import sync_order_to_firebase
 from app.services.inventory_service import commit_reservations, release_reservations
 from app.services.order_service import expire_order, payment_window_closed
+from app.services.pickup_service import release_pickup_places
 from app.services.time_utils import utcnow
 from app.services.upi_service import build_upi_intent_uri, decode_phonepe_callback
 
@@ -24,7 +26,16 @@ _UTR_PATTERN = re.compile(r"^\d{12}$")
 _SEEDED_PLACEHOLDER_VPAS = frozenset({"canteen@ybl"})
 
 
-def _resolve_upi_vpa(row):
+def _resolve_upi_vpa(row, canteen_id="canteen_1"):
+    cid = (canteen_id or "canteen_1").strip()
+    if cid == "canteen_2":
+        db_vpa_2 = (row.second_upi_vpa or "").strip() if row else ""
+        env_vpa_2 = (current_app.config.get("CANTEEN_2_UPI_VPA") or "").strip()
+        if db_vpa_2 and db_vpa_2 not in _SEEDED_PLACEHOLDER_VPAS:
+            return db_vpa_2
+        if env_vpa_2 and (current_app.testing or env_vpa_2 not in _SEEDED_PLACEHOLDER_VPAS):
+            return env_vpa_2
+
     db_vpa = (row.upi_vpa or "").strip() if row else ""
     env_vpa = (current_app.config.get("UPI_VPA") or "").strip()
     # If the database still holds the seeded placeholder VPA ("canteen@ybl"), prefer the
@@ -39,24 +50,37 @@ def _resolve_upi_vpa(row):
     return ""
 
 
-def _settings():
+def _settings(canteen_id="canteen_1"):
+    cid = (canteen_id or "canteen_1").strip()
     row = db.session.get(CanteenSettings, 1)
-    provider = (row.payment_provider if row and row.payment_provider else "upi")
-    razorpay_configured = bool(
-        current_app.config.get("RAZORPAY_KEY_ID") and current_app.config.get("RAZORPAY_KEY_SECRET")
-    )
+    raw_provider = (row.payment_provider or "").strip() if row else ""
+    provider = raw_provider if raw_provider and raw_provider != "sandbox" else "upi"
+
+    if cid == "canteen_2":
+        merchant_name = (
+            row.second_merchant_display_name
+            if row and row.second_merchant_display_name
+            else "TrayUP Canteen 2"
+        )
+    else:
+        merchant_name = (
+            row.merchant_display_name
+            if row and row.merchant_display_name
+            else "TrayUP Canteen"
+        )
+
     return {
+        "canteen_id": cid,
         "payment_provider": provider,
-        "merchant_display_name": (row.merchant_display_name if row and row.merchant_display_name else "TrayUP Canteen"),
-        "upi_vpa": _resolve_upi_vpa(row),
-        "razorpay_configured": razorpay_configured,
+        "merchant_display_name": merchant_name,
+        "upi_vpa": _resolve_upi_vpa(row, cid),
         "cash_enabled": row.cash_enabled if row else False,
         "cash_max_order_paise": row.cash_max_order_paise if row else 15000,
     }
 
 
-def available_payment_methods():
-    settings = _settings()
+def available_payment_methods(canteen_id="canteen_1"):
+    settings = _settings(canteen_id)
     return {
         **settings,
         "upi": True,
@@ -68,7 +92,7 @@ def payment_methods(order_id, student_id):
     order = Order.query.filter_by(id=order_id, student_id=student_id).first()
     if order is None:
         raise OrderError("ORDER_NOT_FOUND", "Order not found.", 404)
-    settings = _settings()
+    settings = _settings(getattr(order, "canteen_id", "canteen_1"))
     return {
         **settings,
         "upi": True,
@@ -87,7 +111,7 @@ def start_upi_payment(order_id, student_id):
     if order.order_status != OrderStatus.PENDING_PAYMENT or order.payment_status != PaymentStatus.PENDING:
         raise OrderError("ORDER_NOT_PAYABLE", "This order is not waiting for payment.", 409)
 
-    settings = _settings()
+    settings = _settings(getattr(order, "canteen_id", "canteen_1"))
     vpa = settings["upi_vpa"]
     if not vpa:
         raise OrderError(
@@ -118,6 +142,8 @@ def start_upi_payment(order_id, student_id):
         **links,
         "order_id": order.id,
         "payment_id": payment.id,
+        "canteen_id": settings["canteen_id"],
+        "merchant_display_name": settings["merchant_display_name"],
         "payment_provider": settings["payment_provider"],
     }
 
@@ -195,6 +221,7 @@ def confirm_upi_payment(order_id, staff_id, notes=""):
         notes=notes or "UPI payment confirmed by staff",
     ))
     db.session.commit()
+    sync_order_to_firebase(order)
     return order
 
 
@@ -208,6 +235,7 @@ def reject_upi_payment(order_id, staff_id, reason):
     previous = order.order_status
     order.payment_status = PaymentStatus.FAILED
     order.order_status = OrderStatus.CANCELLED
+    release_pickup_places(order.id)
     release_reservations(order.id)
     payment = Payment.query.filter_by(order_id=order.id).order_by(Payment.created_at.desc()).first()
     if payment is not None:
@@ -221,6 +249,7 @@ def reject_upi_payment(order_id, staff_id, reason):
         notes=reason or "UPI payment rejected by staff",
     ))
     db.session.commit()
+    sync_order_to_firebase(order)
     return order
 
 
@@ -266,6 +295,18 @@ def phonepe_webhook(raw_body, signature):
         db.session.commit()
         return "payment_failed"
 
+    now = utcnow()
+    if order.payment_status == PaymentStatus.PAID:
+        event.processing_status = WebhookStatus.PROCESSED
+        event.processed_at = now
+        db.session.commit()
+        return "already_processed"
+
+    if order.order_status != OrderStatus.PENDING_PAYMENT:
+        event.processing_status = WebhookStatus.IGNORED
+        db.session.commit()
+        return "ignored"
+
     utr = (data.get("paymentInstrument") or {}).get("utr")
     if isinstance(utr, str) and _UTR_PATTERN.fullmatch(utr):
         order.utr_number = utr
@@ -274,17 +315,22 @@ def phonepe_webhook(raw_body, signature):
     order.payment_status = PaymentStatus.PAID
     order.order_status = OrderStatus.RECEIVED
     commit_reservations(order.id)
+    payment = Payment.query.filter_by(order_id=order.id).order_by(Payment.created_at.desc()).first()
+    if payment is not None:
+        payment.status = PaymentRecordStatus.PAID
+        payment.verified_at = now
     db.session.add(OrderStatusHistory(
         order_id=order.id,
         previous_status=previous,
         new_status=OrderStatus.RECEIVED,
         changed_by=None,
-        changed_at=utcnow(),
+        changed_at=now,
         notes="PhonePe payment confirmed",
     ))
     event.processing_status = WebhookStatus.PROCESSED
-    event.processed_at = utcnow()
+    event.processed_at = now
     db.session.commit()
+    sync_order_to_firebase(order)
     return "payment_confirmed"
 
 
@@ -346,9 +392,14 @@ def check_phonepe_order_status(order):
         return order
 
     locked_order = Order.query.filter_by(id=order.id).with_for_update().first()
-    if locked_order is None or locked_order.payment_status == PaymentStatus.PAID:
+    if (
+        locked_order is None
+        or locked_order.payment_status == PaymentStatus.PAID
+        or locked_order.order_status != OrderStatus.PENDING_PAYMENT
+    ):
         return locked_order or order
 
+    now = utcnow()
     utr = (data.get("paymentInstrument") or {}).get("utr")
     if isinstance(utr, str) and _UTR_PATTERN.fullmatch(utr):
         locked_order.utr_number = utr
@@ -358,13 +409,18 @@ def check_phonepe_order_status(order):
     locked_order.payment_status = PaymentStatus.PAID
     locked_order.order_status = OrderStatus.RECEIVED
     commit_reservations(locked_order.id)
+    payment = Payment.query.filter_by(order_id=locked_order.id).order_by(Payment.created_at.desc()).first()
+    if payment is not None:
+        payment.status = PaymentRecordStatus.PAID
+        payment.verified_at = now
     db.session.add(OrderStatusHistory(
         order_id=locked_order.id,
         previous_status=previous,
         new_status=OrderStatus.RECEIVED,
         changed_by=None,
-        changed_at=utcnow(),
+        changed_at=now,
         notes="PhonePe payment confirmed via status API fallback",
     ))
     db.session.commit()
+    sync_order_to_firebase(locked_order)
     return locked_order
