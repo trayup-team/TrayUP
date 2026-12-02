@@ -90,7 +90,7 @@
 
   // Turns an error from the API client into text a staff member can act on. Never invents data.
   function describeError(error) {
-    if (error && error.code === "DEMO_MODE") return { signIn: false, text: "Demo mode does not contact the server." };
+    if (error && error.code === "DEMO_MODE") return { signIn: false, text: "Demo mode. This section is read-only in demo mode. Exit demo and sign in to use this section." };
     if (error && (error.status === 401 || error.status === 403)) {
       return { signIn: true, text: error.status === 401 ? "Your session has ended. Sign in again to continue." : "Administrator access is required for this section." };
     }

@@ -38,9 +38,9 @@ def upgrade():
         op.bulk_insert(canteen_settings_table, [{
             'id': 1,
             'is_accepting_orders': True,
-            'payment_provider': 'sandbox',
+            'payment_provider': 'upi',
             'merchant_display_name': 'TrayUP Canteen',
-            'upi_vpa': 'canteen@ybl',
+            'upi_vpa': None,
             'cash_enabled': False,
             'cash_max_order_paise': 20000,
             'updated_at': now,

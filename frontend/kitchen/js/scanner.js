@@ -9,6 +9,15 @@
   let stream = null;
   let scanning = false;
 
+  function formatDateTime(iso) {
+    if (!iso) return new Date().toLocaleString("en-IN");
+    const parsed = new Date(iso);
+    if (Number.isNaN(parsed.getTime())) return String(iso);
+    return parsed.toLocaleString("en-IN", {
+      day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit"
+    });
+  }
+
   function message(title, detail) {
     result.innerHTML = '<div class="empty-state"><strong>' + escapeHtml(title) +
       "</strong><p>" + escapeHtml(detail) + "</p></div>";
@@ -25,6 +34,32 @@
     if (error && error.code === "DEMO_MODE") return error.message;
     if (error && typeof error.status !== "number") return "Could not reach the server. Nothing was checked.";
     return (error && error.message) || fallback;
+  }
+
+  function renderProofDetails(data, includeDeliveredAt) {
+    const amountPaid = data.total_paise != null
+      ? `₹${(Number(data.total_paise) / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`
+      : (data.amount_paid_rupees != null ? `₹${Number(data.amount_paid_rupees).toLocaleString("en-IN", { maximumFractionDigits: 2 })}` : null);
+    const items = Array.isArray(data.items) ? data.items : [];
+    const metaRows = [];
+    if (data.canteen_name) metaRows.push(`<div><strong>Canteen:</strong> ${escapeHtml(data.canteen_name)}</div>`);
+    if (data.customer_name) metaRows.push(`<div><strong>Customer:</strong> ${escapeHtml(data.customer_name)}${data.customer_phone ? ` (${escapeHtml(data.customer_phone)})` : ""}</div>`);
+    if (amountPaid) metaRows.push(`<div><strong>Amount paid:</strong> ${escapeHtml(amountPaid)} (${escapeHtml(String(data.payment_status || "paid").toUpperCase())})</div>`);
+    if (data.ordered_at || data.created_at) metaRows.push(`<div><strong>Ordered at:</strong> ${escapeHtml(formatDateTime(data.ordered_at || data.created_at))}</div>`);
+    if (data.verified_at) metaRows.push(`<div><strong>Scanned at:</strong> ${escapeHtml(formatDateTime(data.verified_at))}</div>`);
+    if (includeDeliveredAt && data.delivered_at) {
+      metaRows.push(`<div><strong>Delivered at:</strong> ${escapeHtml(formatDateTime(data.delivered_at))}</div>`);
+    }
+    const itemsList = items.length
+      ? `<ul style="margin:10px 0;padding-left:18px">${items.map((item) => {
+        const qty = Math.max(1, Number(item.quantity) || 1);
+        const line = item.line_total_paise != null
+          ? ` — ₹${(Number(item.line_total_paise) / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`
+          : "";
+        return `<li>${qty} × ${escapeHtml(item.item_name || item.name || "Item")}${line}</li>`;
+      }).join("")}</ul>`
+      : "";
+    return `<div style="font-size:14px;line-height:1.55;margin:10px 0">${metaRows.join("")}${itemsList}</div>`;
   }
 
   async function verify(token) {
@@ -49,7 +84,8 @@
       }
       const orderNumber = escapeHtml(data.order_number || "Collection ready");
       result.innerHTML = '<div class="card" style="padding:16px"><span class="status">Valid code</span>' +
-        '<p style="margin:10px 0 14px">' + orderNumber + '</p>' +
+        '<p style="margin:10px 0 4px;font-weight:600">' + orderNumber + "</p>" +
+        renderProofDetails(data, false) +
         '<button class="btn btn-primary" id="confirm-handover" type="button">Confirm handover</button></div>';
       document.getElementById("confirm-handover").addEventListener("click", () => confirmHandover(token));
       stopCamera();
@@ -62,9 +98,12 @@
     const button = document.getElementById("confirm-handover");
     if (button) button.disabled = true;
     try {
-      await trayApi.post("/kitchen/collection/confirm", { token });
+      const response = await trayApi.post("/kitchen/collection/confirm", { token });
+      const data = response?.data || {};
       trayNotify("Order collected successfully.");
-      message("Collection complete", "Handover was confirmed by the server.");
+      result.innerHTML = '<div class="card" style="padding:16px"><span class="status">Collection complete</span>' +
+        '<p style="margin:10px 0 4px">Handover was confirmed by the server.</p>' +
+        renderProofDetails(data, true) + "</div>";
     } catch (error) {
       if (button) button.disabled = false;
       const detail = safeError(error, "Unable to confirm collection.");

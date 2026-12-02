@@ -310,3 +310,68 @@ def test_simultaneous_confirmations_collect_the_order_exactly_once(ready_order):
             order_id=order_id, new_status=OrderStatus.COLLECTED,
         ).count()
         assert collected_rows == 1
+
+
+# ---------- Expiry sweep must not wait on an order another transaction is changing ----------
+
+@pytest.mark.skipif(not STRESS_DATABASE_URL, reason="needs PostgreSQL row locks; set TRAYUP_STRESS_DATABASE_URL")
+def test_expiry_sweep_skips_an_order_another_transaction_is_changing(stress_app):
+    app = stress_app
+    with app.app_context():
+        item = MenuItem(
+            name="Samosa", category="Snacks", price_paise=1500,
+            is_available=True, stock_quantity=None,
+        )
+        db.session.add(item)
+        db.session.commit()
+        item_id = item.id
+        student_ids = [make_user(f"sweep{i}@test.com", UserRole.STUDENT, f"Sweep {i}") for i in range(3)]
+    # Created with the normal payment window, so nothing expires during setup.
+    order_ids = [create_order(sid, [{"menu_item_id": item_id, "quantity": 1}])[0].id for sid in student_ids]
+
+    locked, release = threading.Event(), threading.Event()
+
+    def hold_first_order():
+        with app.app_context():
+            try:
+                db.session.query(Order).filter_by(id=order_ids[0]).with_for_update().one()
+                locked.set()
+                release.wait(timeout=60)
+                db.session.commit()
+            finally:
+                db.session.remove()
+
+    holder = threading.Thread(target=hold_first_order)
+    holder.start()
+    assert locked.wait(timeout=30)
+
+    # Every order is now overdue. The first one is locked by the other transaction.
+    app.config["ORDER_PAYMENT_EXPIRY_MINUTES"] = 0
+    outcome = {}
+
+    def sweep():
+        with app.app_context():
+            try:
+                outcome["expired"] = expire_unpaid_orders()
+            except Exception as exc:  # noqa: BLE001 - reported to the assertions below
+                outcome["error"] = repr(exc)
+            finally:
+                db.session.remove()
+
+    sweeper = threading.Thread(target=sweep)
+    sweeper.start()
+    sweeper.join(timeout=30)
+    finished_without_waiting = not sweeper.is_alive()
+    release.set()
+    holder.join(timeout=30)
+    sweeper.join(timeout=30)
+
+    assert finished_without_waiting, "the sweep waited on an order another transaction had locked"
+    assert outcome == {"expired": 2}, outcome
+    with app.app_context():
+        statuses = {oid: db.session.get(Order, oid).order_status for oid in order_ids}
+        assert statuses[order_ids[0]] == OrderStatus.PENDING_PAYMENT  # left for the next sweep
+        assert statuses[order_ids[1]] == OrderStatus.CANCELLED
+        assert statuses[order_ids[2]] == OrderStatus.CANCELLED
+    with app.app_context():
+        assert expire_unpaid_orders() == 1  # the next sweep picks up the one that was skipped

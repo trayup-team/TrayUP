@@ -64,15 +64,25 @@ def test_in_memory_rate_limit_fallback_is_off_in_the_blueprint():
     assert _env_entries().get("RATELIMIT_ALLOW_MEMORY") == ['value: "false"'], "RATELIMIT_ALLOW_MEMORY must be false"
 
 
-def test_canteen_location_is_supplied_by_the_operator():
-    entries = _env_entries()
-    assert entries.get("CANTEEN_LATITUDE") == ["sync: false"], "CANTEEN_LATITUDE must be sync: false"
-    assert entries.get("CANTEEN_LONGITUDE") == ["sync: false"], "CANTEEN_LONGITUDE must be sync: false"
-
-
 def test_no_duplicate_modules_at_repo_root():
-    for name in ("session_service.py", "user.py", "admin_staff.py", "staff_service.py"):
-        assert not (ROOT / name).exists(), f"{name} duplicates a module under app/"
+    for name in (
+        "session_service.py",
+        "user.py",
+        "admin_staff.py",
+        "staff_service.py",
+        "__init__.py",
+        "cli.py",
+        "config.py",
+        "extensions.py",
+        "responses.py",
+        "seed_data.py",
+        "models",
+        "routes",
+        "security",
+        "services",
+        "data",
+    ):
+        assert not (ROOT / name).exists(), f"{name} duplicates a module/package under app/"
 
 
 def test_migration_filenames_start_with_their_revision_id():
@@ -86,14 +96,14 @@ def test_config_defaults_do_not_depend_on_the_render_variable():
     env = {
         key: value
         for key, value in os.environ.items()
-        if key not in ("RATELIMIT_ALLOW_MEMORY", "CANTEEN_LATITUDE", "CANTEEN_LONGITUDE")
+        if key != "RATELIMIT_ALLOW_MEMORY"
     }
     env["RENDER"] = "true"
     code = (
         "from app.config import Config; "
-        "print(Config.RATELIMIT_ALLOW_MEMORY, Config.CANTEEN_LATITUDE, Config.CANTEEN_LONGITUDE)"
+        "print(Config.RATELIMIT_ALLOW_MEMORY)"
     )
     result = subprocess.run(
         [sys.executable, "-c", code], cwd=ROOT, env=env, capture_output=True, text=True, check=True
     )
-    assert result.stdout.split() == ["False", "None", "None"], result.stdout
+    assert result.stdout.split() == ["False"], result.stdout

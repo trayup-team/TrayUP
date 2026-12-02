@@ -1,6 +1,7 @@
 (function () {
   window.trayPayment = {
     getMethods: () => trayApi.get("/payments/methods"),
+    getStatus: (orderId) => trayApi.get(`/payments/${orderId}/status`),
     initiateUpi: (orderId) => trayApi.post("/payments/upi/initiate", { order_id: orderId }),
     submitUpiClaim: (orderId, utrNumber) => {
       const body = { order_id: orderId };

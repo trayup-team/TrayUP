@@ -5,6 +5,7 @@ from app.extensions import limiter
 from app.models.user import UserRole
 from app.responses import error_response, success_response
 from app.security.permissions import roles_required
+from app.services.canteen_service import VALID_CANTEEN_IDS, get_public_canteens
 from app.services.collection_service import confirm_collection, preview_collection
 from app.services.errors import OrderError
 from app.services.kitchen_service import (
@@ -13,6 +14,7 @@ from app.services.kitchen_service import (
     parse_queue_limit,
 )
 from app.services.order_serializer import serialize_order
+from app.services.time_utils import utcnow
 from app.models.order import Order, PaymentStatus
 from app.services.upi_payment_service import confirm_upi_payment, reject_upi_payment
 
@@ -44,7 +46,11 @@ def _read_collection_token():
 def kitchen_queue():
     try:
         limit = parse_queue_limit(request.args.get("limit"))
-        queue = get_kitchen_queue(request.args.get("status"), limit)
+        queue = get_kitchen_queue(
+            request.args.get("status"),
+            limit,
+            canteen_id=request.args.get("canteen_id"),
+        )
     except OrderError as exc:
         return _order_error(exc)
 
@@ -53,6 +59,7 @@ def kitchen_queue():
             status: [serialize_order(order) for order in orders]
             for status, orders in queue.items()
         },
+        "canteens": get_public_canteens(),
         "limit": limit,
     })
 
@@ -92,7 +99,9 @@ def verify_collection_code():
     except OrderError as exc:
         return _order_error(exc)
 
-    return success_response("Collection code is valid", serialize_order(order))
+    data = serialize_order(order)
+    data["verified_at"] = utcnow().isoformat()
+    return success_response("Collection code is valid", data)
 
 
 @kitchen_bp.route("/collection/confirm", methods=["POST"])
@@ -110,19 +119,20 @@ def confirm_collection_code():
     except OrderError as exc:
         return _order_error(exc)
 
-    return success_response("Order collected", serialize_order(order))
+    data = serialize_order(order)
+    data["verified_at"] = utcnow().isoformat()
+    return success_response("Order collected", data)
 
 
 @kitchen_bp.get("/orders/pending-confirmation")
 @login_required
 @roles_required(*KITCHEN_ACCESS)
 def pending_payment_confirmations():
-    orders = (
-        Order.query
-        .filter_by(payment_status=PaymentStatus.AWAITING_CONFIRMATION)
-        .order_by(Order.created_at, Order.id)
-        .all()
-    )
+    canteen_id = (request.args.get("canteen_id") or "").strip()
+    query = Order.query.filter_by(payment_status=PaymentStatus.AWAITING_CONFIRMATION)
+    if canteen_id in VALID_CANTEEN_IDS:
+        query = query.filter(Order.canteen_id == canteen_id)
+    orders = query.order_by(Order.created_at, Order.id).all()
     return success_response("Pending payment confirmations", {
         "orders": [serialize_order(order) for order in orders],
     })

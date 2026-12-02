@@ -17,6 +17,7 @@ from app.services.order_query_service import (
 from app.services.order_serializer import serialize_order, serialize_tracking
 from app.services.order_service import create_order
 from app.services.upi_payment_service import start_upi_payment
+from app.services.upi_service import render_token_qr_svg
 
 orders_bp = Blueprint("orders", __name__, url_prefix="/api/orders")
 
@@ -41,8 +42,6 @@ def create_order_route():
             raw_items=payload.get("items"),
             idempotency_key=request.headers.get("Idempotency-Key"),
             customer=customer,
-            presence_session_token=request.headers.get("X-Presence-Session"),
-            require_presence=bool(current_app.config.get("PRESENCE_REQUIRED", False)),
         )
     except OrderError as exc:
         return _order_error(exc)
@@ -87,7 +86,7 @@ def get_my_order(order_id):
         # Same response whether the order doesn't exist or belongs to someone else.
         return error_response("ORDER_NOT_FOUND", "Order not found.", 404)
 
-    return success_response("Order retrieved", serialize_order(order))
+    return success_response("Order retrieved", serialize_order(order, include_qr_svg=True))
 
 
 @orders_bp.route("/<int:order_id>/tracking", methods=["GET"])
@@ -112,6 +111,7 @@ def get_collection_qr(order_id):
 
     response, status = success_response("Collection code retrieved", {
         "token": raw_token,
+        "qr_svg": render_token_qr_svg(raw_token),
         "expires_at": as_utc(token.expires_at).isoformat(),
         "order_number": order.order_number,
     })

@@ -38,13 +38,19 @@ _PENDING_MFA_KEY = "mfa_pending"
 
 
 def _login_account_key():
-    """Rate-limit login attempts per normalized email without storing the address in the key."""
+    """Rate-limit login attempts per normalized email or mobile without storing it in the key."""
     payload = request.get_json(silent=True)
-    email = payload.get("email") if isinstance(payload, dict) else None
-    if isinstance(email, str) and email.strip():
-        normalized = normalize_email(email)
-        digest = hashlib.sha256(normalized.encode("utf-8")).hexdigest()[:40]
-        return f"login-account:{digest}"
+    if isinstance(payload, dict):
+        mobile = payload.get("mobile")
+        if isinstance(mobile, str) and mobile.strip():
+            normalized_mobile = normalize_mobile_number(mobile) or mobile.strip()
+            digest = hashlib.sha256(normalized_mobile.encode("utf-8")).hexdigest()[:40]
+            return f"login-account:{digest}"
+        email = payload.get("email")
+        if isinstance(email, str) and email.strip():
+            normalized = normalize_email(email)
+            digest = hashlib.sha256(normalized.encode("utf-8")).hexdigest()[:40]
+            return f"login-account:{digest}"
     return f"login-ip:{get_remote_address()}"
 
 
@@ -265,6 +271,7 @@ def register():
     name = payload.get("name")
     mobile_number = payload.get("mobile")
     password = payload.get("password")
+    raw_email = payload.get("email")
 
     # The browser cannot choose a privileged role.
     if not all(isinstance(value, str) for value in (name, mobile_number, password)):
@@ -276,6 +283,14 @@ def register():
 
     name = name.strip()
     mobile_number = normalize_mobile_number(mobile_number)
+    email = None
+    if raw_email is not None:
+        if not isinstance(raw_email, str):
+            return error_response("INVALID_REGISTRATION", "Enter a valid email address.", 400)
+        if raw_email.strip():
+            email = normalize_email(raw_email)
+            if not is_valid_email(email):
+                return error_response("INVALID_REGISTRATION", "Enter a valid email address.", 400)
 
     if not is_valid_name(name):
         return error_response("INVALID_REGISTRATION", "Enter your name (up to 100 characters).", 400)
@@ -288,9 +303,12 @@ def register():
 
     if User.query.filter_by(mobile_number=mobile_number).first() is not None:
         return mobile_unavailable_response()
+    if email and User.query.filter_by(email=email).first() is not None:
+        return error_response("EMAIL_UNAVAILABLE", "An account with this email address already exists.", 409)
 
     user = User(
         name=name,
+        email=email,
         mobile_number=mobile_number,
         role=UserRole.STUDENT,
         is_active=True,

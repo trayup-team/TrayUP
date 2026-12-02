@@ -28,46 +28,12 @@ def validate_rate_limit_storage(config, environment):
 
 
 def validate_runtime_settings(settings, environment):
-    """Validate presence-verification settings before they can weaken runtime checks."""
+    """Validate runtime settings before startup."""
     environment = str(environment).lower()
-    latitude = settings.get("CANTEEN_LATITUDE")
-    longitude = settings.get("CANTEEN_LONGITUDE")
-
-    if environment == "production" and (latitude is None or longitude is None):
-        if latitude is None and longitude is None:
-            raise RuntimeError("CANTEEN_LATITUDE and CANTEEN_LONGITUDE are required in production.")
-        raise RuntimeError("Set both CANTEEN_LATITUDE and CANTEEN_LONGITUDE.")
-    if (latitude is None) != (longitude is None):
-        raise RuntimeError("Set both CANTEEN_LATITUDE and CANTEEN_LONGITUDE.")
-
-    if latitude is not None and longitude is not None:
-        try:
-            latitude = float(latitude)
-            longitude = float(longitude)
-        except (TypeError, ValueError) as exc:
-            raise RuntimeError("CANTEEN_LATITUDE and CANTEEN_LONGITUDE must be numeric.") from exc
-        if not -90 <= latitude <= 90:
-            raise RuntimeError(
-                "Coordinates must be within valid ranges: latitude between -90 and 90, "
-                "longitude between -180 and 180."
-            )
-        if not -180 <= longitude <= 180:
-            raise RuntimeError(
-                "Coordinates must be within valid ranges: latitude between -90 and 90, "
-                "longitude between -180 and 180."
-            )
-
     if environment == "production":
         base_url = settings.get("PUBLIC_BASE_URL")
         if not isinstance(base_url, str) or not base_url.startswith("https://"):
             raise RuntimeError("PUBLIC_BASE_URL must use https in production.")
-
-    token_ttl = settings.get("PRESENCE_TOKEN_TTL_SECONDS")
-    session_ttl = settings.get("PRESENCE_SESSION_TTL_SECONDS")
-    if not isinstance(token_ttl, int) or not 1 <= token_ttl <= 30:
-        raise RuntimeError("PRESENCE_TOKEN_TTL_SECONDS (TOKEN_TTL) must be between 1 and 30 seconds.")
-    if not isinstance(session_ttl, int) or session_ttl <= token_ttl:
-        raise RuntimeError("PRESENCE_SESSION_TTL_SECONDS (SESSION_TTL) must exceed TOKEN_TTL.")
     return True
 
 
@@ -129,9 +95,9 @@ class Config:
     RATELIMIT_ENABLED = True
     # For production with multiple workers/instances, configure a shared Redis store.
     RATELIMIT_STORAGE_URI = os.getenv("RATELIMIT_STORAGE_URI", "memory://")
-    RATELIMIT_ALLOW_MEMORY = (
-        os.getenv("RATELIMIT_ALLOW_MEMORY", os.getenv("RENDER", "false")).lower() == "true"
-    )
+    # Off by default everywhere. Render sets RENDER=true on every service, so a default keyed to
+    # that variable would silently allow process-local rate limits in production.
+    RATELIMIT_ALLOW_MEMORY = os.getenv("RATELIMIT_ALLOW_MEMORY", "false").lower() == "true"
     REGISTER_RATE_LIMIT = os.getenv("REGISTER_RATE_LIMIT", "20 per hour; 100 per day")
 
     # Trust only the configured reverse-proxy count when interpreting forwarded client headers.
@@ -142,29 +108,12 @@ class Config:
     ORDER_EXPIRY_ALERT_MINUTES = int(os.getenv("ORDER_EXPIRY_ALERT_MINUTES", "15"))
     COLLECTION_TOKEN_EXPIRY_MINUTES = int(os.getenv("COLLECTION_TOKEN_EXPIRY_MINUTES", "60"))
     CANTEEN_UTC_OFFSET_MINUTES = int(os.getenv("CANTEEN_UTC_OFFSET_MINUTES", "330"))
+    PICKUP_ITEM_LIMIT = _positive_int_env("PICKUP_ITEM_LIMIT", 10)
 
     RAZORPAY_KEY_ID = os.getenv("RAZORPAY_KEY_ID", "")
     RAZORPAY_KEY_SECRET = os.getenv("RAZORPAY_KEY_SECRET", "")
     RAZORPAY_WEBHOOK_SECRET = os.getenv("RAZORPAY_WEBHOOK_SECRET", "")
 
-    _on_render = os.getenv("RENDER", "false").lower() == "true"
-    CANTEEN_LATITUDE = (
-        float(os.environ["CANTEEN_LATITUDE"])
-        if os.getenv("CANTEEN_LATITUDE")
-        else (0.0 if _on_render else None)
-    )
-    CANTEEN_LONGITUDE = (
-        float(os.environ["CANTEEN_LONGITUDE"])
-        if os.getenv("CANTEEN_LONGITUDE")
-        else (0.0 if _on_render else None)
-    )
-    PRESENCE_REQUIRED = os.getenv("PRESENCE_REQUIRED", "false").lower() == "true"
-    PRESENCE_RADIUS_METERS = _positive_int_env("PRESENCE_RADIUS_METERS", 100)
-    PRESENCE_MAX_ACCURACY_METERS = _positive_int_env("PRESENCE_MAX_ACCURACY_METERS", 75)
-    PRESENCE_GPS_MAX_AGE_SECONDS = _positive_int_env("PRESENCE_GPS_MAX_AGE_SECONDS", 60)
-    PRESENCE_TOKEN_TTL_SECONDS = _positive_int_env("PRESENCE_TOKEN_TTL_SECONDS", 10)
-    PRESENCE_SESSION_TTL_SECONDS = _positive_int_env("PRESENCE_SESSION_TTL_SECONDS", 180)
-    PRESENCE_RETENTION_DAYS = _positive_int_env("PRESENCE_RETENTION_DAYS", 30)
     PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL") or os.getenv("RENDER_EXTERNAL_URL", "")
 
     RECOVERY_DELIVERY = os.getenv("RECOVERY_DELIVERY", "smtp")
@@ -180,9 +129,12 @@ class Config:
     SMTP_USERNAME = os.getenv("SMTP_USERNAME", "")
     SMTP_PASSWORD = os.getenv("SMTP_PASSWORD", "")
     SMTP_USE_TLS = os.getenv("SMTP_USE_TLS", "true").lower() == "true"
+    PHONEPE_MERCHANT_ID = os.getenv("PHONEPE_MERCHANT_ID", "")
     PHONEPE_SALT_KEY = os.getenv("PHONEPE_SALT_KEY", "")
     PHONEPE_SALT_INDEX = os.getenv("PHONEPE_SALT_INDEX", "1")
+    PHONEPE_BASE_URL = os.getenv("PHONEPE_BASE_URL", "https://api.phonepe.com/apis/hermes")
     UPI_VPA = os.getenv("UPI_VPA", "")
+    CANTEEN_2_UPI_VPA = os.getenv("CANTEEN_2_UPI_VPA", "")
 
     # Firebase project endpoint is deployment configuration, not source code.
     FIREBASE_ENABLED = os.getenv("FIREBASE_ENABLED", "false").lower() == "true"
@@ -206,16 +158,14 @@ class TestingConfig(Config):
     RATELIMIT_ENABLED = False
     RATELIMIT_STORAGE_URI = "memory://"
     RAZORPAY_KEY_ID = ""
-    RAZORPAY_KEY_SECRET = ""  # nosec B105 - intentionally empty in tests; never a usable credential.
+    RAZORPAY_KEY_SECRET = ""  # nosec B105
     RAZORPAY_WEBHOOK_SECRET = "test_webhook_secret"  # nosec B105
     FIREBASE_ENABLED = False
     MAIL_BACKEND = "memory"
     RECOVERY_DELIVERY = "memory"
-    CANTEEN_LATITUDE = 0.0
-    CANTEEN_LONGITUDE = 0.0
-    PRESENCE_REQUIRED = True
     PHONEPE_SALT_KEY = "test_phonepe_salt_key_1234567890"
     UPI_VPA = "canteen@ybl"
+    CANTEEN_2_UPI_VPA = ""
 
 
 class ProductionConfig(Config):

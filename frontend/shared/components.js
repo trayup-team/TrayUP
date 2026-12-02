@@ -10,10 +10,110 @@
     return new URL(path, frontendBase).href;
   }
 
+  const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+  })[character]);
+
+  function getAuthenticatedUser() {
+    if (typeof trayStorage !== "undefined") {
+      const user = trayStorage.get("trayup-user", null);
+      if (user && typeof user === "object" && user.name) {
+        return user;
+      }
+    }
+    return null;
+  }
+
+  function updateNavAuth(user) {
+    const existingLink = document.getElementById("nav-auth-link") || document.querySelector(".nav-actions .login-link");
+    if (!existingLink) return;
+
+    const loginNext = window.location.pathname.endsWith("/student/checkout.html") ? "?next=checkout.html" : "";
+    if (user && user.name) {
+      const firstName = user.name.split(" ")[0] || "Profile";
+      existingLink.className = "login-link profile-link";
+      existingLink.href = siteUrl("student/profile.html");
+      existingLink.setAttribute("aria-label", `View your profile (${user.name})`);
+      existingLink.innerHTML = `
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="8" r="3.25"></circle>
+          <path d="M5.5 19a6.5 6.5 0 0 1 13 0"></path>
+        </svg>
+        <span>${escapeHtml(firstName)}</span>
+      `;
+    } else {
+      existingLink.className = "login-link";
+      existingLink.href = `${siteUrl("student/login.html")}${loginNext}`;
+      existingLink.setAttribute("aria-label", "Log in to your TrayUP account");
+      existingLink.innerHTML = `
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="8" r="3.25"></circle>
+          <path d="M5.5 19a6.5 6.5 0 0 1 13 0"></path>
+        </svg>
+        <span>Log in</span>
+      `;
+    }
+  }
+
+  async function syncAuth() {
+    if (typeof trayApi === "undefined" || !trayApi.get) return;
+    try {
+      const response = await trayApi.get("/auth/me");
+      const user = response?.data;
+      if (user && String(user.role || "").toUpperCase() === "STUDENT") {
+        if (typeof trayStorage !== "undefined") {
+          trayStorage.set("trayup-user", user);
+          trayStorage.set("trayup-student-profile", {
+            name: user.name,
+            phone: user.mobile_number
+          });
+        }
+        updateNavAuth(user);
+      } else {
+        if (typeof trayStorage !== "undefined") trayStorage.remove("trayup-user");
+        updateNavAuth(null);
+      }
+    } catch (error) {
+      if (error?.status === 401) {
+        if (typeof trayStorage !== "undefined") trayStorage.remove("trayup-user");
+        updateNavAuth(null);
+      }
+    }
+  }
+
+  if (typeof document !== "undefined") {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", () => {
+        setTimeout(syncAuth, 100);
+      });
+    } else {
+      setTimeout(syncAuth, 100);
+    }
+  }
+
   window.trayComponents = {
+    syncAuth,
+    updateNavAuth,
     header(active = "") {
       const wrapSearchField = document.body.classList.contains("student-page") || document.body.classList.contains("home-page");
       const loginNext = window.location.pathname.endsWith("/student/checkout.html") ? "?next=checkout.html" : "";
+      const user = getAuthenticatedUser();
+      const firstName = user?.name ? user.name.split(" ")[0] : "";
+      const authLinkHtml = user
+        ? `<a class="login-link profile-link" id="nav-auth-link" href="${siteUrl("student/profile.html")}" aria-label="View your profile (${escapeHtml(user.name)})">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <circle cx="12" cy="8" r="3.25"></circle>
+              <path d="M5.5 19a6.5 6.5 0 0 1 13 0"></path>
+            </svg>
+            <span>${escapeHtml(firstName || "Profile")}</span>
+          </a>`
+        : `<a class="login-link" id="nav-auth-link" href="${siteUrl("student/login.html")}${loginNext}" aria-label="Log in to your TrayUP account">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <circle cx="12" cy="8" r="3.25"></circle>
+              <path d="M5.5 19a6.5 6.5 0 0 1 13 0"></path>
+            </svg>
+            <span>Log in</span>
+          </a>`;
       return `
         <header class="top-strip">
           <div class="container nav-main">
@@ -48,13 +148,7 @@
               <button class="cart-btn" id="open-cart" type="button" aria-label="Open cart">🛒
                 <span class="cart-count" id="cart-count">0</span>
               </button>
-              <a class="login-link" href="${siteUrl("student/login.html")}${loginNext}" aria-label="Log in to your TrayUP account">
-                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                  <circle cx="12" cy="8" r="3.25"></circle>
-                  <path d="M5.5 19a6.5 6.5 0 0 1 13 0"></path>
-                </svg>
-                <span>Log in</span>
-              </a>
+              ${authLinkHtml}
             </nav>
           </div>
           <nav class="category-nav" aria-label="Main navigation">

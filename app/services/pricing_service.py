@@ -1,5 +1,7 @@
 from dataclasses import dataclass
 
+from app.extensions import db
+from app.models.canteen import CanteenSettings
 from app.models.menu import MenuItem
 from app.services.errors import OrderError
 
@@ -24,6 +26,7 @@ class PricedOrder:
     discount_paise: int
     tax_paise: int
     total_paise: int
+    canteen_id: str = "canteen_1"
 
 
 def normalize_requested_items(raw_items):
@@ -66,6 +69,19 @@ def price_order(requested_items):
     if len(by_id) != len(menu_ids):
         raise OrderError("MENU_ITEM_NOT_FOUND", "One or more menu items no longer exist.", 404)
 
+    canteens = {(getattr(item, "canteen_id", "canteen_1") or "canteen_1") for item in menu_items}
+    if len(canteens) > 1:
+        raise OrderError(
+            "MIXED_CANTEEN_ITEMS",
+            "Items in one order must belong to the same canteen so your payment settles 100% directly to that vendor. Place separate orders for each canteen.",
+            409,
+        )
+    canteen_id = next(iter(canteens)) if canteens else "canteen_1"
+    if canteen_id == "canteen_2":
+        settings = db.session.get(CanteenSettings, 1)
+        if settings is not None and not settings.second_canteen_enabled:
+            raise OrderError("CANTEEN_CLOSED", "The second canteen is not accepting orders right now.", 409)
+
     lines = []
     subtotal = 0
 
@@ -106,4 +122,5 @@ def price_order(requested_items):
         discount_paise=discount,
         tax_paise=tax,
         total_paise=subtotal - discount + tax,
+        canteen_id=canteen_id,
     )

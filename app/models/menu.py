@@ -27,6 +27,13 @@ class MenuItem(db.Model):
     )
 
     id = db.Column(db.Integer, primary_key=True)
+    canteen_id = db.Column(
+        db.String(32),
+        nullable=False,
+        default="canteen_1",
+        server_default="canteen_1",
+        index=True,
+    )
     name = db.Column(db.String(120), nullable=False)
     description = db.Column(db.Text, nullable=True)
     category = db.Column(db.String(60), nullable=False, index=True)

@@ -351,3 +351,117 @@ def test_admin_canteen_settings_get_and_patch(app):
     assert updated["upi_vpa"] == "newcanteen@okhdfcbank"
     assert updated["cash_enabled"] is True
     assert updated["cash_max_order_paise"] == 25000
+
+
+def test_multi_canteen_menu_order_isolation_and_per_vendor_upi_routing(app, student, menu, client):
+    from app.models.menu import MenuItem
+    from app.services.menu_service import delete_menu_item
+
+    admin_user = make_user("admin_multicanteen@test.com", UserRole.ADMIN)
+    admin_client = login_as(app.test_client(), admin_user)
+
+    patch_resp = admin_client.patch(
+        "/api/admin/canteen/settings",
+        json={
+            "canteen_name": "North Block Canteen",
+            "merchant_display_name": "North Vendor Pay",
+            "upi_vpa": "vendor1@okicici",
+            "second_canteen_enabled": True,
+            "second_canteen_name": "South Block Cafe",
+            "second_merchant_display_name": "South Vendor Pay",
+            "second_upi_vpa": "vendor2@oksbi",
+        },
+    )
+    assert patch_resp.status_code == 200
+
+    coffee = MenuItem(
+        name="Filter Coffee",
+        category="Drinks",
+        canteen_id="canteen_2",
+        price_paise=2500,
+        is_available=True,
+        stock_quantity=None,
+    )
+    db.session.add(coffee)
+    db.session.commit()
+
+    menu_resp = client.get("/api/menu")
+    assert menu_resp.status_code == 200
+    menu_body = menu_resp.get_json()
+    canteen_ids = {c["id"] for c in menu_body["canteens"]}
+    assert canteen_ids == {"canteen_1", "canteen_2"}
+
+    filtered_resp = client.get("/api/menu?canteen_id=canteen_2")
+    assert filtered_resp.status_code == 200
+    filtered_items = filtered_resp.get_json()["items"]
+    assert len(filtered_items) == 1
+    assert filtered_items[0]["name"] == "Filter Coffee"
+    assert filtered_items[0]["canteen_name"] == "South Block Cafe"
+
+    mixed_resp = client.post(
+        "/api/orders",
+        json={
+            "items": [
+                {"menu_item_id": menu["samosa"].id, "quantity": 1},
+                {"menu_item_id": coffee.id, "quantity": 1},
+            ],
+            "customer_name": "Asha",
+            "customer_phone": "+919876543210",
+        },
+    )
+    assert mixed_resp.status_code == 409
+    assert mixed_resp.get_json()["error"]["code"] == "MIXED_CANTEEN_ITEMS"
+
+    order_c1, _ = create_order(
+        student.id,
+        [{"menu_item_id": menu["samosa"].id, "quantity": 2}],
+    )
+    assert order_c1.canteen_id == "canteen_1"
+    upi_c1 = client.post("/api/payments/upi/initiate", json={"order_id": order_c1.id}).get_json()["data"]
+    assert upi_c1["upi_vpa"] == "vendor1@okicici"
+    assert upi_c1["merchant_display_name"] == "North Vendor Pay"
+    assert upi_c1["amount_paise"] == order_c1.total_paise
+
+    order_c2, _ = create_order(
+        student.id,
+        [{"menu_item_id": coffee.id, "quantity": 4}],
+    )
+    assert order_c2.canteen_id == "canteen_2"
+    assert order_c2.total_paise == 10000
+    upi_c2 = client.post("/api/payments/upi/initiate", json={"order_id": order_c2.id}).get_json()["data"]
+    assert upi_c2["upi_vpa"] == "vendor2@oksbi"
+    assert upi_c2["merchant_display_name"] == "South Vendor Pay"
+    assert upi_c2["amount_paise"] == 10000
+
+    # Deleting a menu item cleans up pickup reservation rows without FK failure
+    order_c2.order_status = OrderStatus.CANCELLED
+    db.session.commit()
+    delete_menu_item(coffee.id)
+    assert db.session.get(MenuItem, coffee.id) is None
+
+
+def test_expired_order_releases_stock_and_pickup_places_on_upi_claim(app, student, menu, client):
+    from datetime import datetime, timedelta, timezone
+    from app.models.menu import MenuItem
+
+    samosa = db.session.get(MenuItem, menu["samosa"].id)
+    samosa.stock_quantity = 10
+    db.session.commit()
+
+    order = make_order(student, menu, quantity=2)
+    db.session.refresh(samosa)
+    assert samosa.reserved_quantity == 2
+
+    order.expires_at = datetime.now(timezone.utc) - timedelta(minutes=5)
+    db.session.commit()
+
+    resp = client.post(
+        "/api/payments/upi/submit-claim",
+        json={"order_id": order.id, "utr_number": "123456789012"},
+    )
+    assert resp.status_code == 409
+    assert resp.get_json()["error"]["code"] == "ORDER_EXPIRED"
+
+    db.session.refresh(samosa)
+    assert samosa.reserved_quantity == 0
+

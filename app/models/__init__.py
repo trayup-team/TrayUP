@@ -21,6 +21,7 @@ from app.models.recovery import (
     RecoveryRequest,
 )
 from app.models.presence import PresenceRedemption, PresenceSession, PresenceToken
+from app.models.pickup import PickupCapacity, PickupReservation, PickupStatus
 
 __all__ = [
     "User", "UserRole", "UserSession", "CanteenSettings", "MenuItem", "MenuCategory",
@@ -30,4 +31,5 @@ __all__ = [
     "Refund", "RefundStatus", "OtpChallenge", "PasswordResetToken", "RecoveryCode", "RecoveryRequest",
     "PasswordRecoveryChallenge", "AccountRecoveryRequest",
     "PresenceToken", "PresenceRedemption", "PresenceSession",
+    "PickupCapacity", "PickupReservation", "PickupStatus",
 ]

@@ -29,6 +29,40 @@ def _derive_token(order_id, nonce):
     return secrets.base64.urlsafe_b64encode(digest).decode("ascii").rstrip("=")
 
 
+def build_receipt_token(order):
+    """Derive a signed receipt QR token for a paid order."""
+    if order is None or getattr(order, "id", None) is None:
+        return None
+    key = (current_app.config.get("SECRET_KEY") or "trayup-receipt-key").encode("utf-8")
+    msg = f"trayup:receipt:{order.id}:{order.order_number}:{order.student_id}".encode("utf-8")
+    sig = hmac.new(key, msg, hashlib.sha256).hexdigest()[:24]
+    return f"RCPT-{order.id}-{sig}"
+
+
+def _verify_receipt_token(raw_token, for_update=False):
+    """Validate a `RCPT-<order_id>-<sig>` token and return the Order row."""
+    if not isinstance(raw_token, str) or not raw_token.startswith("RCPT-"):
+        return None
+    parts = raw_token.split("-")
+    if len(parts) != 3:
+        raise OrderError("INVALID_TOKEN", "This collection code is not valid.", 400)
+    try:
+        order_id = int(parts[1])
+    except (TypeError, ValueError):
+        raise OrderError("INVALID_TOKEN", "This collection code is not valid.", 400)
+    sig = parts[2]
+    query = Order.query.filter_by(id=order_id)
+    if for_update:
+        query = query.with_for_update()
+    order = query.first()
+    if order is None:
+        raise OrderError("INVALID_TOKEN", "This collection code is not valid.", 400)
+    expected = build_receipt_token(order)
+    if not expected or not hmac.compare_digest(expected, raw_token):
+        raise OrderError("INVALID_TOKEN", "This collection code is not valid.", 400)
+    return order
+
+
 def _active_token_for(order_id):
     now = utcnow()
     return (
@@ -112,6 +146,14 @@ def _check_token_usable(token, order):
 
 def preview_collection(raw_token):
     """Staff scan the code and see the order. Nothing is changed."""
+    if isinstance(raw_token, str) and raw_token.startswith("RCPT-"):
+        order = _verify_receipt_token(raw_token, for_update=False)
+        if order.payment_status != PaymentStatus.PAID:
+            raise OrderError("ORDER_NOT_PAID", "This order has not been paid.", 409)
+        if order.order_status == OrderStatus.COLLECTED:
+            raise OrderError("TOKEN_ALREADY_USED", "This collection code has already been used.", 409)
+        return order
+
     token = _find_token(raw_token)
     order = db.session.get(Order, token.order_id)
     _check_token_usable(token, order)
@@ -120,6 +162,48 @@ def preview_collection(raw_token):
 
 def confirm_collection(raw_token, staff_user_id):
     """Staff confirm the handover. The token and order are updated together, once."""
+    if isinstance(raw_token, str) and raw_token.startswith("RCPT-"):
+        try:
+            order = _verify_receipt_token(raw_token, for_update=True)
+            if order.payment_status != PaymentStatus.PAID:
+                raise OrderError("ORDER_NOT_PAID", "This order has not been paid.", 409)
+            if order.order_status == OrderStatus.COLLECTED:
+                raise OrderError("TOKEN_ALREADY_USED", "This collection code has already been used.", 409)
+            if order.order_status != OrderStatus.READY:
+                raise OrderError("ORDER_NOT_READY", "This order is not ready for collection.", 409)
+
+            now = utcnow()
+            expire_collection_tokens(order.id, now=now)
+            order_rows = (
+                Order.query.filter(
+                    Order.id == order.id,
+                    Order.order_status == OrderStatus.READY,
+                    Order.payment_status == PaymentStatus.PAID,
+                ).update(
+                    {"order_status": OrderStatus.COLLECTED, "updated_at": now},
+                    synchronize_session=False,
+                )
+            )
+            if order_rows != 1:
+                raise OrderError("ORDER_NOT_READY", "This order is not ready for collection.", 409)
+
+            db.session.add(OrderStatusHistory(
+                order_id=order.id,
+                previous_status=OrderStatus.READY,
+                new_status=OrderStatus.COLLECTED,
+                changed_by=staff_user_id,
+                changed_at=now,
+                notes="Collected with QR code",
+            ))
+            db.session.commit()
+            collected_order = db.session.get(Order, order.id)
+            if collected_order is not None:
+                sync_order_to_firebase(collected_order)
+            return collected_order
+        except Exception:
+            db.session.rollback()
+            raise
+
     try:
         token = (
             CollectionToken.query.filter_by(token_hash=_hash_token(raw_token))

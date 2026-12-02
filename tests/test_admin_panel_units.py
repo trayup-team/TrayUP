@@ -171,8 +171,6 @@ class ImportNamesTests(unittest.TestCase):
                         continue
                     if self._module_path(f"{node.module}.{alias.name}") is None:
                         problems.append(f"{path.relative_to(ROOT)}:{node.lineno} {alias.name!r} not in {node.module}")
-        # account_recovery.py is a stale module from an abandoned migration branch. Nothing imports it.
-        problems = [p for p in problems if "account_recovery.py" not in p]
         self.assertEqual(problems, [])
 
 

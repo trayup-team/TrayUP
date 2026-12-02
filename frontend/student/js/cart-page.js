@@ -16,8 +16,14 @@
     }
   }, true);
 
+  function getCart() {
+    return typeof trayStorage.getCart === "function"
+      ? trayStorage.getCart()
+      : trayStorage.get("trayup-cart", []);
+  }
+
   function renderCart() {
-    const cart = trayStorage.get("trayup-cart", []);
+    const cart = getCart();
     const total = cart.reduce((n, i) => n + i.price * i.qty, 0);
     const cartCount = document.getElementById("cart-count");
     if (cartCount) cartCount.textContent = cart.reduce((sum, item) => sum + Number(item.qty || 0), 0);
@@ -38,20 +44,25 @@
   }
 
   cartList.addEventListener("click", (e) => {
-    const cart = trayStorage.get("trayup-cart", []);
+    const cart = getCart();
     const qtyButton = e.target.closest("[data-delta]");
     const removeButton = e.target.closest("[data-remove]");
     if (qtyButton) {
       const item = cart.find((i) => i.id === Number(qtyButton.dataset.id));
       if (item) {
         item.qty += Number(qtyButton.dataset.delta);
-        trayStorage.set("trayup-cart", cart.filter((i) => i.qty > 0));
+        if (!trayStorage.set("trayup-cart", cart.filter((i) => i.qty > 0))) {
+          trayNotify("Could not save cart changes.");
+        }
         renderCart();
       }
     }
     if (removeButton) {
-      trayStorage.set("trayup-cart", cart.filter((i) => i.id !== Number(removeButton.dataset.remove)));
-      trayNotify("Item removed");
+      if (trayStorage.set("trayup-cart", cart.filter((i) => i.id !== Number(removeButton.dataset.remove)))) {
+        trayNotify("Item removed");
+      } else {
+        trayNotify("Could not save cart changes.");
+      }
       renderCart();
     }
   });

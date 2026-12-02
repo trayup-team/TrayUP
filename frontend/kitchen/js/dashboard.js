@@ -1,6 +1,7 @@
 (function () {
   const demoMode = Boolean(window.trayMode?.isDemo?.());
   const statuses = ["received", "preparing", "ready"];
+  const DELAY_THRESHOLD_MINUTES = 12;
   const demoQueue = {
     received: [
       { id: 101, order_number: "TUP-4821", created_at: "10:24 AM", items: [{ name: "Masala Dosa", quantity: 2 }, { name: "Cold Coffee", quantity: 1 }] },
@@ -16,6 +17,9 @@
   let lastLoadedAt = null;
   let stale = false;
   let loading = false;
+  let activeCanteen = "all";
+
+  const canteenSelect = document.getElementById("kitchen-canteen-filter");
 
   function updateTime() {
     document.getElementById("live-time").textContent = new Date().toLocaleString("en-IN", {
@@ -25,6 +29,21 @@
   updateTime();
   const clock = setInterval(updateTime, 30000);
   window.addEventListener("pagehide", () => clearInterval(clock));
+
+  function elapsedMinutesFor(order) {
+    const raw = order?.created_at;
+    if (!raw) return null;
+    const parsed = new Date(raw);
+    if (Number.isNaN(parsed.getTime())) return null;
+    return Math.max(0, Math.floor((Date.now() - parsed.getTime()) / 60000));
+  }
+
+  function formatOrderTimestamp(raw) {
+    if (!raw) return "";
+    const parsed = new Date(raw);
+    if (Number.isNaN(parsed.getTime())) return String(raw);
+    return parsed.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+  }
 
   function errorMessage(error) {
     if (error && error.status === 401) return "You are not signed in as kitchen staff. Sign in to view orders.";
@@ -60,10 +79,20 @@
   function render(nextQueue, isDemo) {
     queue = nextQueue;
     const counts = statuses.map((status) => Array.isArray(queue[status]) ? queue[status].length : 0);
+    let delayedCount = 0;
+    ["received", "preparing"].forEach((status) => {
+      (Array.isArray(queue[status]) ? queue[status] : []).forEach((order) => {
+        const mins = elapsedMinutesFor(order);
+        if (mins !== null && mins >= DELAY_THRESHOLD_MINUTES) delayedCount += 1;
+      });
+    });
+
     document.getElementById("summary").innerHTML =
       (isDemo ? '<div class="metric"><span>Mode</span><strong>Demo · sample data</strong></div>' : "") +
       [["New", counts[0]], ["Preparing", counts[1]], ["Ready for collection", counts[2]]]
-        .map(([label, value]) => '<div class="metric"><span>' + label + '</span><strong>' + value + '</strong></div>').join("");
+        .map(([label, value]) => '<div class="metric"><span>' + label + "</span><strong>" + value + "</strong></div>").join("") +
+      (delayedCount > 0 ? '<div class="metric"><span>Delayed (&gt;12m)</span><strong style="color:#d93025">' + delayedCount + "</strong></div>" : "");
+
     statuses.forEach((status) => {
       const col = document.querySelector(`[data-status="${status}"]`);
       const heading = col.querySelector("h2").outerHTML;
@@ -71,19 +100,47 @@
       const cards = orders.map((order) => {
         const id = Number(order.id);
         const safeId = Number.isInteger(id) && id > 0 ? String(id) : "";
+        const mins = elapsedMinutesFor(order);
+        const isDelayed = status !== "ready" && mins !== null && mins >= DELAY_THRESHOLD_MINUTES;
+        const totalQty = (order.items || []).reduce((sum, item) => sum + Math.max(1, Number(item.quantity) || 1), 0);
+        const isPriority = isDelayed || totalQty >= 4;
+        const timerBadge = mins !== null ? ` · ${mins}m elapsed` : "";
+        const canteenBadge = order.canteen_name
+          ? `<div style="font-size:12px;opacity:.85;margin-top:4px">${esc(order.canteen_name)}` +
+            (isDelayed ? ' · <strong style="color:#ff8a80">Delayed</strong>' : isPriority ? " · <strong>Priority</strong>" : "") +
+            `</div>`
+          : (isDelayed ? '<div style="font-size:12px;color:#ff8a80;margin-top:4px"><strong>Delayed order</strong></div>' : "");
         const items = (order.items || []).map((item) => "<li><span>" + Math.max(1, Number(item.quantity) || 1) + " × " +
           esc(item.item_name || item.name || item.menu_item_name || "Item") + "</span></li>").join("");
+        const instructions = order.instructions
+          ? `<p style="font-size:12px;margin:6px 0 0;opacity:.9">Note: ${esc(order.instructions)}</p>`
+          : "";
         const action = status === "received"
           ? '<button class="btn btn-primary" data-next="preparing">Start preparing</button>'
           : status === "preparing"
             ? '<button class="btn btn-primary" data-next="ready">Mark ready</button>'
             : '<a class="btn btn-secondary" href="./scanner.html">Hand over at the scanner</a>';
-        return '<article class="order-ticket" data-order="' + safeId + '"><header><span>' + esc(order.order_number || "Order") +
-          "</span><span>" + esc(order.created_at || "") + "</span></header><ul>" + items + "</ul>" + action + "</article>";
+        const borderStyle = isDelayed ? ' style="border-left:4px solid #ef5350"' : "";
+        return '<article class="order-ticket" data-order="' + safeId + '"' + borderStyle + "><header><span>" + esc(order.order_number || "Order") +
+          "</span><span>" + esc(formatOrderTimestamp(order.created_at)) + esc(timerBadge) + "</span></header>" +
+          canteenBadge + "<ul>" + items + "</ul>" + instructions + action + "</article>";
       }).join("");
       col.innerHTML = heading + (cards || '<div class="empty-state" style="background:transparent">No orders</div>');
       if (stale) col.querySelectorAll("[data-next]").forEach((button) => { button.disabled = true; });
     });
+  }
+
+  function updateCanteenOptions(canteens) {
+    if (!canteenSelect || !Array.isArray(canteens) || !canteens.length) return;
+    const prev = activeCanteen;
+    canteenSelect.innerHTML = '<option value="all">All canteens</option>' +
+      canteens.map((c) => `<option value="${esc(c.id)}">${esc(c.name || c.id)}</option>`).join("");
+    if (prev !== "all" && canteens.some((c) => String(c.id) === prev)) {
+      canteenSelect.value = prev;
+    } else {
+      activeCanteen = "all";
+      canteenSelect.value = "all";
+    }
   }
 
   async function load() {
@@ -94,7 +151,13 @@
     if (loading) return;
     loading = true;
     try {
-      const response = await trayApi.get("/kitchen/orders");
+      const path = activeCanteen !== "all"
+        ? `/kitchen/orders?canteen_id=${encodeURIComponent(activeCanteen)}`
+        : "/kitchen/orders";
+      const response = await trayApi.get(path);
+      if (Array.isArray(response?.data?.canteens)) {
+        updateCanteenOptions(response.data.canteens);
+      }
       queue = response?.data?.queue || {};
       stale = false;
       lastLoadedAt = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
@@ -105,6 +168,12 @@
       loading = false;
     }
   }
+
+  canteenSelect?.addEventListener("change", () => {
+    activeCanteen = canteenSelect.value || "all";
+    load();
+    loadPendingConfirmations();
+  });
 
   document.getElementById("kitchen-board").addEventListener("click", async (event) => {
     const button = event.target.closest("[data-next]");
@@ -133,6 +202,67 @@
     }
   });
 
+  const pendingSection = document.getElementById("pending-confirmations");
+  async function loadPendingConfirmations() {
+    if (demoMode || !pendingSection) return;
+    try {
+      const path = activeCanteen !== "all"
+        ? `/kitchen/orders/pending-confirmation?canteen_id=${encodeURIComponent(activeCanteen)}`
+        : "/kitchen/orders/pending-confirmation";
+      const response = await trayApi.get(path);
+      const orders = Array.isArray(response?.data?.orders) ? response.data.orders : [];
+      if (!orders.length) {
+        pendingSection.hidden = true;
+        pendingSection.innerHTML = "";
+        return;
+      }
+      pendingSection.hidden = false;
+      pendingSection.innerHTML = `<div class="card" style="margin:14px 0;padding:16px"><h2>UPI payments awaiting confirmation (${orders.length})</h2>` +
+        orders.map((order) => {
+          const id = Number(order.id);
+          const safeId = Number.isInteger(id) && id > 0 ? String(id) : "";
+          const amount = (Number(order.total_paise || 0) / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+          const utr = order.utr_number ? ` · UTR: <code>${esc(order.utr_number)}</code>` : "";
+          const canteenInfo = order.canteen_name ? ` · ${esc(order.canteen_name)}` : "";
+          return `<div class="order-ticket" data-pending-order="${safeId}" style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">` +
+            `<div><strong>${esc(order.order_number || safeId)}</strong> · ₹${amount}${canteenInfo}` +
+            (order.customer_name ? ` · ${esc(order.customer_name)}` : "") + utr + `</div>` +
+            `<div style="display:flex;gap:8px"><button class="btn btn-primary" type="button" data-confirm-payment="${safeId}">Confirm payment</button>` +
+            `<button class="btn btn-secondary" type="button" data-reject-payment="${safeId}">Reject</button></div></div>`;
+        }).join("") + `</div>`;
+    } catch (_) {}
+  }
+
+  pendingSection?.addEventListener("click", async (event) => {
+    const confirmBtn = event.target.closest("[data-confirm-payment]");
+    const rejectBtn = event.target.closest("[data-reject-payment]");
+    if (confirmBtn) {
+      const id = confirmBtn.dataset.confirmPayment;
+      confirmBtn.disabled = true;
+      try {
+        await trayApi.post(`/kitchen/orders/${id}/confirm-payment`, {});
+        trayNotify("UPI payment confirmed.");
+        await Promise.all([load(), loadPendingConfirmations()]);
+      } catch (error) {
+        confirmBtn.disabled = false;
+        trayNotify(errorMessage(error));
+      }
+    } else if (rejectBtn) {
+      const id = rejectBtn.dataset.rejectPayment;
+      const reason = window.prompt("Reason for rejecting this UPI payment claim:", "UTR not found in bank statement");
+      if (reason === null) return;
+      rejectBtn.disabled = true;
+      try {
+        await trayApi.post(`/kitchen/orders/${id}/reject-payment`, { reason: reason.trim() || "Payment not received" });
+        trayNotify("UPI payment rejected.");
+        await Promise.all([load(), loadPendingConfirmations()]);
+      } catch (error) {
+        rejectBtn.disabled = false;
+        trayNotify(errorMessage(error));
+      }
+    }
+  });
+
   document.getElementById("logout").addEventListener("click", async () => {
     const button = document.getElementById("logout");
     button.disabled = true;
@@ -150,9 +280,16 @@
     }
   });
 
-  load();
   if (!demoMode) {
-    const poll = setInterval(load, 15000);
+    trayAuth.currentUser().then((res) => {
+      const staffNameEl = document.getElementById("staff-name");
+      if (staffNameEl && res?.data?.name) staffNameEl.textContent = res.data.name;
+    }).catch(() => {});
+  }
+  load();
+  loadPendingConfirmations();
+  if (!demoMode) {
+    const poll = setInterval(() => { load(); loadPendingConfirmations(); }, 15000);
     window.addEventListener("pagehide", () => clearInterval(poll));
   }
 })();

@@ -32,11 +32,8 @@ services:
           type: keyvalue
           name: trayup-ratelimit
           property: connectionString
-      # Required in production. The app refuses to start without the canteen location.
-      - key: CANTEEN_LATITUDE
-        sync: false
-      - key: CANTEEN_LONGITUDE
-        sync: false
+      - key: PUBLIC_BASE_URL
+        value: https://trayup-mashad-api.onrender.com
       - key: MENU_IMAGE_ALLOWED_HOSTS
         value: images.unsplash.com
       - key: CSP_REPORT_ONLY
@@ -56,6 +53,10 @@ services:
       - key: RAZORPAY_KEY_SECRET
         sync: false
       - key: RAZORPAY_WEBHOOK_SECRET
+        sync: false
+      - key: UPI_VPA
+        sync: false
+      - key: CANTEEN_2_UPI_VPA
         sync: false
       # Email for password-recovery codes. Production refuses MAIL_BACKEND=console or memory.
       - key: MAIL_BACKEND

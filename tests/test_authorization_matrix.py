@@ -48,6 +48,7 @@ MATRIX = [
     ("GET", "/static/<path:filename>", PUBLIC),
     ("GET", "/api/health", PUBLIC),
     ("GET", "/api/csrf-token", PUBLIC),
+    ("GET", "/api/pickup/status", PUBLIC),
     ("GET", "/api/menu", PUBLIC),
     ("GET", "/api/menu/popular", PUBLIC),  # paid-unit counts only; no student or revenue data
     ("GET", "/api/menu/<int:item_id>", PUBLIC),
@@ -59,11 +60,11 @@ MATRIX = [
     ("POST", "/api/recovery/code", PUBLIC),
     ("POST", "/api/recovery/request", PUBLIC),
     ("GET", "/api/canteen/status", PUBLIC),
+    ("GET", "/api/canteen/pickup-slots", PUBLIC),
     ("POST", "/api/auth/login", PUBLIC),
     ("POST", "/api/auth/register", PUBLIC),
     ("POST", "/api/payments/webhook", PUBLIC),  # protected by Razorpay's signature, not by login
     ("POST", "/api/payments/webhook/phonepe", PUBLIC),  # protected by PhonePe's signature
-    ("GET", "/api/presence/settings", PUBLIC),
     # Any logged-in user
     ("GET", "/api/auth/me", AUTH),
     ("POST", "/api/auth/logout", AUTH),
@@ -85,10 +86,10 @@ MATRIX = [
     ("POST", "/api/payments/verify", STUDENT_ONLY),
     ("GET", "/api/payments/methods", STUDENT_ONLY),
     ("GET", "/api/payments/<int:order_id>/upi-qr.svg", STUDENT_ONLY),
+    ("GET", "/api/payments/<int:order_id>/status", STUDENT_ONLY),
     ("POST", "/api/payments/upi/initiate", STUDENT_ONLY),
     ("POST", "/api/payments/upi/submit-claim", STUDENT_ONLY),
     ("POST", "/api/payments/sandbox/complete", STUDENT_ONLY),
-    ("POST", "/api/presence/verify", STUDENT_ONLY),
     # Kitchen staff and admins
     ("GET", "/api/kitchen/orders", KITCHEN_AND_ADMIN),
     ("PATCH", "/api/kitchen/orders/<int:order_id>/status", KITCHEN_AND_ADMIN),
@@ -97,8 +98,6 @@ MATRIX = [
     ("GET", "/api/kitchen/orders/pending-confirmation", KITCHEN_AND_ADMIN),
     ("POST", "/api/kitchen/orders/<int:order_id>/confirm-payment", KITCHEN_AND_ADMIN),
     ("POST", "/api/kitchen/orders/<int:order_id>/reject-payment", KITCHEN_AND_ADMIN),
-    ("GET", "/api/presence/display-code", KITCHEN_AND_ADMIN),
-    ("POST", "/api/presence/revoke", KITCHEN_AND_ADMIN),
     # Admins only
     ("GET", "/api/admin/staff", ADMIN_ONLY),
     ("POST", "/api/admin/staff", ADMIN_ONLY),

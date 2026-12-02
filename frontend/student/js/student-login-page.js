@@ -267,6 +267,13 @@
         msg.textContent = 'This is a staff account. Use the staff sign-in page.';
         return;
       }
+      if (window.trayStorage) {
+        trayStorage.set('trayup-user', response.data);
+        trayStorage.set('trayup-student-profile', {
+          name: response.data.name,
+          phone: response.data.mobile_number || id.value
+        });
+      }
       msg.textContent = 'Signed in as ' + response.data.name + '.';
       pass.value = '';
       const returnPages = { 'checkout.html': './checkout.html', 'cart.html': './cart.html' };
@@ -288,22 +295,19 @@
   const BTN=t=>`<button class="btn-primary" type="submit"><span class="t">${t}</span><span class="sp"></span></button>`;
   const TA=(id,l,p)=>`<label class="field" for="${id}">${l}<textarea id="${id}" placeholder="${p}" maxlength="1000"></textarea><span class="hint" id="h-${id}"></span></label>`;
   card.insertAdjacentHTML('beforeend',`
-  <div class="view" id="v-forgot"><form id="f-forgot" novalidate><h1 class="sm">Forgot password?</h1><p class="sub">We’ll send a 6-digit code to your registered mobile number.</p>
-   ${F('fg-id','Mobile number','Enter your registered mobile number','tel')}${BTN('Continue')}<p class="msg" id="fg-msg" role="alert"></p>
-   <p class="foot"><a href="#" data-view="v-login">Back to Login</a></p><p class="foot" style="margin-top:8px"><a href="#" data-view="v-alt">Can’t access your registered mobile number?</a></p></form></div>
+  <div class="view" id="v-forgot"><form id="f-forgot" novalidate><h1 class="sm">Forgot password?</h1><p class="sub">We’ll send a 6-digit code to your registered email address.</p>
+   ${F('fg-id','Email or mobile number','Enter your registered email or mobile number','text')}${BTN('Continue')}<p class="msg" id="fg-msg" role="alert"></p>
+   <p class="foot"><a href="#" data-view="v-login">Back to Login</a></p><p class="foot" style="margin-top:8px"><a href="#" data-view="v-alt">Can’t access your registered email?</a></p></form></div>
   <div class="view" id="v-newpw"><form id="f-newpw" novalidate><h1 class="sm">Set a new password.</h1><p class="sub">Choose one you haven’t used before.</p>
    ${F('np1','New password','At least 8 characters','password',1)}${F('np2','Confirm new password','Re-enter your password','password',1)}
    <ul class="rq" id="rq"><li data-r="len">At least 8 characters</li><li data-r="l">A letter</li><li data-r="n">A number</li><li data-r="m">Both passwords match</li></ul>${BTN('Reset password')}<p class="msg" id="np-msg" role="alert"></p></form></div>
   <div class="view" id="v-alt"><button class="back" type="button" data-view="v-forgot">← Back</button><h1 class="sm">Recover your account.</h1><p class="sub">Choose how you’d like to prove it’s you.</p>
    <button class="oc" data-view="v-code">Use a backup recovery code<small>One-time code you saved earlier</small></button>
-   <button class="oc" data-view="v-device">Recover through a trusted device<small>Use a device where you’re already signed in</small></button>
    <button class="oc" data-view="v-support">Contact support<small>Send a recovery request for manual review</small></button></div>
   <div class="view" id="v-code"><form id="f-code" novalidate><button class="back" type="button" data-view="v-alt">← Back</button><h1 class="sm">Backup code.</h1><p class="sub">Each code works only once.</p>
-   ${F('rc-id','Mobile number','Enter your registered mobile number','tel')}${F('rc-code','Recovery code','Enter your recovery code')}${BTN('Continue')}<p class="msg" id="rc-msg" role="alert"></p></form></div>
-  <div class="view" id="v-device"><button class="back" type="button" data-view="v-alt">← Back</button><h1 class="sm">Trusted device.</h1>
-   <p class="sub">Open the app on a device where you’re already signed in, go to Settings → Security → Change password, and confirm with your current password plus a fresh verification code. We never trust a device from a browser cookie alone.</p></div>
+   ${F('rc-id','Email or mobile number','Enter your registered email or mobile number','text')}${F('rc-code','Recovery code','Enter your recovery code')}${BTN('Continue')}<p class="msg" id="rc-msg" role="alert"></p></form></div>
   <div class="view" id="v-support"><form id="f-support" novalidate><button class="back" type="button" data-view="v-alt">← Back</button><h1 class="sm">Contact support.</h1><p class="sub">Submitting this doesn’t change your account. We verify ownership first.</p>
-   ${F('sp-name','Full name','Your full name')}${F('sp-id','Registered mobile number','Enter your registered mobile number','tel')}${F('sp-mail','Contact email for updates','Where we can reach you')}
+   ${F('sp-name','Full name','Your full name')}${F('sp-id','Registered email or mobile number','Enter your registered email or mobile number','text')}${F('sp-mail','Contact email for updates','Where we can reach you')}
    ${F('sp-created','Approx. account creation date','e.g. March 2025')}${F('sp-last','Approx. last successful login','e.g. last month')}${TA('sp-reason','Why did you lose access?','Tell us what happened')}${TA('sp-extra','Anything else that can help (optional)','Devices used, past payments, etc.')}
    <p class="warn">Never share your password, OTP, UPI PIN or banking details.</p>${BTN('Submit request')}<p class="msg" id="sp-msg" role="alert"></p></form></div>`);
   const $$ = q => [...document.querySelectorAll(q)];
@@ -313,15 +317,25 @@
   const CONTACT_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
   const post = async (url, body) => {
-    try { const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify(body) });
-      const j = await r.json().catch(() => ({})); return r.ok ? { ok: true, ...j } : { error: j.error || 'Something went wrong. Please try again.' };
-    } catch (e) { return { error: 'Can’t reach the server. Check your connection.' }; } };
+    try {
+      const path = url.startsWith('/api/') ? url.slice(4) : url;
+      const j = await trayApi.post(path, body);
+      return { ok: true, ...j, ...(j?.data || {}) };
+    } catch (e) {
+      if (typeof e?.status !== 'number') return { error: 'Can’t reach the server. Check your connection.' };
+      return { error: e.message || 'Something went wrong. Please try again.' };
+    }
+  };
 
   function parseMobile(v) { v = v.trim();
     if (!/^\+?[()\d\s-]+$/.test(v)) return null;
     let d = v.replace(/\D/g, ''); if (d.length === 12 && d.startsWith('91')) d = d.slice(2); if (d.length === 11 && d[0] === '0') d = d.slice(1);
     return /^[6-9]\d{9}$/.test(d) ? { type: 'mobile', value: '+91' + d } : null; }
-  function parseId(v) { return parseMobile(v); }
+  function parseId(v) {
+    const value = v.trim();
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value)) return { type: 'email', value: value.toLowerCase() };
+    return parseMobile(value);
+  }
   const EYE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
   $$('.eye[data-for]').forEach(b => { b.innerHTML = EYE; b.addEventListener('click', () => { const i = $('#' + b.dataset.for), sh = i.type === 'password';
     i.type = sh ? 'text' : 'password'; b.setAttribute('aria-pressed', sh); b.setAttribute('aria-label', sh ? 'Hide password' : 'Show password'); }); });
@@ -378,7 +392,7 @@
 
   // Forgot password
   E('f-forgot').addEventListener('submit', async e => { e.preventDefault(); if (busy) return; const m = E('fg-msg'); m.textContent = '';
-    const id = parseId(E('fg-id').value); if (!id) { m.textContent = 'Enter a valid mobile number.'; return shake('f-forgot'); }
+    const id = parseId(E('fg-id').value); if (!id) { m.textContent = 'Enter a valid email address or mobile number.'; return shake('f-forgot'); }
     const b = E('f-forgot').querySelector('.btn-primary'); busy = true; load(b, true);
     const r = await post('/api/forgot/start', { identifier: id.value }); busy = false; load(b, false);
     if (r.error) { m.textContent = r.error; return; } startVerify('forgot', id); });

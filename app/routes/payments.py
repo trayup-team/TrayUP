@@ -18,6 +18,7 @@ from app.services.payment_service import (
 )
 from app.services.upi_payment_service import (
     available_payment_methods,
+    check_phonepe_order_status,
     payment_methods,
     phonepe_webhook,
     start_upi_payment,
@@ -177,6 +178,23 @@ def complete_sandbox_payment_route():
     ))
     db.session.commit()
     return success_response("Sandbox payment completed", {
+        "payment_status": order.payment_status,
+        "order_status": order.order_status,
+    })
+
+
+@payments_bp.get("/<int:order_id>/status")
+@login_required
+@roles_required(UserRole.STUDENT)
+def payment_status_route(order_id):
+    order = Order.query.filter_by(id=order_id, student_id=current_user.id).first()
+    if order is None:
+        return error_response("ORDER_NOT_FOUND", "Order not found.", 404)
+    if order.payment_status != PaymentStatus.PAID:
+        order = check_phonepe_order_status(order)
+    return success_response("Payment status retrieved", {
+        "order_id": order.id,
+        "order_number": order.order_number,
         "payment_status": order.payment_status,
         "order_status": order.order_status,
     })

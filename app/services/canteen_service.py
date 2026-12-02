@@ -1,3 +1,4 @@
+import os
 import re
 from datetime import time
 
@@ -12,11 +13,34 @@ NAME_MAX_LENGTH_DETAILS = 120
 HOURS_PATTERN = re.compile(r"^([01]\d|2[0-3]):([0-5]\d)$")
 DETAIL_FIELDS = frozenset({
     "canteen_name", "name", "opens_at", "closes_at", "is_accepting_orders", "closed_message",
-    "payment_provider", "merchant_display_name", "upi_vpa", "cash_enabled", "cash_max_order_paise",
+    "payment_provider", "merchant_display_name", "upi_vpa",
+    "second_canteen_enabled", "second_canteen_name", "second_merchant_display_name", "second_upi_vpa",
+    "cash_enabled", "cash_max_order_paise",
 })
+VALID_CANTEEN_IDS = frozenset({"canteen_1", "canteen_2"})
 DEFAULT_NAME = "TrayUP Canteen"
+DEFAULT_SECOND_NAME = "TrayUP Canteen 2"
 DEFAULT_OPENS = time(8, 0)
 DEFAULT_CLOSES = time(18, 0)
+
+
+def canteen_display_name(canteen_id):
+    cid = (canteen_id or "canteen_1").strip()
+    settings = db.session.get(CanteenSettings, SINGLETON_ID)
+    if cid == "canteen_2":
+        return (settings.second_canteen_name if settings and settings.second_canteen_name else DEFAULT_SECOND_NAME)
+    return (settings.canteen_name if settings and settings.canteen_name else DEFAULT_NAME)
+
+
+def get_public_canteens():
+    settings = db.session.get(CanteenSettings, SINGLETON_ID)
+    first_name = settings.canteen_name if settings and settings.canteen_name else DEFAULT_NAME
+    second_enabled = settings.second_canteen_enabled if settings is not None else True
+    second_name = settings.second_canteen_name if settings and settings.second_canteen_name else DEFAULT_SECOND_NAME
+    outlets = [{"id": "canteen_1", "name": first_name, "enabled": True}]
+    if second_enabled:
+        outlets.append({"id": "canteen_2", "name": second_name, "enabled": True})
+    return outlets
 
 
 def get_status():
@@ -73,6 +97,12 @@ def _parse_hours(raw, field, errors):
 
 def get_settings():
     settings = db.session.get(CanteenSettings, SINGLETON_ID)
+    db_vpa = settings.upi_vpa if settings else None
+    env_vpa = os.getenv("UPI_VPA", "").strip()
+    effective_vpa = env_vpa if (not db_vpa or db_vpa == "canteen@ybl") and env_vpa else db_vpa
+    db_vpa_2 = settings.second_upi_vpa if settings else None
+    env_vpa_2 = os.getenv("CANTEEN_2_UPI_VPA", "").strip()
+    effective_vpa_2 = env_vpa_2 if not db_vpa_2 and env_vpa_2 else db_vpa_2
     return {
         **get_status(),
         "closed_message": settings.closed_message if settings else None,
@@ -82,7 +112,11 @@ def get_settings():
         "closes_at": _format_time(settings.closes_at) if settings else "18:00",
         "payment_provider": settings.payment_provider if settings else "sandbox",
         "merchant_display_name": settings.merchant_display_name if settings else DEFAULT_NAME,
-        "upi_vpa": settings.upi_vpa if settings else None,
+        "upi_vpa": effective_vpa,
+        "second_canteen_enabled": settings.second_canteen_enabled if settings is not None else True,
+        "second_canteen_name": settings.second_canteen_name if settings else DEFAULT_SECOND_NAME,
+        "second_merchant_display_name": settings.second_merchant_display_name if settings else DEFAULT_SECOND_NAME,
+        "second_upi_vpa": effective_vpa_2,
         "cash_enabled": settings.cash_enabled if settings else False,
         "cash_max_order_paise": settings.cash_max_order_paise if settings else 15000,
     }
@@ -147,8 +181,8 @@ def update_details(data):
     payment_provider = current.payment_provider if current else "sandbox"
     if "payment_provider" in data:
         value = data["payment_provider"]
-        if value not in {"sandbox", "upi", "phonepe"}:
-            errors["payment_provider"] = "Choose sandbox, upi or phonepe."
+        if value not in {"sandbox", "upi", "phonepe", "razorpay"}:
+            errors["payment_provider"] = "Choose sandbox, upi, phonepe or razorpay."
         else:
             payment_provider = value
     merchant_display_name = current.merchant_display_name if current else DEFAULT_NAME
@@ -170,6 +204,41 @@ def update_details(data):
             errors["upi_vpa"] = "Enter a valid UPI address."
         else:
             upi_vpa = value.strip() if isinstance(value, str) else None
+    second_canteen_enabled = current.second_canteen_enabled if current is not None else True
+    if "second_canteen_enabled" in data:
+        if not isinstance(data["second_canteen_enabled"], bool):
+            errors["second_canteen_enabled"] = "Must be true or false."
+        else:
+            second_canteen_enabled = data["second_canteen_enabled"]
+    second_canteen_name = current.second_canteen_name if current else DEFAULT_SECOND_NAME
+    if "second_canteen_name" in data:
+        raw_second = data["second_canteen_name"]
+        cleaned_second = " ".join(raw_second.split()) if isinstance(raw_second, str) else ""
+        if not cleaned_second:
+            errors["second_canteen_name"] = "Must be a name of at least one character."
+        elif len(cleaned_second) > NAME_MAX_LENGTH_DETAILS:
+            errors["second_canteen_name"] = f"Must be at most {NAME_MAX_LENGTH_DETAILS} characters."
+        else:
+            second_canteen_name = cleaned_second
+    second_merchant_display_name = current.second_merchant_display_name if current else DEFAULT_SECOND_NAME
+    if "second_merchant_display_name" in data:
+        raw_m2 = data["second_merchant_display_name"]
+        cleaned_m2 = " ".join(raw_m2.split()) if isinstance(raw_m2, str) else ""
+        if not cleaned_m2:
+            errors["second_merchant_display_name"] = "Must be a non-empty name."
+        elif len(cleaned_m2) > 100:
+            errors["second_merchant_display_name"] = "Must be at most 100 characters."
+        else:
+            second_merchant_display_name = cleaned_m2
+    second_upi_vpa = current.second_upi_vpa if current else None
+    if "second_upi_vpa" in data:
+        val2 = data["second_upi_vpa"]
+        if val2 is not None and (
+            not isinstance(val2, str) or not val2.strip() or "@" not in val2 or len(val2) > 100
+        ):
+            errors["second_upi_vpa"] = "Enter a valid UPI address."
+        else:
+            second_upi_vpa = val2.strip() if isinstance(val2, str) else None
     cash_enabled = current.cash_enabled if current else False
     if "cash_enabled" in data:
         if not isinstance(data["cash_enabled"], bool):
@@ -194,6 +263,10 @@ def update_details(data):
     current.payment_provider = payment_provider
     current.merchant_display_name = merchant_display_name
     current.upi_vpa = upi_vpa
+    current.second_canteen_enabled = second_canteen_enabled
+    current.second_canteen_name = second_canteen_name
+    current.second_merchant_display_name = second_merchant_display_name
+    current.second_upi_vpa = second_upi_vpa
     current.cash_enabled = cash_enabled
     current.cash_max_order_paise = cash_max_order_paise
     db.session.commit()

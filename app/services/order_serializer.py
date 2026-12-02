@@ -1,3 +1,11 @@
+from app.models.order import PaymentStatus
+from app.models.order_status_history import OrderStatusHistory
+from app.services.canteen_service import canteen_display_name
+from app.services.collection_service import build_receipt_token
+from app.services.pickup_slot_service import extract_slot_and_instructions
+from app.services.upi_service import render_token_qr_svg
+
+
 def serialize_order_item(item):
     return {
         "menu_item_id": item.menu_item_id,
@@ -8,12 +16,57 @@ def serialize_order_item(item):
     }
 
 
-def serialize_order(order, raw_token=None):
+def _status_timestamps(order):
+    timestamps = {
+        "paid_at": None,
+        "preparing_at": None,
+        "ready_at": None,
+        "collected_at": None,
+        "delivered_at": None,
+    }
+    order_id = getattr(order, "id", None)
+    if not order_id:
+        return timestamps
+    try:
+        rows = (
+            OrderStatusHistory.query.filter_by(order_id=order_id)
+            .order_by(OrderStatusHistory.changed_at.asc(), OrderStatusHistory.id.asc())
+            .all()
+        )
+        for row in rows:
+            if not row.changed_at:
+                continue
+            iso = row.changed_at.isoformat()
+            if row.new_status == "received":
+                timestamps["paid_at"] = iso
+            elif row.new_status == "preparing":
+                timestamps["preparing_at"] = iso
+            elif row.new_status == "ready":
+                timestamps["ready_at"] = iso
+            elif row.new_status == "collected":
+                timestamps["collected_at"] = iso
+                timestamps["delivered_at"] = iso
+    except Exception:
+        return timestamps
+    return timestamps
+
+
+def serialize_order(order, raw_token=None, include_qr_svg=False):
+    pickup_slot, clean_instructions = extract_slot_and_instructions(order.instructions)
+    timestamps = _status_timestamps(order)
+    is_paid = order.payment_status == PaymentStatus.PAID
+    receipt_token = build_receipt_token(order) if is_paid else None
+
+    canteen_id = getattr(order, "canteen_id", "canteen_1") or "canteen_1"
     data = {
         "id": order.id,
         "order_number": order.order_number,
+        "canteen_id": canteen_id,
+        "canteen_name": canteen_display_name(canteen_id),
         "order_status": order.order_status,
         "payment_status": order.payment_status,
+        "payment_method": getattr(order, "payment_method", None),
+        "utr_number": getattr(order, "utr_number", None),
         "subtotal_paise": order.subtotal_paise,
         "discount_paise": order.discount_paise,
         "tax_paise": order.tax_paise,
@@ -21,10 +74,20 @@ def serialize_order(order, raw_token=None):
         "items": [serialize_order_item(item) for item in order.items],
         "customer_name": order.customer_name,
         "customer_phone": order.customer_phone,
-        "instructions": order.instructions,
+        "instructions": clean_instructions,
+        "pickup_slot": pickup_slot,
+        "pickup_at": order.pickup_session_at.isoformat() if order.pickup_session_at else None,
+        "receipt_token": receipt_token,
         "created_at": order.created_at.isoformat(),
         "updated_at": order.updated_at.isoformat(),
+        **timestamps,
     }
+
+    if include_qr_svg and receipt_token:
+        try:
+            data["receipt_qr_svg"] = render_token_qr_svg(receipt_token)
+        except Exception:
+            data["receipt_qr_svg"] = None
 
     # The raw token is returned only when the order is first created.
     if raw_token is not None:

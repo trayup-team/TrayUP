@@ -19,7 +19,6 @@ from app.routes.frontend import frontend_bp
 from app.routes.kitchen import kitchen_bp
 from app.routes.orders import orders_bp
 from app.routes.payments import payments_bp
-from app.routes.presence import presence_bp
 from app.routes.public import public_bp
 from app.routes.recovery import recovery_bp
 from app.routes.reports import reports_bp
@@ -83,8 +82,7 @@ def create_app(config_name="production"):
                 "Refusing to start with an unsafe production configuration:\n- " + "\n- ".join(problems)
             )
 
-    # Presence-verification settings (canteen coordinates, https public URL, TTL bounds).
-    # Production must fail closed here; the same range checks apply in every environment.
+    # Runtime settings validation (e.g. https public URL in production).
     validate_runtime_settings(app.config, config_name)
 
     frontend_policy = build_frontend_policy(
@@ -172,7 +170,6 @@ def create_app(config_name="production"):
     app.register_blueprint(admin_orders_bp)
     app.register_blueprint(kitchen_bp)
     app.register_blueprint(payments_bp)
-    app.register_blueprint(presence_bp)
     app.register_blueprint(admin_refunds_bp)
     app.register_blueprint(admin_staff_bp)
     app.register_blueprint(admin_management_bp)

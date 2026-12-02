@@ -9,30 +9,50 @@ const spring=x=>x<=0?0:1-Math.exp(-6*x)*Math.cos(16*x);
 const h1=$('#h1');
 ['ORDER PLACED','SUCCESSFULLY!'].forEach((w,li)=>{const ln=document.createElement('span');ln.className='ln';
  [...w].forEach((ch,i)=>{const s=document.createElement('span');s.className='l';s.textContent=ch;s.style.setProperty('--i',i+li*8);ln.appendChild(s)});h1.appendChild(ln)});
-const QS=new URLSearchParams(location.search),ORDER=QS.get('receipt')||'SO-'+(100000+Math.floor(Math.random()*899999));
+const QS=new URLSearchParams(location.search);
+let ORDER=QS.get('receipt')||'Unavailable';
 const ORDER_ID=Number(QS.get('order_id'));
-$('#copy').textContent=ORDER;
-$('#copy').onclick=()=>{try{navigator.clipboard.writeText(ORDER)}catch(e){}$('#copied').textContent='Copied';setTimeout(()=>$('#copied').textContent='Tap to copy',1800)};
+const receipt=$('#receipt'),trackLink=$('#track-link'),continueLink=$('#continue-link');
+receipt.textContent=ORDER;
+receipt.onclick=()=>{try{navigator.clipboard.writeText(ORDER)}catch(e){}$('#copied').textContent='Copied';setTimeout(()=>$('#copied').textContent='Tap to copy',1800)};
+trackLink.setAttribute('href',Number.isInteger(ORDER_ID)&&ORDER_ID>0?`./tracking.html?order_id=${ORDER_ID}`:'./tracking.html');
+continueLink.setAttribute('href','../index.html');
+if(Number.isInteger(ORDER_ID)&&ORDER_ID>0){
+ trayApi.get(`/orders/${ORDER_ID}`).then(response=>{
+  const order=response?.data;
+  if(!order||Number(order.id)!==ORDER_ID)throw new Error('Order details were unavailable.');
+  ORDER=order.order_number||ORDER;receipt.textContent=ORDER;
+  const lines=Array.isArray(order.items)?order.items:[];
+  $('#order-summary').textContent=lines.length?lines.map(x=>`${Number(x.quantity)||1} × ${x.item_name||'Food item'}`).join(', '):'Order details unavailable';
+  const status=String(order.order_status||'').toLowerCase();
+  const payment=String(order.payment_status||'pending').toLowerCase();
+  const paid=['paid','captured','completed','success'].includes(payment);
+  const progress=status==='collected'?3:status==='ready'?3:status==='preparing'?2:paid?1:0;
+  setStep(progress);
+  $('#pickup-status').textContent=`${status.replaceAll('_',' ')||'Status unavailable'} · Payment ${payment.replaceAll('_',' ')}`;
+ }).catch(error=>{$('#pickup-status').textContent=error.status===401?'Sign in to view this order.':'Could not load order details.'});
+}else{
+ $('#order-summary').textContent='Order details unavailable';
+ $('#pickup-status').textContent='Open My Orders to check your order.';
+}
 const IC=['<path d="M5 12.5l4.2 4.2L19 7"/>','<path d="M3 18h18M5 18a7 7 0 0114 0M12 8V6"/>','<circle cx="6" cy="17" r="2.8"/><circle cx="18" cy="17" r="2.8"/><path d="M6 17h5l3-7h3M9 10h3"/>','<path d="M4 11l8-7 8 7v9H4zM10 20v-5h4v5"/>'];
-const NM=['Order confirmed','Preparing','Out for delivery','Delivered'];
-const MSG=['Order confirmed. The kitchen has your ticket.','Our chefs are plating your meal.','Your rider is on the way, about 18 minutes out.','Delivered. Enjoy your meal.'];
+const NM=['Order placed','Payment confirmed','Preparing','Ready for pickup'];
+const MSG=['Your order has been placed.','Payment has been confirmed.','The canteen is preparing your order.','Your order is ready for pickup.'];
 $('#steps').innerHTML=NM.map((n,i)=>`<div class="st"><div class="ic"><svg viewBox="0 0 24 24">${IC[i]}</svg></div>${n}</div>`).join('');
 const stEls=[...document.querySelectorAll('.st')];
 function setStep(n){stEls.forEach((e,i)=>{e.classList.toggle('done',i<=n);e.classList.toggle('now',i===n&&n<3)});
  $('#fill').style.width=(n<0?0:n/3*100)+'%';$('#status').textContent=n<0?'':MSG[n]}
-const timers=[];const later=(f,ms)=>timers.push(setTimeout(f,ms));
 let tt;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)}
 document.querySelectorAll('.btn').forEach(b=>b.addEventListener('click',e=>{const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2,s=document.createElement('span');
  s.className='rip';s.style.cssText=`width:${d}px;height:${d}px;left:${(e.clientX||r.left+r.width/2)-r.left-d/2}px;top:${(e.clientY||r.top+r.height/2)-r.top-d/2}px`;
  b.appendChild(s);s.onanimationend=()=>s.remove()}));
 /* Both buttons leave the page. Track opens this order on the orders page; Continue goes to the menu. */
 const goTo=(url,msg)=>{toast(msg);setTimeout(()=>{location.href=url},450)};
-$('#trackBtn').addEventListener('click',()=>goTo(Number.isInteger(ORDER_ID)&&ORDER_ID>0?`./tracking.html?order_id=${ORDER_ID}`:'./tracking.html','Opening your orders…'));
-$('#contBtn').addEventListener('click',()=>goTo('../index.html','Taking you back to the menu…'));
+trackLink.addEventListener('click',event=>{event.preventDefault();goTo(trackLink.getAttribute('href'),'Opening your orders…')});
+continueLink.addEventListener('click',event=>{event.preventDefault();goTo(continueLink.getAttribute('href'),'Taking you back to the menu…')});
 const rvs=[...document.querySelectorAll('.rv')];
 function showTitle(){h1.classList.add('on')}
-function showPanel(){rvs.forEach((e,i)=>setTimeout(()=>e.classList.add('on'),i*180));$('#hint').classList.add('on');
- later(()=>setStep(0),900);later(()=>setStep(1),5200);later(()=>setStep(2),11000)}
+function showPanel(){rvs.forEach((e,i)=>setTimeout(()=>e.classList.add('on'),i*180));$('#hint').classList.add('on')}
 
 /* ---------- Three.js scene ---------- */
 let R,S,cam,go=null,run=false;
@@ -68,7 +88,7 @@ box.add(new THREE.Mesh(new THREE.BoxGeometry(1.8,1,1.8),mChoc));
 [.3,-.3].forEach(y=>{const b=new THREE.Mesh(new THREE.BoxGeometry(1.84,.08,1.84),mGold);b.position.y=y;box.add(b)});
 const lc=document.createElement('canvas');lc.width=lc.height=256;{const g=lc.getContext('2d');g.strokeStyle='#e6bc63';g.fillStyle='#e6bc63';g.lineWidth=5;
  g.beginPath();g.arc(128,128,96,0,7);g.stroke();g.lineWidth=1.5;g.beginPath();g.arc(128,128,84,0,7);g.stroke();
- g.font='700 74px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillText('S&O',128,134)}
+ g.font='700 68px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillText('TUP',128,134)}
 const label=new THREE.Mesh(new THREE.PlaneGeometry(.78,.78),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(lc),transparent:true}));label.position.z=.905;box.add(label);
 const lid=new THREE.Group();lid.position.set(0,.5,-.9);box.add(lid);
 const lm=new THREE.Mesh(new THREE.BoxGeometry(1.9,.14,1.9),mChoc);lm.position.set(0,.07,.95);lid.add(lm);
@@ -131,12 +151,12 @@ new ResizeObserver(resize).observe(stage);resize();
 
 /* ---------- Exploded burger: layers, labels, info card ---------- */
 const DATA=[
-['Bottom Bun','Butter-toasted brioche heel. Toasted on the flat top so it holds the juices without going soggy.',[['Bread','Potato brioche'],['Finish','Clarified butter'],['Role','Foundation']]],
-['Wagyu Patty','Hand-formed smoked wagyu, seared hard for a caramelised crust, then finished over oak smoke.',[['Cut','Wagyu chuck and brisket'],['Weight','180 g'],['Cook','Medium']]],
+['Bottom Bun','Butter-toasted brioche heel. Toasted on the flat top so it holds the sauces without going soggy.',[['Bread','Potato brioche'],['Finish','Clarified butter'],['Role','Foundation']]],
+['Crisp Veg Patty','Spiced potato, green peas and herb patty, seared golden for a crunchy crust.',[['Base','Potato & peas'],['Weight','150 g'],['Style','Campus favourite']]],
 ['Aged Cheddar','Slow-melted under a steam dome so it drapes over the patty and binds the layers together.',[['Age','18 months'],['Flavour','Nutty and sharp'],['Role','Richness']]],
 ['Butterhead Lettuce','Crisp and cold, a fresh contrast to the warm patty and a barrier that protects the bun.',[['Source','Local farm'],['Served','Chilled'],['Role','Crunch']]],
 ['Vine Tomato','A thick slice seasoned with flaky salt, adding sweetness and the acidity that lifts the richness.',[['Cut','6 mm slice'],['Seasoning','Sea salt'],['Role','Acidity']]],
-['Sesame Brioche Bun','Glazed with egg wash and topped with toasted sesame for aroma, shine and a gentle crown.',[['Topping','Toasted sesame'],['Glaze','Egg wash'],['Role','Crown']]]];
+['Sesame Brioche Bun','Glazed and topped with toasted sesame for aroma, shine and a gentle crown.',[['Topping','Toasted sesame'],['Finish','Golden glaze'],['Role','Crown']]]];
 const EX=[-.55,-.2,.15,.5,.85,1.35],C=[.12,.16,.32,.38,.47,.85];
 const seeds=bi.children.filter(o=>o.material===mSes);
 const LAY=[[bb],[patty],[cheese],[lettuce],[tom],[tb,...seeds]].map((a,i)=>{const g=new THREE.Group();g.userData.i=i;bi.add(g);a.forEach(o=>g.add(o));return{g,s:0,r:0}});
@@ -194,7 +214,7 @@ function lay(dt){
 
 /* timeline */
 let t0,st,last;
-go=function(){timers.splice(0).forEach(clearTimeout);h1.classList.remove('on');rvs.forEach(e=>e.classList.remove('on'));$('#hint').classList.remove('on');setStep(-1);
+go=function(){h1.classList.remove('on');rvs.forEach(e=>e.classList.remove('on'));$('#hint').classList.remove('on');setStep(-1);
  $('#veil').classList.add('off');run=true;
  st={y:7,vy:0,landed:false,landT:0,sq:0,lid:null,burst:false,title:false,panel:false,spin:0,time:0};
  for(let i=0;i<CN;i++)cl[i]=0;slife.fill(0);t0=performance.now();last=t0};
@@ -282,11 +302,11 @@ function frame(now){if(fired)return;const T=(now-it0)/1000*isp,Ti=2.5,E=Ti+.13+1
   const sc=Math.max(.001,spring(kk));ix.save();ix.translate(cx,cy);ix.scale(sc,sc);ix.translate(-cx,-cy);
   ix.shadowColor='rgba(230,188,99,.9)';ix.shadowBlur=36;ix.fillStyle='#2b1710';ix.beginPath();ix.arc(cx,cy,IR,0,6.283);ix.fill();
   ix.strokeStyle='#e6bc63';ix.lineWidth=IR*.06;ix.stroke();ix.shadowBlur=18;ix.lineWidth=IR*.17;ix.lineCap=ix.lineJoin='round';tick(cx,cy,IR*1.15,eo3(kk/.35));ix.stroke();ix.restore();
-  const ta=clamp((kk-.6)/.5);if(ta>0){ix.shadowBlur=0;ix.fillStyle=`rgba(246,234,212,${ta})`;ix.font=`600 ${Math.round(IR*.3)}px 'Cormorant Garamond',serif`;ix.textAlign='center';ix.fillText('Payment received',cx,cy+IR*1.9)}
+  const ta=clamp((kk-.6)/.5);if(ta>0){ix.shadowBlur=0;  ix.fillStyle=`rgba(246,234,212,${ta})`;ix.font=`600 ${Math.round(IR*.3)}px 'Cormorant Garamond',serif`;ix.textAlign='center';ix.fillText('Order placed',cx,cy+IR*1.9)}
  }
  /* closing flash into the page */
  const fa=clamp((T-(E-.3))/.3);if(fa>0){ix.setTransform(DPR,0,0,DPR,0,0);ix.globalCompositeOperation='source-over';ix.fillStyle=`rgba(255,241,207,${fa})`;ix.fillRect(0,0,IW,IH)}}
 function finish(){if(fired)return;fired=1;cancelAnimationFrame(rid);intro.classList.add('out');if(go)go();else{showTitle();showPanel()}}
-function startIntro(){timers.splice(0).forEach(clearTimeout);run=false;h1.classList.remove('on');rvs.forEach(e=>e.classList.remove('on'));$('#hint').classList.remove('on');setStep(-1);
+function startIntro(){run=false;h1.classList.remove('on');rvs.forEach(e=>e.classList.remove('on'));$('#hint').classList.remove('on');setStep(-1);
  intro.classList.remove('out');fired=0;isz();seed();cancelAnimationFrame(rid);it0=performance.now();rid=requestAnimationFrame(frame)}
 $('#skip').onclick=finish;$('#replay').onclick=startIntro;startIntro();

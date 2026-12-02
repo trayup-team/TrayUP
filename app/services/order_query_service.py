@@ -20,6 +20,7 @@ VALID_ORDER_STATUSES = {
 
 VALID_PAYMENT_STATUSES = {
     PaymentStatus.PENDING,
+    PaymentStatus.AWAITING_CONFIRMATION,
     PaymentStatus.PAID,
     PaymentStatus.FAILED,
     PaymentStatus.REFUNDED,
