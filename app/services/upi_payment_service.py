@@ -144,6 +144,7 @@ def start_upi_payment(order_id, student_id):
         "payment_id": payment.id,
         "canteen_id": settings["canteen_id"],
         "merchant_display_name": settings["merchant_display_name"],
+        "upi_vpa": vpa,
         "payment_provider": settings["payment_provider"],
     }
 

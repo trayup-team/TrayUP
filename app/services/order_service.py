@@ -105,6 +105,8 @@ def _reuse_existing(existing, requested, fingerprint):
 def payment_window_closed(order, now=None):
     """True once an unpaid order has waited longer than ORDER_PAYMENT_EXPIRY_MINUTES."""
     now = now or utcnow()
+    if order.expires_at is not None:
+        return as_utc(order.expires_at) <= now
     minutes = current_app.config["ORDER_PAYMENT_EXPIRY_MINUTES"]
     return as_utc(order.created_at) <= now - timedelta(minutes=minutes)
 
@@ -263,6 +265,7 @@ def create_order(
         canteen_id=priced.canteen_id,
         student_id=student_id,
         idempotency_key=key,
+        expires_at=utcnow() + timedelta(minutes=current_app.config["ORDER_PAYMENT_EXPIRY_MINUTES"]),
         subtotal_paise=priced.subtotal_paise,
         discount_paise=priced.discount_paise,
         tax_paise=priced.tax_paise,

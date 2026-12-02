@@ -49,6 +49,7 @@ class Order(db.Model):
         server_default="canteen_1",
         index=True,
     )
+    expires_at = db.Column(db.DateTime(timezone=True), nullable=True, index=True)
 
     student_id = db.Column(
         db.Integer,
