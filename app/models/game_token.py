@@ -33,7 +33,7 @@ class StudentTokenWallet(db.Model):
     )
 
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     balance = db.Column(db.Integer, nullable=False, default=0, server_default="0")
     earned_today = db.Column(db.Integer, nullable=False, default=0, server_default="0")
     earned_today_date = db.Column(db.Date, nullable=False, index=True)
@@ -54,6 +54,7 @@ class GameSession(db.Model):
         ),
         db.CheckConstraint("status IN ('active', 'completed', 'expired', 'rejected')", name="ck_game_session_status"),
         db.Index("ix_game_sessions_user_status", "user_id", "status"),
+        db.Index("ix_game_sessions_status_started", "status", "started_at"),
     )
 
     id = db.Column(db.String(36), primary_key=True)

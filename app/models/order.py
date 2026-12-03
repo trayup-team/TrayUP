@@ -38,6 +38,8 @@ class Order(db.Model):
         db.CheckConstraint("discount_paise >= 0", name="ck_orders_discount_non_negative"),
         db.CheckConstraint("tax_paise >= 0", name="ck_orders_tax_non_negative"),
         db.CheckConstraint("total_paise >= 0", name="ck_orders_total_non_negative"),
+        db.Index("ix_orders_status_created", "order_status", "created_at"),
+        db.Index("ix_orders_student_created", "student_id", "created_at"),
     )
 
     id = db.Column(db.Integer, primary_key=True)
@@ -99,7 +101,7 @@ class Order(db.Model):
     # SHA-256 hash of the private tracking token. The raw token is never stored.
     tracking_token_hash = db.Column(db.String(64), unique=True, nullable=True)
 
-    created_at = db.Column(db.DateTime(timezone=True), nullable=False, default=utcnow)
+    created_at = db.Column(db.DateTime(timezone=True), nullable=False, default=utcnow, index=True)
     updated_at = db.Column(
         db.DateTime(timezone=True),
         nullable=False,

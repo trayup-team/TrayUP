@@ -1,13 +1,72 @@
 import os
 from datetime import timedelta
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from dotenv import load_dotenv
+from sqlalchemy.pool import NullPool
 
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 load_dotenv(os.path.join(BASE_DIR, ".env"))
 
 # Local development only. Production refuses this fallback.
 DEV_SECRET_KEY = "dev-only-change-me"  # nosec B105
+SUPABASE_TRANSACTION_POOLER_PORT = 6543
+STRONG_SSL_MODES = frozenset({"require", "verify-ca", "verify-full"})
+
+
+def normalize_database_url(raw_url, is_production=False):
+    """Normalize DATABASE_URL for SQLAlchemy + psycopg and enforce SSL in production."""
+    url = str(raw_url or "").strip() or "sqlite:///canteen.db"
+    if url.startswith("postgres://"):
+        url = "postgresql://" + url[len("postgres://"):]
+    if url.startswith("postgresql://"):
+        url = "postgresql+psycopg://" + url[len("postgresql://"):]
+
+    if is_production and not url.startswith("sqlite:"):
+        parts = urlsplit(url)
+        query_items = parse_qsl(parts.query, keep_blank_values=True)
+        query_map = dict(query_items)
+        if query_map.get("sslmode", "").lower() not in STRONG_SSL_MODES:
+            filtered = [(k, v) for k, v in query_items if k != "sslmode"]
+            filtered.append(("sslmode", "require"))
+            url = urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(filtered), parts.fragment))
+    return url
+
+
+def build_engine_options(database_url, is_production=False):
+    """Build SQLALCHEMY_ENGINE_OPTIONS tuned for Supabase Supavisor (6543 vs 5432)."""
+    url = str(database_url or "").strip()
+    if not url or url.startswith("sqlite:"):
+        return {}
+
+    parts = urlsplit(url)
+    query_map = dict(parse_qsl(parts.query, keep_blank_values=True))
+    connect_args = {}
+
+    if is_production and query_map.get("sslmode", "").lower() not in STRONG_SSL_MODES:
+        connect_args["sslmode"] = "require"
+    elif query_map.get("sslmode", "").lower() in STRONG_SSL_MODES:
+        connect_args["sslmode"] = query_map["sslmode"].lower()
+
+    if parts.port == SUPABASE_TRANSACTION_POOLER_PORT:
+        # Supavisor transaction pooler manages server connections externally; disable client pooling
+        # and psycopg3 server-side prepared statements to avoid DuplicatePreparedStatement errors.
+        if "+psycopg2" not in parts.scheme:
+            connect_args["prepare_threshold"] = None
+        options = {"poolclass": NullPool}
+        if connect_args:
+            options["connect_args"] = connect_args
+        return options
+
+    options = {
+        "pool_size": 5,
+        "max_overflow": 5,
+        "pool_pre_ping": True,
+        "pool_recycle": 300,
+    }
+    if connect_args:
+        options["connect_args"] = connect_args
+    return options
 
 
 def _positive_int_env(name, default):
@@ -50,14 +109,11 @@ class Config:
     MAIL_FROM = os.getenv("MAIL_FROM", "")
     MAIL_USE_TLS = os.getenv("MAIL_USE_TLS", "true").lower() == "true"
 
-    _database_url = os.getenv("DATABASE_URL", "sqlite:///canteen.db")
-    # Normalize Render's Postgres URL to SQLAlchemy's psycopg 3 driver.
-    if _database_url.startswith("postgres://"):
-        _database_url = _database_url.replace("postgres://", "postgresql+psycopg://", 1)
-    elif _database_url.startswith("postgresql://"):
-        _database_url = _database_url.replace("postgresql://", "postgresql+psycopg://", 1)
-    SQLALCHEMY_DATABASE_URI = _database_url
+    _raw_database_url = os.getenv("DATABASE_URL", "sqlite:///canteen.db")
+    SQLALCHEMY_DATABASE_URI = normalize_database_url(_raw_database_url, is_production=False)
+    SQLALCHEMY_ENGINE_OPTIONS = build_engine_options(SQLALCHEMY_DATABASE_URI, is_production=False)
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+    PUBLIC_CACHE_TTL_SECONDS = _positive_int_env("PUBLIC_CACHE_TTL_SECONDS", 45)
 
     # Bound request bodies (including webhook payloads) to reduce memory exhaustion risk.
     MAX_CONTENT_LENGTH = 1_048_576
@@ -163,6 +219,7 @@ class TestingConfig(Config):
     WTF_CSRF_ENABLED = False
     SECRET_KEY = "test-secret-key"  # nosec B105
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
+    SQLALCHEMY_ENGINE_OPTIONS = {}
     RATELIMIT_ENABLED = False
     RATELIMIT_STORAGE_URI = "memory://"
     RAZORPAY_KEY_ID = ""
@@ -183,6 +240,8 @@ class ProductionConfig(Config):
     DEBUG = False
     SESSION_COOKIE_SECURE = True
     CSP_UPGRADE_INSECURE = True
+    SQLALCHEMY_DATABASE_URI = normalize_database_url(Config._raw_database_url, is_production=True)
+    SQLALCHEMY_ENGINE_OPTIONS = build_engine_options(SQLALCHEMY_DATABASE_URI, is_production=True)
 
 
 config_map = {

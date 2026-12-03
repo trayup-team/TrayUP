@@ -20,7 +20,7 @@ services:
         value: production
       - key: SECRET_KEY
         generateValue: true
-      # External permanent free PostgreSQL (e.g. Neon). Paste connection string in Render dashboard.
+      # External permanent free PostgreSQL (Supabase Supavisor pooler port 6543 or 5432). Paste in Render dashboard.
       - key: DATABASE_URL
         sync: false
       # Keep students signed in for 1 full week (7 days = 10080 minutes idle, 168 hours absolute).

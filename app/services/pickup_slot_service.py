@@ -12,8 +12,8 @@ from datetime import datetime, time, timedelta, timezone
 from flask import current_app
 
 from app.extensions import db
-from app.models.canteen import CanteenSettings
 from app.models.order import Order, OrderStatus
+from app.services.canteen_service import get_open_hours
 from app.services.errors import OrderError
 from app.services.time_utils import utcnow
 
@@ -132,9 +132,7 @@ def assert_slot_has_capacity(pickup_slot: str | None) -> str | None:
 
 def list_pickup_slots() -> dict:
     """Return available pickup slots and their live booking counts for the canteen day."""
-    settings = db.session.get(CanteenSettings, 1)
-    opens_at = settings.opens_at if settings and settings.opens_at else time(8, 0)
-    closes_at = settings.closes_at if settings and settings.closes_at else time(18, 0)
+    _accepting, opens_at, closes_at = get_open_hours()
 
     cap = slot_capacity()
     counts = _active_slot_counts_today()

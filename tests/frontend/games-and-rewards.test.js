@@ -24,6 +24,8 @@ const load = async (opts) => {
 // Helper to run student/games.html (which uses ES modules) inside jsdom with mocked canvas & fetch.
 async function loadGamesPage({
   mode = "free",
+  rawStatic = false,
+  local = {},
   walletAttr = "",
   enabledGames = null,
   reason = "Sign in and play during canteen hours to earn TrayUP tokens.",
@@ -31,25 +33,28 @@ async function loadGamesPage({
 } = {}) {
   const pageFile = path.join(ROOT, "student/games.html");
   let html = fs.readFileSync(pageFile, "utf8");
-  const enabledJson = JSON.stringify(
-    enabledGames || ["stack_burger", "order_memory", "dino_runner", "flappy_bird", "snake_classic", "hopy_jumper"]
-  ).replace(/"/g, "&quot;");
-  const walletJson = walletAttr ? JSON.stringify(walletAttr).replace(/"/g, "&quot;") : "";
-  html = html
-    .replace(
-      'data-game-mode="__GAME_MODE__" data-game-wallet="__GAME_WALLET__"',
-      `data-game-mode="${mode}" data-game-wallet="${walletJson}" data-enabled-games="${enabledJson}"`
-    )
-    .replace(/__GAME_MODE_REASON__/g, reason);
+  if (!rawStatic) {
+    const enabledJson = JSON.stringify(
+      enabledGames || ["stack_burger", "order_memory", "dino_runner", "flappy_bird", "snake_classic", "hopy_jumper"]
+    ).replace(/"/g, "&quot;");
+    const walletJson = walletAttr ? JSON.stringify(walletAttr).replace(/"/g, "&quot;") : "";
+    html = html
+      .replace(
+        'data-game-mode="__GAME_MODE__" data-game-wallet="__GAME_WALLET__"',
+        `data-game-mode="${mode}" data-game-wallet="${walletJson}" data-enabled-games="${enabledJson}"`
+      )
+      .replace(/__GAME_MODE_REASON__/g, reason);
+  }
 
   const vc = new VirtualConsole();
   const dom = new JSDOM(html, {
-    url: "http://localhost/frontend/student/games.html",
+    url: rawStatic ? "http://localhost/games" : "http://localhost/frontend/student/games.html",
     runScripts: "outside-only",
     pretendToBeVisual: true,
     virtualConsole: vc
   });
   const win = dom.window;
+  for (const [k, v] of Object.entries(local)) win.localStorage.setItem(k, v);
   const calls = [];
 
   win.HTMLCanvasElement.prototype.getContext = () => ({
@@ -174,6 +179,36 @@ describe("student games & checkout integration", () => {
     assert.equal(p.doc.getElementById("game-stage").hidden, false);
     assert.match(p.doc.getElementById("game-stage-title").textContent, /Campus Dino Sprint/);
     assert.ok(p.doc.querySelector("[data-dino-jump]"));
+  });
+
+  test("static Vercel /games page keeps guests at 0 API calls and upgrades signed-in students to Reward Mode", async () => {
+    const guest = await loadGamesPage({ rawStatic: true });
+    assert.equal(guest.calls.length, 0);
+    assert.match(guest.doc.getElementById("game-mode-badge").textContent, /Free Play Mode/);
+    assert.doesNotMatch(guest.doc.getElementById("game-mode-reason").textContent, /__GAME_MODE_REASON__/);
+
+    const openWallet = {
+      balance: 40,
+      discount_percent: 4,
+      earned_today: 10,
+      daily_remaining: 40,
+      max_cap: 200,
+      daily_cap: 50,
+      is_open: true,
+      expires_at: null,
+      show_max_warning: false,
+      enabled_games: ["stack_burger", "order_memory", "dino_runner", "flappy_bird", "snake_classic", "hopy_jumper"]
+    };
+    const studentPage = await loadGamesPage({
+      rawStatic: true,
+      local: { "trayup-user": JSON.stringify({ id: 5, name: "Riya", role: "STUDENT" }) },
+      routes: {
+        "GET /api/games/wallet": { status: 200, body: { success: true, data: openWallet } }
+      }
+    });
+    await settle();
+    assert.equal(studentPage.calls.filter((c) => c.path === "/api/games/wallet").length, 1);
+    assert.match(studentPage.doc.getElementById("game-mode-badge").textContent, /Reward Mode/);
   });
 
   test("Reward Mode loads wallet, renders 200-token countdown when full, and loads token history on click", async () => {

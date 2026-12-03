@@ -15,10 +15,10 @@
     <a class="games-brand" href="../index.html">TrayUP</a>
     <nav aria-label="Student navigation">
       <a href="../index.html">Canteen</a>
-      <a href="./tracking.html">My Orders</a>
-      <a href="./games.html" aria-current="page">Games</a>
-      <a href="./checkout.html">Checkout</a>
-      <a href="./profile.html">Profile</a>
+      <a href="../student/tracking.html">My Orders</a>
+      <a href="../student/games.html" aria-current="page">Games</a>
+      <a href="../student/checkout.html">Checkout</a>
+      <a href="../student/profile.html">Profile</a>
     </nav>
   </header>
 
@@ -34,7 +34,7 @@
         <button id="global-sound-toggle" type="button" class="secondary-button sound-toggle-btn" aria-pressed="false">Sound: Off</button>
       </div>
     </section>
-    <p id="game-mode-reason" class="game-mode-reason" role="status" aria-live="polite">__GAME_MODE_REASON__</p>
+    <p id="game-mode-reason" class="game-mode-reason" role="status" aria-live="polite">Sign in and play during canteen hours to earn TrayUP tokens.</p>
 
     <section class="game-wallet" aria-label="Token wallet progress">
       <div class="wallet-stat">
@@ -60,7 +60,7 @@
         <strong id="wallet-countdown" class="wallet-countdown"></strong>
       </div>
       <div class="max-wallet-actions">
-        <a href="./checkout.html" class="primary-button">Redeem at Checkout</a>
+        <a href="../student/checkout.html" class="primary-button">Redeem at Checkout</a>
         <button id="ack-max-warning" type="button" class="secondary-button">Acknowledge</button>
       </div>
     </section>
@@ -194,6 +194,6 @@
 
   <script src="../shared/config.js"></script>
   <script src="../shared/api.js"></script>
-  <script type="module" src="./js/games/trayup-bridge.js"></script>
+  <script type="module" src="../student/js/games/trayup-bridge.js"></script>
 </body>
 </html>

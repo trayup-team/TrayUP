@@ -28,7 +28,7 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           SECRET_KEY: ${{ secrets.SECRET_KEY }}
         run: flask --app run expire-game-wallets
-      - name: Prune finished game sessions older than 14 days
+      - name: Prune finished game sessions older than 7 days
         env:
           FLASK_CONFIG: development
           DATABASE_URL: ${{ secrets.DATABASE_URL }}

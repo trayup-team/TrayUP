@@ -21,12 +21,47 @@
           "value": "strict-origin-when-cross-origin"
         }
       ]
+    },
+    {
+      "source": "/(css|shared|assets)/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300, stale-while-revalidate=86400"
+        }
+      ]
+    },
+    {
+      "source": "/student/js/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300, stale-while-revalidate=86400"
+        }
+      ]
     }
+  ],
+  "redirects": [
+    { "source": "/home", "destination": "/", "statusCode": 307 },
+    { "source": "/menu", "destination": "/", "statusCode": 307 },
+    { "source": "/orders", "destination": "/student/tracking.html", "statusCode": 307 },
+    { "source": "/cart", "destination": "/student/cart.html", "statusCode": 307 },
+    { "source": "/checkout", "destination": "/student/checkout.html", "statusCode": 307 },
+    { "source": "/login", "destination": "/student/login.html", "statusCode": 307 },
+    { "source": "/profile", "destination": "/student/profile.html", "statusCode": 307 },
+    { "source": "/admin", "destination": "/admin/dashboard.html", "statusCode": 307 },
+    { "source": "/admin/rewards", "destination": "/admin/rewards.html", "statusCode": 307 },
+    { "source": "/kitchen", "destination": "/kitchen/dashboard.html", "statusCode": 307 },
+    { "source": "/scanner", "destination": "/kitchen/scanner.html", "statusCode": 307 }
   ],
   "rewrites": [
     {
-      "source": "/student/games.html",
-      "destination": "https://trayup-mashad-api.onrender.com/frontend/student/games.html"
+      "source": "/games",
+      "destination": "/student/games.html"
+    },
+    {
+      "source": "/games/",
+      "destination": "/student/games.html"
     },
     {
       "source": "/api/:path*",

@@ -380,7 +380,7 @@
       <article class="food-card" data-id="${escapeHtml(item.id)}">
         <div class="food-card-image-wrap${item.image ? "" : " food-image-unavailable"}">
           <a class="food-card-image-link" href="./student/product.html?id=${encodeURIComponent(item.id)}" aria-label="View ${escapeHtml(item.name)} details">
-            ${item.image ? `<img class="food-card-image" src="${escapeHtml(item.image)}" alt="" loading="lazy">` : ""}
+            ${item.image ? `<img class="food-card-image" src="${escapeHtml(item.image)}" alt="" loading="lazy" decoding="async">` : ""}
           </a>
           ${item.isFeatured ? '<span class="food-card-ribbon">Featured</span>' : ""}
         </div>
@@ -750,11 +750,43 @@
     }
   }, true);
 
+  const SNAPSHOT_KEY = "trayup-menu-snapshot-v1";
+  const SNAPSHOT_TTL_MS = 120000;
+
+  function hydrateCatalogSnapshot() {
+    try {
+      const raw = window.sessionStorage?.getItem(SNAPSHOT_KEY);
+      if (!raw) return false;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.items) || !parsed.items.length) return false;
+      if (Date.now() - Number(parsed.savedAt || 0) > SNAPSHOT_TTL_MS) return false;
+      catalog = parsed.items;
+      catalogLoading = false;
+      catalogError = "";
+      populateCanteenFilter();
+      renderCategoryRail();
+      renderHero();
+      renderCatalog();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function saveCatalogSnapshot(items) {
+    try {
+      window.sessionStorage?.setItem(SNAPSHOT_KEY, JSON.stringify({ savedAt: Date.now(), items }));
+    } catch (_) {}
+  }
+
   async function loadLiveCatalog() {
-    catalogLoading = true;
-    catalogError = "";
-    renderHero();
-    renderCatalog();
+    const hadSnapshot = hydrateCatalogSnapshot();
+    if (!hadSnapshot) {
+      catalogLoading = true;
+      catalogError = "";
+      renderHero();
+      renderCatalog();
+    }
 
     if (!window.trayCatalog?.list) {
       catalogLoading = false;
@@ -792,6 +824,7 @@
       if (catalog.length && !catalog.some((item) => item.isFeatured && item.isAvailable)) {
         catalog.slice(0, 6).forEach((item) => { if (item.isAvailable) item.isFeatured = true; });
       }
+      saveCatalogSnapshot(catalog);
       catalogLoading = false;
       catalogError = "";
       populateCanteenFilter();
@@ -799,12 +832,14 @@
       renderHero();
       renderCatalog();
     } catch (error) {
-      catalog = [];
-      catalogLoading = false;
-      catalogError = error?.message || "Please check your connection and try again.";
-      renderCategoryRail();
-      renderHero();
-      renderCatalog();
+      if (!hadSnapshot) {
+        catalog = [];
+        catalogLoading = false;
+        catalogError = error?.message || "Please check your connection and try again.";
+        renderCategoryRail();
+        renderHero();
+        renderCatalog();
+      }
     }
   }
 

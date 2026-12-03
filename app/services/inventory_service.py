@@ -15,6 +15,7 @@ transaction and do not commit.
 from app.extensions import db
 from app.models.menu import MenuItem
 from app.models.stock_reservation import ReservationStatus, StockReservation
+from app.services.cache_service import invalidate_menu_cache
 from app.services.errors import OrderError
 
 
@@ -75,6 +76,7 @@ def reserve_stock(order_id, lines):
             quantity=line.quantity,
             status=ReservationStatus.RESERVED,
         ))
+    invalidate_menu_cache()
 
 
 def commit_reservations(order_id):
@@ -101,6 +103,8 @@ def commit_reservations(order_id):
         if updated != 1:
             raise _inventory_mismatch()
         reservation.status = ReservationStatus.COMMITTED
+    if reservations:
+        invalidate_menu_cache()
 
 
 def release_reservations(order_id):
@@ -123,6 +127,8 @@ def release_reservations(order_id):
         if updated != 1:
             raise _inventory_mismatch()
         reservation.status = ReservationStatus.RELEASED
+    if reservations:
+        invalidate_menu_cache()
 
 
 def return_sold_stock(order_id):
@@ -145,3 +151,5 @@ def return_sold_stock(order_id):
         if updated != 1:
             raise _inventory_mismatch()
         reservation.status = ReservationStatus.RELEASED
+    if reservations:
+        invalidate_menu_cache()

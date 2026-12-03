@@ -5,10 +5,9 @@ import secrets
 import uuid
 from datetime import datetime, time, timedelta
 
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from app.extensions import db
-from app.models.canteen import CanteenSettings
 from app.models.game_token import (
     ALL_GAME_TYPES,
     GameConfig,
@@ -16,6 +15,8 @@ from app.models.game_token import (
     StudentTokenWallet,
     TokenTransaction,
 )
+from app.services.cache_service import canteen_cache
+from app.services.canteen_service import get_open_hours
 from app.services.errors import GameError
 from app.services.game_simulators import (
     verify_dino_score,
@@ -31,7 +32,7 @@ SESSION_TTL = timedelta(minutes=5)
 MAX_CONCURRENT_ACTIVE_SESSIONS = 3
 SUSPICIOUS_REJECT_WINDOW = timedelta(minutes=15)
 SUSPICIOUS_REJECT_LIMIT = 5
-DEFAULT_SESSION_RETENTION_DAYS = 14
+DEFAULT_SESSION_RETENTION_DAYS = 7
 MAX_STACK_TAPS = 60
 MEMORY_ROUND_LENGTHS = (3, 4, 5, 6, 7, 8)
 MEMORY_ITEMS = ("Chai", "Samosa", "Maggi", "Dosa", "Idli", "Coffee")
@@ -113,15 +114,21 @@ def _wallet_for(user_id, lock=False):
 
 
 def get_enabled_game_types():
-    rows = {row.game_type: bool(row.is_enabled) for row in GameConfig.query.all()}
-    return [g for g in ALL_GAME_TYPES if rows.get(g, True)]
+    def _load():
+        try:
+            rows = {row.game_type: bool(row.is_enabled) for row in GameConfig.query.all()}
+            return [g for g in ALL_GAME_TYPES if rows.get(g, True)]
+        except SQLAlchemyError:
+            db.session.rollback()
+            return list(ALL_GAME_TYPES)
+
+    return canteen_cache.get_or_set("enabled_game_types", _load)
 
 
 def is_game_enabled(game_type):
     if game_type not in GAME_TYPES:
         return False
-    row = db.session.get(GameConfig, game_type)
-    return True if row is None else bool(row.is_enabled)
+    return game_type in get_enabled_game_types()
 
 
 def _rollover_day(wallet, today=None):
@@ -154,10 +161,7 @@ def _expire_wallet(wallet, now=None):
 
 
 def _settings_hours():
-    settings = db.session.get(CanteenSettings, 1)
-    if settings is None:
-        return True, time(8, 0), time(18, 0)
-    return bool(settings.is_accepting_orders), settings.opens_at or time(8, 0), settings.closes_at or time(18, 0)
+    return get_open_hours()
 
 
 def is_game_open(now=None):

@@ -44,7 +44,14 @@ def test_vercel_rewrite_targets_the_render_web_service():
     rewrites = {rule["source"]: rule["destination"] for rule in VERCEL["rewrites"]}
     destination = rewrites["/api/:path*"]
     assert destination.startswith(f"https://{host}/"), destination
-    assert rewrites["/student/games.html"] == f"https://{host}/frontend/student/games.html"
+    # Games HTML must be served statically from Vercel Edge (/student/games.html), never proxied to Render.
+    assert rewrites["/games"] == "/student/games.html"
+    assert "/student/games.html" not in rewrites
+    redirects = {rule["source"]: rule["destination"] for rule in VERCEL.get("redirects", [])}
+    assert redirects["/orders"] == "/student/tracking.html"
+    assert redirects["/checkout"] == "/student/checkout.html"
+    assert redirects["/admin"] == "/admin/dashboard.html"
+    assert redirects["/kitchen"] == "/kitchen/dashboard.html"
 
 
 def test_firebase_is_an_explicit_operator_choice():

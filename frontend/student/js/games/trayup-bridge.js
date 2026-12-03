@@ -67,7 +67,23 @@ import { isSoundEnabled, setSoundEnabled } from "./sound.js";
 
   const ALL_KEYS = Object.keys(GAME_META);
   const body = document.body;
-  const rewardModeAtPageLoad = body.dataset.gameMode === "reward";
+  const rawModeAttr = String(body.dataset.gameMode || "");
+  const isStaticEdgePage = !rawModeAttr || rawModeAttr.startsWith("__");
+
+  function readSavedStudent() {
+    try {
+      const raw = window.localStorage?.getItem("trayup-user");
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return parsed && String(parsed.role || "").toUpperCase() === "STUDENT" ? parsed : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  const savedStudent = isStaticEdgePage ? readSavedStudent() : null;
+  const rewardModeAtPageLoad = rawModeAttr === "reward";
+  const shouldFetchWallet = rewardModeAtPageLoad || Boolean(savedStudent);
 
   function parseJsonAttr(raw, fallback) {
     if (!raw || raw.startsWith("__")) return fallback;
@@ -224,6 +240,8 @@ import { isSoundEnabled, setSoundEnabled } from "./sound.js";
           : data.daily_remaining <= 0
             ? "You have reached today's 50-token limit. Continue in Free Play Mode."
             : "Reward games are temporarily paused. Free Play remains open.");
+    } else {
+      setMode("reward", "Reward Mode is active. Your game result is verified by TrayUP.");
     }
   }
 
@@ -250,8 +268,8 @@ import { isSoundEnabled, setSoundEnabled } from "./sound.js";
   }
 
   async function fetchRewardWallet() {
-    // Crucial: the Free Play path never calls the API, including for guests and closed hours.
-    if (!rewardModeAtPageLoad || typeof window.trayApi === "undefined") return;
+    // Crucial: the Free Play guest path never calls the API.
+    if (!shouldFetchWallet || typeof window.trayApi === "undefined") return;
     try {
       const response = await window.trayApi.get("/games/wallet");
       renderWallet(response.data);
@@ -495,7 +513,7 @@ import { isSoundEnabled, setSoundEnabled } from "./sound.js";
   renderAchievements();
 
   setMode(rewardMode ? "reward" : "free", body.dataset.gameModeReason);
-  if (rewardMode) {
+  if (shouldFetchWallet) {
     if (historySection) historySection.hidden = false;
     fetchRewardWallet();
   } else if (serverRenderedWallet) {

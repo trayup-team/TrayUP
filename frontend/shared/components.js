@@ -10,6 +10,10 @@
     return new URL(path, frontendBase).href;
   }
 
+  function gamesUrl() {
+    return frontendBase.pathname === "/" ? new URL("games", frontendBase).href : siteUrl("student/games.html");
+  }
+
   const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
   })[character]);
@@ -60,6 +64,9 @@
     try {
       const response = await trayApi.get("/auth/me");
       const user = response?.data;
+      try {
+        window.sessionStorage?.setItem("trayup-auth-synced-at", String(Date.now()));
+      } catch (_) {}
       if (user && String(user.role || "").toUpperCase() === "STUDENT") {
         if (typeof trayStorage !== "undefined") {
           trayStorage.set("trayup-user", user);
@@ -76,18 +83,30 @@
     } catch (error) {
       if (error?.status === 401) {
         if (typeof trayStorage !== "undefined") trayStorage.remove("trayup-user");
+        try {
+          window.sessionStorage?.removeItem("trayup-auth-synced-at");
+        } catch (_) {}
         updateNavAuth(null);
       }
     }
   }
 
+  function autoSyncAuthIfNeeded() {
+    if (!getAuthenticatedUser()) return;
+    try {
+      const last = Number(window.sessionStorage?.getItem("trayup-auth-synced-at") || 0);
+      if (last && Date.now() - last < 60000) return;
+    } catch (_) {}
+    syncAuth();
+  }
+
   if (typeof document !== "undefined") {
     if (document.readyState === "loading") {
       document.addEventListener("DOMContentLoaded", () => {
-        setTimeout(syncAuth, 100);
+        setTimeout(autoSyncAuthIfNeeded, 150);
       });
     } else {
-      setTimeout(syncAuth, 100);
+      setTimeout(autoSyncAuthIfNeeded, 150);
     }
   }
 
@@ -153,7 +172,7 @@
           </div>
           <nav class="category-nav" aria-label="Main navigation">
             ${["All","Breakfast","Lunch","Snacks","Drinks","Featured","My Orders","Games"].map((item) =>
-              `<a class="${active === item ? "active" : ""}" data-nav-category="${item}" href="${item === "My Orders" ? siteUrl("student/tracking.html") : item === "Games" ? siteUrl("student/games.html") : siteUrl("index.html")}">${item}</a>`
+              `<a class="${active === item ? "active" : ""}" data-nav-category="${item}" href="${item === "My Orders" ? siteUrl("student/tracking.html") : item === "Games" ? gamesUrl() : siteUrl("index.html")}">${item}</a>`
             ).join("")}
           </nav>
         </header>`;

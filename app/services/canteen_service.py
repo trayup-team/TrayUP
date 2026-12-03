@@ -4,6 +4,7 @@ from datetime import time
 
 from app.extensions import db
 from app.models.canteen import CanteenSettings
+from app.services.cache_service import canteen_cache, invalidate_canteen_cache
 from app.services.errors import ServiceValidationError
 
 SINGLETON_ID = 1
@@ -24,30 +25,86 @@ DEFAULT_OPENS = time(8, 0)
 DEFAULT_CLOSES = time(18, 0)
 
 
+def _coerce_time(raw, fallback):
+    if raw is None:
+        return fallback
+    if isinstance(raw, time):
+        return raw
+    if isinstance(raw, str) and HOURS_PATTERN.fullmatch(raw[:5]):
+        hour, minute = (int(part) for part in raw[:5].split(":"))
+        return time(hour, minute)
+    return fallback
+
+
+def _canteen_snapshot():
+    def _load():
+        settings = db.session.get(CanteenSettings, SINGLETON_ID)
+        if settings is None:
+            return {
+                "exists": False,
+                "is_accepting_orders": True,
+                "closed_message": None,
+                "canteen_name": DEFAULT_NAME,
+                "opens_at": DEFAULT_OPENS,
+                "closes_at": DEFAULT_CLOSES,
+                "payment_provider": "sandbox",
+                "merchant_display_name": DEFAULT_NAME,
+                "upi_vpa": None,
+                "second_canteen_enabled": True,
+                "second_canteen_name": DEFAULT_SECOND_NAME,
+                "second_merchant_display_name": DEFAULT_SECOND_NAME,
+                "second_upi_vpa": None,
+                "cash_enabled": False,
+                "cash_max_order_paise": 15000,
+            }
+        return {
+            "exists": True,
+            "is_accepting_orders": bool(settings.is_accepting_orders),
+            "closed_message": settings.closed_message,
+            "canteen_name": settings.canteen_name or DEFAULT_NAME,
+            "opens_at": _coerce_time(settings.opens_at, DEFAULT_OPENS),
+            "closes_at": _coerce_time(settings.closes_at, DEFAULT_CLOSES),
+            "payment_provider": settings.payment_provider or "sandbox",
+            "merchant_display_name": settings.merchant_display_name or DEFAULT_NAME,
+            "upi_vpa": settings.upi_vpa,
+            "second_canteen_enabled": bool(settings.second_canteen_enabled),
+            "second_canteen_name": settings.second_canteen_name or DEFAULT_SECOND_NAME,
+            "second_merchant_display_name": settings.second_merchant_display_name or DEFAULT_SECOND_NAME,
+            "second_upi_vpa": settings.second_upi_vpa,
+            "cash_enabled": bool(settings.cash_enabled),
+            "cash_max_order_paise": settings.cash_max_order_paise if settings.cash_max_order_paise is not None else 15000,
+        }
+
+    return canteen_cache.get_or_set("settings_snapshot", _load)
+
+
+def get_open_hours():
+    """Return (is_accepting_orders, opens_at, closes_at) from the TTL cache."""
+    snap = _canteen_snapshot()
+    return snap["is_accepting_orders"], snap["opens_at"], snap["closes_at"]
+
+
 def canteen_display_name(canteen_id):
     cid = (canteen_id or "canteen_1").strip()
-    settings = db.session.get(CanteenSettings, SINGLETON_ID)
+    snap = _canteen_snapshot()
     if cid == "canteen_2":
-        return (settings.second_canteen_name if settings and settings.second_canteen_name else DEFAULT_SECOND_NAME)
-    return (settings.canteen_name if settings and settings.canteen_name else DEFAULT_NAME)
+        return snap["second_canteen_name"] or DEFAULT_SECOND_NAME
+    return snap["canteen_name"] or DEFAULT_NAME
 
 
 def get_public_canteens():
-    settings = db.session.get(CanteenSettings, SINGLETON_ID)
-    first_name = settings.canteen_name if settings and settings.canteen_name else DEFAULT_NAME
-    second_enabled = settings.second_canteen_enabled if settings is not None else True
-    second_name = settings.second_canteen_name if settings and settings.second_canteen_name else DEFAULT_SECOND_NAME
-    outlets = [{"id": "canteen_1", "name": first_name, "enabled": True}]
-    if second_enabled:
-        outlets.append({"id": "canteen_2", "name": second_name, "enabled": True})
+    snap = _canteen_snapshot()
+    outlets = [{"id": "canteen_1", "name": snap["canteen_name"], "enabled": True}]
+    if snap["second_canteen_enabled"]:
+        outlets.append({"id": "canteen_2", "name": snap["second_canteen_name"], "enabled": True})
     return outlets
 
 
 def get_status():
-    settings = db.session.get(CanteenSettings, SINGLETON_ID)
-    if settings is None or settings.is_accepting_orders:
+    snap = _canteen_snapshot()
+    if snap["is_accepting_orders"]:
         return {"is_accepting_orders": True, "message": None}
-    return {"is_accepting_orders": False, "message": settings.closed_message}
+    return {"is_accepting_orders": False, "message": snap["closed_message"]}
 
 
 def is_accepting_orders():
@@ -76,6 +133,7 @@ def update_status(data):
     cleaned = message.strip() if isinstance(message, str) and message.strip() else None
     settings.closed_message = None if settings.is_accepting_orders else cleaned
     db.session.commit()
+    invalidate_canteen_cache()
     return get_status()
 
 
@@ -96,29 +154,29 @@ def _parse_hours(raw, field, errors):
 
 
 def get_settings():
-    settings = db.session.get(CanteenSettings, SINGLETON_ID)
-    db_vpa = settings.upi_vpa if settings else None
+    snap = _canteen_snapshot()
+    db_vpa = snap["upi_vpa"]
     env_vpa = os.getenv("UPI_VPA", "").strip()
     effective_vpa = env_vpa if (not db_vpa or db_vpa == "canteen@ybl") and env_vpa else db_vpa
-    db_vpa_2 = settings.second_upi_vpa if settings else None
+    db_vpa_2 = snap["second_upi_vpa"]
     env_vpa_2 = os.getenv("CANTEEN_2_UPI_VPA", "").strip()
     effective_vpa_2 = env_vpa_2 if not db_vpa_2 and env_vpa_2 else db_vpa_2
     return {
         **get_status(),
-        "closed_message": settings.closed_message if settings else None,
-        "canteen_name": settings.canteen_name if settings else DEFAULT_NAME,
-        "name": settings.canteen_name if settings else DEFAULT_NAME,
-        "opens_at": _format_time(settings.opens_at) if settings else "08:00",
-        "closes_at": _format_time(settings.closes_at) if settings else "18:00",
-        "payment_provider": settings.payment_provider if settings else "sandbox",
-        "merchant_display_name": settings.merchant_display_name if settings else DEFAULT_NAME,
+        "closed_message": snap["closed_message"],
+        "canteen_name": snap["canteen_name"],
+        "name": snap["canteen_name"],
+        "opens_at": _format_time(snap["opens_at"]) or "08:00",
+        "closes_at": _format_time(snap["closes_at"]) or "18:00",
+        "payment_provider": snap["payment_provider"],
+        "merchant_display_name": snap["merchant_display_name"],
         "upi_vpa": effective_vpa,
-        "second_canteen_enabled": settings.second_canteen_enabled if settings is not None else True,
-        "second_canteen_name": settings.second_canteen_name if settings else DEFAULT_SECOND_NAME,
-        "second_merchant_display_name": settings.second_merchant_display_name if settings else DEFAULT_SECOND_NAME,
+        "second_canteen_enabled": snap["second_canteen_enabled"],
+        "second_canteen_name": snap["second_canteen_name"],
+        "second_merchant_display_name": snap["second_merchant_display_name"],
         "second_upi_vpa": effective_vpa_2,
-        "cash_enabled": settings.cash_enabled if settings else False,
-        "cash_max_order_paise": settings.cash_max_order_paise if settings else 15000,
+        "cash_enabled": snap["cash_enabled"],
+        "cash_max_order_paise": snap["cash_max_order_paise"],
     }
 
 
@@ -270,4 +328,5 @@ def update_details(data):
     current.cash_enabled = cash_enabled
     current.cash_max_order_paise = cash_max_order_paise
     db.session.commit()
+    invalidate_canteen_cache()
     return get_settings()

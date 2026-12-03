@@ -5,15 +5,14 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.extensions import db
 from app.responses import error_response, success_response
-from app.services.canteen_service import get_public_canteens, get_status
+from app.services.canteen_service import get_status
 from app.services.pickup_service import pickup_status
 from app.services.pickup_slot_service import list_pickup_slots
 from app.services.menu_service import (
     POPULARITY_PERIODS,
-    get_public_menu_item,
-    list_public_menu_items,
+    get_public_menu_catalog,
+    get_public_menu_item_payload,
     popular_menu_items,
-    serialize_public_menu_item,
 )
 
 public_bp = Blueprint("public", __name__, url_prefix="/api")
@@ -39,11 +38,7 @@ def csrf_token():
 @public_bp.get("/menu")
 def menu():
     canteen_id = request.args.get("canteen_id")
-    items = list_public_menu_items(canteen_id=canteen_id)
-    return jsonify(
-        items=[serialize_public_menu_item(item) for item in items],
-        canteens=get_public_canteens(),
-    ), 200
+    return jsonify(get_public_menu_catalog(canteen_id=canteen_id)), 200
 
 
 @public_bp.get("/menu/popular")
@@ -56,10 +51,10 @@ def popular_menu():
 
 @public_bp.get("/menu/<int:item_id>")
 def menu_item(item_id):
-    item = get_public_menu_item(item_id)
+    item = get_public_menu_item_payload(item_id)
     if item is None:
         return error_response("MENU_ITEM_NOT_FOUND", "Menu item not found.", 404)
-    return jsonify(item=serialize_public_menu_item(item)), 200
+    return jsonify(item=item), 200
 
 
 @public_bp.get("/canteen/status")

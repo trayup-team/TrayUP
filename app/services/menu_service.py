@@ -10,6 +10,7 @@ from app.models.order import Order, OrderStatus
 from app.models.order_item import OrderItem
 from app.models.pickup import PickupCapacity, PickupReservation, PickupStatus
 from app.models.stock_reservation import ReservationStatus, StockReservation
+from app.services.cache_service import invalidate_menu_cache, menu_cache
 from app.services.canteen_service import VALID_CANTEEN_IDS, canteen_display_name, get_public_canteens
 from app.services.errors import OrderError
 from app.services.time_utils import utcnow
@@ -267,11 +268,38 @@ def list_public_menu_items(canteen_id=None):
     )
 
 
+def get_public_menu_catalog(canteen_id=None):
+    """Return cached serialized public menu catalog + enabled canteens (30–60s TTL)."""
+    normalized_canteen = canteen_id if (canteen_id and canteen_id in VALID_CANTEEN_IDS) else None
+    cache_key = ("catalog", normalized_canteen or "__all__")
+
+    def _load():
+        items = list_public_menu_items(canteen_id=normalized_canteen)
+        return {
+            "items": [serialize_public_menu_item(item) for item in items],
+            "canteens": get_public_canteens(),
+        }
+
+    return menu_cache.get_or_set(cache_key, _load)
+
+
+def get_public_menu_item_payload(item_id):
+    """Return cached serialized public menu item dict by id, or None if missing."""
+    cache_key = ("item", int(item_id))
+
+    def _load():
+        item = get_public_menu_item(item_id)
+        return serialize_public_menu_item(item) if item is not None else None
+
+    return menu_cache.get_or_set(cache_key, _load)
+
+
 def create_menu_item(data):
     cleaned = validate_menu_payload(data, partial=False)
     item = MenuItem(**cleaned)
     db.session.add(item)
     db.session.commit()
+    invalidate_menu_cache()
     return item
 
 
@@ -311,6 +339,7 @@ def delete_menu_item(item):
     except Exception:
         db.session.rollback()
         raise
+    invalidate_menu_cache()
     return item_id
 
 
@@ -330,6 +359,7 @@ def update_menu_item(item, data):
     for field, value in cleaned.items():
         setattr(item, field, value)
     db.session.commit()
+    invalidate_menu_cache()
     return item
 
 
@@ -352,17 +382,21 @@ def popular_menu_items(period):
     """Most-ordered items in the period, by quantity, from orders that were actually placed."""
     if period not in POPULARITY_PERIODS:
         raise ValueError(f"Unknown popularity period: {period}")
-    rows = (
-        db.session.query(OrderItem.menu_item_id, func.sum(OrderItem.quantity))
-        .join(Order, Order.id == OrderItem.order_id)
-        .filter(
-            OrderItem.menu_item_id.isnot(None),
-            Order.created_at >= period_start(period),
-            Order.order_status.in_(COUNTED_ORDER_STATUSES),
+
+    def _load():
+        rows = (
+            db.session.query(OrderItem.menu_item_id, func.sum(OrderItem.quantity))
+            .join(Order, Order.id == OrderItem.order_id)
+            .filter(
+                OrderItem.menu_item_id.isnot(None),
+                Order.created_at >= period_start(period),
+                Order.order_status.in_(COUNTED_ORDER_STATUSES),
+            )
+            .group_by(OrderItem.menu_item_id)
+            .order_by(func.sum(OrderItem.quantity).desc(), OrderItem.menu_item_id)
+            .limit(POPULAR_LIMIT)
+            .all()
         )
-        .group_by(OrderItem.menu_item_id)
-        .order_by(func.sum(OrderItem.quantity).desc(), OrderItem.menu_item_id)
-        .limit(POPULAR_LIMIT)
-        .all()
-    )
-    return [{"menu_item_id": item_id, "quantity": int(quantity)} for item_id, quantity in rows]
+        return [{"menu_item_id": item_id, "quantity": int(quantity)} for item_id, quantity in rows]
+
+    return menu_cache.get_or_set(("popular", period), _load)

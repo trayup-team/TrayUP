@@ -159,11 +159,11 @@ def expire_game_wallets_command(batch_size):
 
 
 @click.command("prune-game-sessions")
-@click.option("--days", type=click.IntRange(1, 365), default=14, show_default=True)
+@click.option("--days", type=click.IntRange(1, 365), default=7, show_default=True)
 @click.option("--batch-size", type=click.IntRange(1, 5000), default=500, show_default=True)
 @with_appcontext
 def prune_game_sessions_command(days, batch_size):
-    """Delete old finished game sessions while keeping all financial token transactions."""
+    """Delete completed/expired/rejected game sessions older than N days (default 7) while keeping token ledger rows."""
     removed = prune_old_game_sessions(retention_days=days, batch_size=batch_size)
     click.echo(f"Pruned {removed} old game session(s).")
 
@@ -321,10 +321,11 @@ def reset_admin_credentials_command(current_email, new_email):
 )
 @with_appcontext
 def prune_expired_data_command(days):
-    """Remove expired/revoked sessions and scrub student PII from closed orders older than 7 days."""
+    """Remove expired/revoked sessions, old game sessions, and scrub student PII from closed orders older than 7 days."""
     result = prune_expired_student_data(retention_days=days)
     click.echo(
-        f"Pruned {result['sessions_removed']} expired session(s) and cleared student details from "
+        f"Pruned {result['sessions_removed']} expired session(s), "
+        f"{result['game_sessions_removed']} old game session(s), and cleared student details from "
         f"{result['orders_anonymized']} closed order(s) older than {result['retention_days']} day(s)."
     )
 

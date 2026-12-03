@@ -26,6 +26,7 @@ from app.routes.reports import reports_bp
 from app.routes.games import games_bp
 from app.security.csp import build_api_policy, build_frontend_policy
 from app.security.production_checks import production_problems
+from app.services.cache_service import clear_all_caches, register_cache_invalidation_hooks
 from app.services.firebase_service import initialize_firebase
 from app.services.session_service import current_session_mfa_verified, validate_session_for
 
@@ -107,6 +108,8 @@ def create_app(config_name="production"):
         )
 
     db.init_app(app)
+    clear_all_caches()
+    register_cache_invalidation_hooks()
     initialize_firebase(app)
     migrate.init_app(app, db)
     csrf.init_app(app)

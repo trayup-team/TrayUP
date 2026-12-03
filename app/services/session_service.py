@@ -182,6 +182,7 @@ def prune_expired_student_data(retention_days=None):
     while ensuring temporary student contact/session data is only retained for the configured week.
     """
     from app.models.order import Order, OrderStatus
+    from app.services.game_service import prune_old_game_sessions
 
     days = int(
         retention_days
@@ -216,8 +217,10 @@ def prune_expired_student_data(retention_days=None):
         order.tracking_token_hash = None
 
     db.session.commit()
+    game_sessions_removed = prune_old_game_sessions(retention_days=days)
     return {
         "retention_days": days,
         "sessions_removed": sessions_removed,
         "orders_anonymized": len(stale_orders),
+        "game_sessions_removed": game_sessions_removed,
     }

@@ -12,6 +12,7 @@ from app.models.game_token import (
     TokenTransaction,
 )
 from app.models.user import User, UserRole
+from app.services.cache_service import invalidate_canteen_cache
 from app.services.errors import GameError, ServiceValidationError
 from app.services.game_service import (
     GAME_CATALOG,
@@ -335,4 +336,5 @@ def update_game_availability(admin_user_id, payload):
         cfg.updated_at = now
         cfg.updated_by = admin_user_id
     db.session.commit()
+    invalidate_canteen_cache()
     return get_rewards_overview()

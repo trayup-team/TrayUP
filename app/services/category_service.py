@@ -5,6 +5,7 @@ from sqlalchemy.exc import IntegrityError
 from app.extensions import db
 from app.models.menu import MenuItem
 from app.models.menu_category import MenuCategory
+from app.services.cache_service import category_cache, invalidate_category_cache
 from app.services.errors import OrderError, ServiceValidationError
 
 NAME_MAX_LENGTH = 60
@@ -28,11 +29,14 @@ def serialize_category(category, item_count):
 
 
 def list_categories():
-    counts = dict(
-        db.session.query(MenuItem.category, func.count(MenuItem.id)).group_by(MenuItem.category).all()
-    )
-    rows = MenuCategory.query.order_by(MenuCategory.sort_order, MenuCategory.name, MenuCategory.id).all()
-    return [serialize_category(row, counts.get(row.name, 0)) for row in rows]
+    def _load():
+        counts = dict(
+            db.session.query(MenuItem.category, func.count(MenuItem.id)).group_by(MenuItem.category).all()
+        )
+        rows = MenuCategory.query.order_by(MenuCategory.sort_order, MenuCategory.name, MenuCategory.id).all()
+        return [serialize_category(row, counts.get(row.name, 0)) for row in rows]
+
+    return category_cache.get_or_set("all_categories", _load)
 
 
 def _validate(data, partial):
@@ -88,6 +92,7 @@ def create_category(data):
     except IntegrityError as exc:
         db.session.rollback()
         raise OrderError("CATEGORY_NAME_TAKEN", "A category with this name already exists.", 409) from exc
+    invalidate_category_cache()
     return category
 
 
@@ -107,6 +112,7 @@ def update_category(category, data):
     except IntegrityError as exc:
         db.session.rollback()
         raise OrderError("CATEGORY_NAME_TAKEN", "A category with this name already exists.", 409) from exc
+    invalidate_category_cache()
     return category
 
 
@@ -116,6 +122,7 @@ def delete_category(category):
         raise OrderError("CATEGORY_IN_USE", f"{count} menu item(s) use this category. Move them first.", 409)
     db.session.delete(category)
     db.session.commit()
+    invalidate_category_cache()
 
 
 def category_exists(name):
