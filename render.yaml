@@ -7,7 +7,7 @@
 # Changing a plan costs money, so the plans below are unchanged. Change them deliberately.
 services:
   - type: web
-    name: trayup-mashad-api
+    name: trayup
     runtime: python
     plan: free
     region: singapore
@@ -39,7 +39,7 @@ services:
           name: trayup-ratelimit
           property: connectionString
       - key: PUBLIC_BASE_URL
-        value: https://trayup-mashad-api.onrender.com
+        value: https://trayup.onrender.com
       # Set this to the exact production Vercel frontend origin (scheme + hostname only).
       # Do not use the Render API URL here.
       - key: GAME_FRONTEND_ORIGIN
