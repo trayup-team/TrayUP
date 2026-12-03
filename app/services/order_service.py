@@ -24,7 +24,9 @@ from app.services.pickup_slot_service import (
     encode_instructions_with_slot,
 )
 from app.services.inventory_service import release_reservations, reserve_stock, return_sold_stock
-from app.services.pricing_service import normalize_requested_items, price_order
+from app.services.pricing_service import normalize_requested_items, normalize_redeem_tokens, price_order
+from app.models.game_token import TokenTransaction
+from app.services.game_service import _expire_wallet, _rollover_day, _wallet_for, restore_order_tokens
 from app.services.time_utils import as_utc, utcnow
 from app.services.firebase_service import sync_order_to_firebase
 
@@ -60,14 +62,15 @@ def _find_existing_order(student_id, key):
     return Order.query.filter_by(student_id=student_id, idempotency_key=key).first()
 
 
-def _assert_same_request(existing, requested, fingerprint):
+def _assert_same_request(existing, requested, fingerprint, redeem_tokens=0):
     """A reused key must carry the same request. Otherwise it would return the wrong order."""
     if existing.request_fingerprint is not None:
         same = existing.request_fingerprint == fingerprint
     else:
-        # Orders made before fingerprints existed: compare the items only.
+        # Legacy orders predate token fingerprints; never let a new token redemption piggyback
+        # on an old idempotency key whose stored request did not include that redemption.
         stored = sorted((line.menu_item_id, line.quantity) for line in existing.items)
-        same = stored == sorted(requested)
+        same = stored == sorted(requested) and int(getattr(existing, "tokens_redeemed", 0) or 0) == redeem_tokens
     if not same:
         raise OrderError(
             "IDEMPOTENCY_KEY_REUSED",
@@ -76,12 +79,12 @@ def _assert_same_request(existing, requested, fingerprint):
         )
 
 
-def _reuse_existing(existing, requested, fingerprint):
+def _reuse_existing(existing, requested, fingerprint, redeem_tokens=0):
     """Check a reused key before returning its order. The request must match, and the order must still be live.
 
     A cancelled or expired order can never be paid, so returning it would leave the student stuck on it.
     """
-    _assert_same_request(existing, requested, fingerprint)
+    _assert_same_request(existing, requested, fingerprint, redeem_tokens=redeem_tokens)
     if (
         existing.order_status == OrderStatus.PENDING_PAYMENT
         and existing.payment_status == PaymentStatus.PENDING
@@ -118,6 +121,7 @@ def expire_order(order, now=None):
 
     order.order_status = OrderStatus.CANCELLED
     order.payment_status = PaymentStatus.FAILED
+    restore_order_tokens(order, now)
     release_pickup_places(order.id)
     release_reservations(order.id)
 
@@ -223,6 +227,7 @@ def create_order(
     raw_items,
     idempotency_key=None,
     customer=None,
+    redeem_tokens=0,
 ):
     """Create a pending_payment order and reserve its stock in one transaction.
 
@@ -234,12 +239,20 @@ def create_order(
     customer = customer or CustomerDetails()
 
     requested = normalize_requested_items(raw_items)
-    fingerprint = request_fingerprint(requested, customer)
+    redeem_tokens = normalize_redeem_tokens(redeem_tokens)
+    fingerprint = request_fingerprint(requested, customer, redeem_tokens=redeem_tokens)
+
+    # Expire a full wallet and roll the IST daily counter on every checkout attempt,
+    # including idempotent retries and attempts that later fail a pickup/canteen check.
+    wallet = _wallet_for(student_id, lock=True)
+    _expire_wallet(wallet, utcnow())
+    _rollover_day(wallet)
+    db.session.commit()
 
     if key:
         existing = _find_existing_order(student_id, key)
         if existing:
-            _reuse_existing(existing, requested, fingerprint)
+            _reuse_existing(existing, requested, fingerprint, redeem_tokens=redeem_tokens)
             return existing, None
 
     pickup_window = require_open_window()
@@ -257,8 +270,20 @@ def create_order(
     if getattr(customer, "pickup_slot", None):
         assert_slot_has_capacity(customer.pickup_slot)
 
-    priced = price_order(requested)
+    priced = price_order(requested, redeem_tokens=redeem_tokens)
     raw_token = secrets.token_urlsafe(32)
+
+    # Wallet expiry and IST rollover are lazy-enforced on every checkout, even when
+    # the student chooses not to redeem tokens on this order.
+    wallet = _wallet_for(student_id, lock=True)
+    now = utcnow()
+    _expire_wallet(wallet, now)
+    _rollover_day(wallet)
+    wallet_expiry_snapshot = wallet.expires_at if redeem_tokens else None
+    if int(wallet.balance or 0) < redeem_tokens:
+        # Persist lazy expiry/day-rollover work even when the requested redemption is refused.
+        db.session.commit()
+        raise OrderError("INSUFFICIENT_TOKENS", "Your token balance changed. Refresh checkout and try again.", 409)
 
     order = Order(
         order_number=_generate_order_number(),
@@ -269,6 +294,10 @@ def create_order(
         subtotal_paise=priced.subtotal_paise,
         discount_paise=priced.discount_paise,
         tax_paise=priced.tax_paise,
+        tokens_redeemed=redeem_tokens,
+        token_discount_amount=priced.token_discount_paise,
+        token_expires_at_snapshot=wallet_expiry_snapshot,
+        tokens_refunded=False,
         total_paise=priced.total_paise,
         payment_status=PaymentStatus.PENDING,
         order_status=OrderStatus.PENDING_PAYMENT,
@@ -296,6 +325,20 @@ def create_order(
         db.session.flush()  # Assigns order.id, which the stock reservations need.
         reserve_pickup_places(order, priced.lines, pickup_window)
         reserve_stock(order.id, priced.lines)
+        if redeem_tokens:
+            wallet.balance -= redeem_tokens
+            wallet.updated_at = utcnow()
+            if wallet.balance < 200:
+                wallet.max_reached_at = None
+                wallet.expires_at = None
+                wallet.notified_at_max = False
+            db.session.add(TokenTransaction(
+                user_id=student_id,
+                delta=-redeem_tokens,
+                reason="order_discount",
+                order_id=order.id,
+                created_at=utcnow(),
+            ))
         db.session.commit()
     except IntegrityError:
         # A parallel request with the same key may have won the race.
@@ -303,7 +346,7 @@ def create_order(
         if key:
             existing = _find_existing_order(student_id, key)
             if existing:
-                _reuse_existing(existing, requested, fingerprint)
+                _reuse_existing(existing, requested, fingerprint, redeem_tokens=redeem_tokens)
                 return existing, None
         raise OrderError(
             "ORDER_CREATE_FAILED",
@@ -357,6 +400,11 @@ def cancel_order(order_id, staff_user_id, reason):
         for payment in captured_payments:
             payment.status = PaymentRecordStatus.REFUND_REQUIRED
         refund_required = bool(captured_payments)
+
+        # Unpaid/cancelled orders restore tokens immediately. Paid orders wait for a confirmed
+        # full refund webhook before their tokens are restored by refund_service.
+        if not refund_required:
+            restore_order_tokens(order, now)
 
         # Paid and partly refunded orders keep their payment status. Only unpaid orders change.
         if order.payment_status == PaymentStatus.PENDING:

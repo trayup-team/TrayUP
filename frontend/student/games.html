@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#173f35">
+  <title>Games &amp; Rewards — TrayUP</title>
+  <link rel="stylesheet" href="../css/global.css?v=customer-design-system-v9">
+  <link rel="stylesheet" href="../css/components.css?v=customer-design-system-v9">
+  <link rel="stylesheet" href="../css/student.css?v=games-arcade-v2">
+  <link rel="stylesheet" href="../css/responsive.css?v=customer-design-system-v9">
+</head>
+<body class="student-page trayup-games-page" data-game-mode="__GAME_MODE__" data-game-wallet="__GAME_WALLET__" data-game-mode-reason="__GAME_MODE_REASON__">
+  <header class="games-header">
+    <a class="games-brand" href="../index.html">TrayUP</a>
+    <nav aria-label="Student navigation">
+      <a href="../index.html">Canteen</a>
+      <a href="./tracking.html">My Orders</a>
+      <a href="./games.html" aria-current="page">Games</a>
+      <a href="./checkout.html">Checkout</a>
+      <a href="./profile.html">Profile</a>
+    </nav>
+  </header>
+
+  <main class="container trayup-games-main">
+    <section class="games-hero">
+      <div>
+        <p class="eyebrow">PLAY A LITTLE. SAVE A LITTLE.</p>
+        <h1>TrayUP Arcade &amp; Rewards</h1>
+        <p>Six instant mini-games built for campus breaks. Earn verified TrayUP tokens during canteen hours (10 tokens = 1% off, up to 20% off at checkout) or play Free Play anytime.</p>
+      </div>
+      <div class="games-hero-controls">
+        <span id="game-mode-badge" class="game-mode-badge is-free">Free Play Mode</span>
+        <button id="global-sound-toggle" type="button" class="secondary-button sound-toggle-btn" aria-pressed="false">Sound: Off</button>
+      </div>
+    </section>
+    <p id="game-mode-reason" class="game-mode-reason" role="status" aria-live="polite">__GAME_MODE_REASON__</p>
+
+    <section class="game-wallet" aria-label="Token wallet progress">
+      <div class="wallet-stat">
+        <span>Daily tokens</span><strong id="daily-progress">—</strong>
+        <div class="game-progress-track"><span id="daily-progress-bar"></span></div>
+        <small>Resets daily at 00:00 IST (max 50/day)</small>
+      </div>
+      <div class="wallet-stat">
+        <span>Wallet balance</span><strong id="wallet-progress">—</strong>
+        <div class="game-progress-track"><span id="wallet-progress-bar"></span></div>
+        <small>Max 200 tokens · 24h expiry once full</small>
+      </div>
+      <div class="wallet-stat wallet-discount-stat">
+        <span>Checkout discount</span><strong id="discount-value">—</strong>
+        <small>10 tokens = 1% off (multiples of 10)</small>
+      </div>
+    </section>
+
+    <section id="max-wallet-banner" class="max-wallet-banner" hidden>
+      <div>
+        <strong>Wallet full — use your 200 tokens before they expire</strong>
+        <p>Your 200-token balance (20% checkout discount) expires in:</p>
+        <strong id="wallet-countdown" class="wallet-countdown"></strong>
+      </div>
+      <div class="max-wallet-actions">
+        <a href="./checkout.html" class="primary-button">Redeem at Checkout</a>
+        <button id="ack-max-warning" type="button" class="secondary-button">Acknowledge</button>
+      </div>
+    </section>
+
+    <section id="game-cards" class="game-cards" aria-label="Available mini-games">
+      <article class="game-card" data-game-card="stack_burger">
+        <div class="game-card-art burger-art" aria-hidden="true"><span>🍔</span><i>🥬</i><i>🧀</i></div>
+        <div class="game-card-copy">
+          <div class="game-card-top"><p class="eyebrow">TIMING CHALLENGE</p><span class="game-rate-pill">5 layers = 1 token</span></div>
+          <h2>Stack the Burger</h2>
+          <p>Drop each moving layer at the right moment. Keep the stack balanced and climb up to 60 layers.</p>
+          <div class="game-card-footer">
+            <button id="start-stack-burger" data-start-game="stack_burger" class="primary-button" type="button">Play Stack the Burger</button>
+            <small class="card-local-best" data-local-best="stack_burger">Best: 0</small>
+          </div>
+        </div>
+      </article>
+
+      <article class="game-card" data-game-card="order_memory">
+        <div class="game-card-art memory-art" aria-hidden="true"><span>🧋</span><span>🥟</span><span>🍜</span><span>🥞</span></div>
+        <div class="game-card-copy">
+          <div class="game-card-top"><p class="eyebrow">MEMORY CHALLENGE</p><span class="game-rate-pill">3 picks = 1 token</span></div>
+          <h2>Order Memory Rush</h2>
+          <p>Watch a canteen rush order, then tap or press keys 1–6 in exact sequence across 6 escalating rounds.</p>
+          <div class="game-card-footer">
+            <button id="start-order-memory" data-start-game="order_memory" class="primary-button" type="button">Play Order Memory Rush</button>
+            <small class="card-local-best" data-local-best="order_memory">Best: 0</small>
+          </div>
+        </div>
+      </article>
+
+      <article class="game-card" data-game-card="dino_runner">
+        <div class="game-card-art dino-art" aria-hidden="true"><span>🦖</span><i>🌵</i><i>🦅</i></div>
+        <div class="game-card-copy">
+          <div class="game-card-top"><p class="eyebrow">ENDLESS RUNNER</p><span class="game-rate-pill">50 pts = 1 token</span></div>
+          <h2>Campus Dino Sprint</h2>
+          <p>Leap over cacti and duck beneath swooping pterodactyls as speed ramps up into night mode.</p>
+          <div class="game-card-footer">
+            <button id="start-dino-runner" data-start-game="dino_runner" class="primary-button" type="button">Play Dino Sprint</button>
+            <small class="card-local-best" data-local-best="dino_runner">Best: 0</small>
+          </div>
+        </div>
+      </article>
+
+      <article class="game-card" data-game-card="flappy_bird">
+        <div class="game-card-art flappy-art" aria-hidden="true"><span>🐦</span><i>🥤</i><i>✨</i></div>
+        <div class="game-card-copy">
+          <div class="game-card-top"><p class="eyebrow">PRECISION FLIGHT</p><span class="game-rate-pill">3 pipes = 1 token</span></div>
+          <h2>Flappy Canteen</h2>
+          <p>Tap or press Space to thread between counter pipes across Easy, Normal, and Hard speed tiers.</p>
+          <div class="game-card-footer">
+            <button id="start-flappy-bird" data-start-game="flappy_bird" class="primary-button" type="button">Play Flappy Canteen</button>
+            <small class="card-local-best" data-local-best="flappy_bird">Best: 0</small>
+          </div>
+        </div>
+      </article>
+
+      <article class="game-card" data-game-card="snake_classic">
+        <div class="game-card-art snake-art" aria-hidden="true"><span>🐍</span><i>🍎</i><i>⚡</i></div>
+        <div class="game-card-copy">
+          <div class="game-card-top"><p class="eyebrow">ARCADE CLASSIC</p><span class="game-rate-pill">3 apples = 1 token</span></div>
+          <h2>Campus Snake</h2>
+          <p>Steer with arrow keys, WASD, swipe gestures, or touch controls to collect apples without colliding.</p>
+          <div class="game-card-footer">
+            <button id="start-snake-classic" data-start-game="snake_classic" class="primary-button" type="button">Play Campus Snake</button>
+            <small class="card-local-best" data-local-best="snake_classic">Best: 0</small>
+          </div>
+        </div>
+      </article>
+
+      <article class="game-card" data-game-card="hopy_jumper">
+        <div class="game-card-art hopy-art" aria-hidden="true"><span>🤖</span><i>🚀</i><i>🌌</i></div>
+        <div class="game-card-copy">
+          <div class="game-card-top"><p class="eyebrow">VERTICAL CLIMBER</p><span class="game-rate-pill">80 pts = 1 token</span></div>
+          <h2>Hopy Cyber Jumper</h2>
+          <p>Bounce higher across moving, crumbling, rainbow-boost, and hazard platforms through 5 neon biomes.</p>
+          <div class="game-card-footer">
+            <button id="start-hopy-jumper" data-start-game="hopy_jumper" class="primary-button" type="button">Play Hopy Jumper</button>
+            <small class="card-local-best" data-local-best="hopy_jumper">Best: 0</small>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section id="game-stage" class="game-stage" hidden>
+      <div class="game-stage-heading">
+        <div>
+          <p class="eyebrow" id="stage-mode-label">NOW PLAYING</p>
+          <h2 id="game-stage-title">Game</h2>
+        </div>
+        <div class="game-stage-toolbar">
+          <div class="game-live-score">Score <strong id="game-score">0</strong></div>
+          <button id="toggle-game-sound" type="button" class="secondary-button stage-tool-btn" aria-pressed="false">Sound: Off</button>
+          <button id="pause-game" type="button" class="secondary-button stage-tool-btn" aria-pressed="false">Pause (P)</button>
+          <button id="restart-game" type="button" class="secondary-button stage-tool-btn">Restart</button>
+        </div>
+      </div>
+      <div id="active-game-mount" class="active-game-mount"></div>
+      <p id="game-hint" class="game-hint" aria-live="polite"></p>
+      <div id="game-result" class="game-result" hidden></div>
+      <div class="game-stage-actions">
+        <button id="return-to-games" type="button" class="secondary-button">Back to games</button>
+        <span id="free-high-score" class="free-high-score">Local best: 0</span>
+      </div>
+    </section>
+
+    <section id="achievements-panel" class="games-panel" aria-label="Local achievements">
+      <div class="games-panel-header">
+        <div>
+          <p class="eyebrow">DEVICE MILESTONES</p>
+          <h2>Personal Badges</h2>
+        </div>
+        <small>Saved locally on this device · Cosmetic only</small>
+      </div>
+      <div id="achievements-grid" class="achievements-grid"></div>
+    </section>
+
+    <section id="wallet-history-section" class="games-panel" aria-label="Token wallet history" hidden>
+      <div class="games-panel-header">
+        <div>
+          <p class="eyebrow">VERIFIED LEDGER</p>
+          <h2>Token Activity</h2>
+        </div>
+        <button id="load-wallet-history" type="button" class="secondary-button">View Token History</button>
+      </div>
+      <div id="wallet-history-list" class="wallet-history-list" hidden></div>
+    </section>
+
+    <p class="games-footnote">Free Play scores and badges stay on this device and never call reward endpoints or award tokens. Reward Mode results are re-simulated deterministically by TrayUP before tokens enter your wallet (max 10 tokens per game round, 50/day, 200 wallet cap).</p>
+  </main>
+
+  <script src="../shared/config.js"></script>
+  <script src="../shared/api.js"></script>
+  <script type="module" src="./js/games/trayup-bridge.js"></script>
+</body>
+</html>

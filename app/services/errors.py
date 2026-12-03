@@ -18,3 +18,13 @@ class ServiceValidationError(ValueError):
     def __init__(self, errors, message="Validation failed."):
         super().__init__(message)
         self.errors = errors
+
+
+class GameError(Exception):
+    """Expected mini-game and token-wallet failure exposed through the standard API format."""
+
+    def __init__(self, code, message, status=400):
+        super().__init__(message)
+        self.code = code
+        self.message = message
+        self.status = status

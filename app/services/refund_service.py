@@ -8,6 +8,7 @@ from app.models.refund import Refund, RefundStatus
 from app.services.errors import OrderError
 from app.services.razorpay_client import PROVIDER_ERRORS, get_razorpay_client
 from app.services.time_utils import utcnow
+from app.services.game_service import restore_order_tokens
 
 
 def _as_utc(value):
@@ -38,6 +39,18 @@ def _sync_payment_status(payment):
     order = db.session.get(Order, payment.order_id)
     if order:
         order.payment_status = order_status
+
+
+def _restore_tokens_if_fully_refunded(order):
+    if order is None or not int(getattr(order, "tokens_redeemed", 0) or 0):
+        return 0
+    processed_total = sum(
+        int(row.amount_paise or 0)
+        for row in Refund.query.filter_by(order_id=order.id, status=RefundStatus.PROCESSED).all()
+    )
+    if processed_total >= int(order.total_paise or 0):
+        return restore_order_tokens(order, utcnow())
+    return 0
 
 
 def request_refund(payment_id, admin_id, amount_paise, reason):
@@ -88,6 +101,7 @@ def request_refund(payment_id, admin_id, amount_paise, reason):
         db.session.add(refund)
         db.session.flush()
         _sync_payment_status(payment)
+        _restore_tokens_if_fully_refunded(order)
         db.session.commit()
         return refund, payment, order
 
@@ -111,6 +125,9 @@ def _update_refund(refund, status):
     payment = db.session.get(Payment, refund.payment_id)
     if payment:
         _sync_payment_status(payment)
+        order = db.session.get(Order, payment.order_id)
+        if status == RefundStatus.PROCESSED:
+            _restore_tokens_if_fully_refunded(order)
 
 
 def handle_refund_processed_event(entity):

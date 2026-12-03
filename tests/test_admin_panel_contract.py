@@ -124,13 +124,14 @@ class AdminApiContractTests(unittest.TestCase):
     def test_the_admin_pages_use_the_new_account_and_category_routes(self):
         text = "\n".join(p.read_text(encoding="utf-8") for p in (ADMIN / "js").glob("*.js"))
         for needle in ["/account", "/account/password", "/account/email", "/account/sessions",
-                       "/admin/categories", "/admin/canteen/settings", "/admin/canteen/status"]:
+                       "/admin/categories", "/admin/canteen/settings", "/admin/canteen/status",
+                       "/admin/rewards/overview", "/admin/rewards/wallets", "/admin/rewards/games"]:
             self.assertIn(needle, text)
 
 
 class AdminHtmlTests(unittest.TestCase):
     PAGES = ["login.html", "dashboard.html", "orders.html", "menu.html", "categories.html",
-             "reports.html", "refunds.html", "staff.html", "settings.html"]
+             "reports.html", "refunds.html", "rewards.html", "staff.html", "settings.html"]
 
     def test_referenced_files_exist(self):
         for page in self.PAGES:

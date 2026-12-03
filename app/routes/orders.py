@@ -42,6 +42,7 @@ def create_order_route():
             raw_items=payload.get("items"),
             idempotency_key=request.headers.get("Idempotency-Key"),
             customer=customer,
+            redeem_tokens=payload.get("redeem_tokens", 0),
         )
     except OrderError as exc:
         return _order_error(exc)

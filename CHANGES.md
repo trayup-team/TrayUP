@@ -70,3 +70,16 @@ Migration: `migrations/versions/3f9a1c2b4d5e_add_checkout_details.py` (run `flas
 - Added frontend jsdom installation and test execution to the GitHub Actions security workflow.
 - Added `api-client.test.js` and `storage-errors.test.js` dependency-free regression tests.
 - Added `DEPLOYMENT_CHECKLIST.md` and `FIXES_FROM_03_ONWARD.md` for provider configuration, smoke testing, and a precise fix/validation record.
+
+## Dual-mode games and token discounts (3 December 2026)
+
+- Added `Stack the Burger` and `Order Memory Rush` as lazy-loaded, mobile-friendly browser games.
+- Added server-issued, one-time five-minute game sessions; deterministic server replay calculates scores and awards.
+- Added Free Play Mode with local seeds/high scores and no wallet/game-session API calls, plus Reward Mode for active students during configured canteen hours.
+- Added student token wallets, IST daily rollover, 50-token daily credit cap, 200-token wallet cap, max-wallet notification and 24-hour expiry, plus lazy and scheduled expiry handling.
+- Added checkout redemption in multiples of 10, server-side paise discount calculation, wallet row locking, transaction ledger entries, and safe token restoration on eligible unpaid-order cancellation/expiry or full refund.
+- Added the Games navigation entry, wallet progress/expiry UI, checkout token selector, Alembic migration `1c2d3e4f5a6b`, CLI command `expire-game-wallets`, and `tests/test_games.py`.
+- Added a Vercel rewrite for `/student/games.html` so Flask can decide Free vs Reward Mode from the active server session. Configure Render `GAME_FRONTEND_ORIGIN` to the exact public Vercel origin before enabling Reward Mode.
+- Security compatibility note: Free Play is available on the public page directly, but external iframe embedding is intentionally blocked by the required `frame-ancestors 'none'` / `X-Frame-Options: DENY` protections.
+
+Migration: `migrations/versions/1c2d3e4f5a6b_add_game_token_rewards.py` (run `flask --app wsgi:app db upgrade`).

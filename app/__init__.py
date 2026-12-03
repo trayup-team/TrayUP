@@ -13,6 +13,7 @@ from app.routes.admin_orders import admin_orders_bp
 from app.routes.admin_staff import admin_staff_bp
 from app.routes.admin_management import admin_management_bp
 from app.routes.admin_refunds import admin_refunds_bp
+from app.routes.admin_rewards import admin_rewards_bp
 from app.routes.account import account_bp
 from app.routes.auth import auth_bp
 from app.routes.frontend import frontend_bp
@@ -22,6 +23,7 @@ from app.routes.payments import payments_bp
 from app.routes.public import public_bp
 from app.routes.recovery import recovery_bp
 from app.routes.reports import reports_bp
+from app.routes.games import games_bp
 from app.security.csp import build_api_policy, build_frontend_policy
 from app.security.production_checks import production_problems
 from app.services.firebase_service import initialize_firebase
@@ -171,10 +173,12 @@ def create_app(config_name="production"):
     app.register_blueprint(kitchen_bp)
     app.register_blueprint(payments_bp)
     app.register_blueprint(admin_refunds_bp)
+    app.register_blueprint(admin_rewards_bp)
     app.register_blueprint(admin_staff_bp)
     app.register_blueprint(admin_management_bp)
     app.register_blueprint(reports_bp)
     app.register_blueprint(recovery_bp)
+    app.register_blueprint(games_bp)
 
     register_cli(app)
     return app

@@ -17,6 +17,7 @@ from app.services.order_service import (
 from app.services.menu_service import MenuValidationError, create_menu_item, validate_menu_payload
 from app.services.category_service import create_category
 from app.services.session_service import prune_expired_student_data, prune_sessions, revoke_user_sessions
+from app.services.game_service import expire_stale_wallets, prune_old_game_sessions
 from app.services.time_utils import utcnow
 from app.security.account_rules import (
     is_valid_email,
@@ -146,6 +147,25 @@ def expire_orders_command(check, batch_size):
 
     count = expire_unpaid_orders(batch_size=batch_size)
     click.echo(f"Expired {count} unpaid order(s).")
+
+
+@click.command("expire-game-wallets")
+@click.option("--batch-size", type=click.IntRange(1, 1000), default=100, show_default=True)
+@with_appcontext
+def expire_game_wallets_command(batch_size):
+    """Reset full student token wallets whose 24-hour expiry deadline has passed."""
+    count = expire_stale_wallets(batch_size=batch_size)
+    click.echo(f"Expired {count} full token wallet(s).")
+
+
+@click.command("prune-game-sessions")
+@click.option("--days", type=click.IntRange(1, 365), default=14, show_default=True)
+@click.option("--batch-size", type=click.IntRange(1, 5000), default=500, show_default=True)
+@with_appcontext
+def prune_game_sessions_command(days, batch_size):
+    """Delete old finished game sessions while keeping all financial token transactions."""
+    removed = prune_old_game_sessions(retention_days=days, batch_size=batch_size)
+    click.echo(f"Pruned {removed} old game session(s).")
 
 
 def _user_by_email(email):
@@ -314,6 +334,8 @@ def register_cli(app):
     app.cli.add_command(create_user_command)
     app.cli.add_command(set_user_mobile_command)
     app.cli.add_command(expire_orders_command)
+    app.cli.add_command(expire_game_wallets_command)
+    app.cli.add_command(prune_game_sessions_command)
     app.cli.add_command(reset_mfa_command)
     app.cli.add_command(revoke_sessions_command)
     app.cli.add_command(prune_sessions_command)

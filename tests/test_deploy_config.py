@@ -41,8 +41,10 @@ def _env_entries():
 
 def test_vercel_rewrite_targets_the_render_web_service():
     host = _render_service_name("web") + ".onrender.com"
-    destination = VERCEL["rewrites"][0]["destination"]
+    rewrites = {rule["source"]: rule["destination"] for rule in VERCEL["rewrites"]}
+    destination = rewrites["/api/:path*"]
     assert destination.startswith(f"https://{host}/"), destination
+    assert rewrites["/student/games.html"] == f"https://{host}/frontend/student/games.html"
 
 
 def test_firebase_is_an_explicit_operator_choice():
@@ -107,3 +109,7 @@ def test_config_defaults_do_not_depend_on_the_render_variable():
         [sys.executable, "-c", code], cwd=ROOT, env=env, capture_output=True, text=True, check=True
     )
     assert result.stdout.split() == ["False"], result.stdout
+
+
+def test_game_frontend_origin_is_explicitly_configured():
+    assert _env_entries().get("GAME_FRONTEND_ORIGIN") == ["sync: false"]

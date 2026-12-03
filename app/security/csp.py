@@ -30,7 +30,7 @@ def build_frontend_policy(image_hosts, upgrade_insecure=False):
     image_sources = ["'self'", "data:"] + [f"https://{host}" for host in sorted(normalize_allowed_hosts(image_hosts))]
     directives = [
         ("default-src", ["'self'"]),
-        ("script-src", ["'self'", *SCRIPT_HOSTS, *RAZORPAY_ORIGINS]),
+        ("script-src", ["'self'", "'wasm-unsafe-eval'", *SCRIPT_HOSTS, *RAZORPAY_ORIGINS]),
         ("style-src", ["'self'", "'unsafe-inline'", *STYLE_HOSTS]),
         ("img-src", image_sources),
         ("font-src", ["'self'", "data:", *FONT_HOSTS]),
@@ -48,3 +48,13 @@ def build_frontend_policy(image_hosts, upgrade_insecure=False):
 
 def build_api_policy():
     return API_POLICY
+
+
+def enforce_no_framing(response):
+    """Apply the anti-iframe policy to a response, including legacy X-Frame-Options."""
+    response.headers["X-Frame-Options"] = "DENY"
+    policy_header = "Content-Security-Policy"
+    policy = response.headers.get(policy_header, "")
+    if "frame-ancestors" not in policy.lower():
+        response.headers[policy_header] = (policy + "; " if policy else "") + "frame-ancestors 'none'"
+    return response

@@ -152,8 +152,8 @@
             </nav>
           </div>
           <nav class="category-nav" aria-label="Main navigation">
-            ${["All","Breakfast","Lunch","Snacks","Drinks","Featured","My Orders"].map((item) =>
-              `<a class="${active === item ? "active" : ""}" data-nav-category="${item}" href="${item === "My Orders" ? siteUrl("student/tracking.html") : siteUrl("index.html")}">${item}</a>`
+            ${["All","Breakfast","Lunch","Snacks","Drinks","Featured","My Orders","Games"].map((item) =>
+              `<a class="${active === item ? "active" : ""}" data-nav-category="${item}" href="${item === "My Orders" ? siteUrl("student/tracking.html") : item === "Games" ? siteUrl("student/games.html") : siteUrl("index.html")}">${item}</a>`
             ).join("")}
           </nav>
         </header>`;

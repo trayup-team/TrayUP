@@ -27,6 +27,7 @@ class PricedOrder:
     tax_paise: int
     total_paise: int
     canteen_id: str = "canteen_1"
+    token_discount_paise: int = 0
 
 
 def normalize_requested_items(raw_items):
@@ -60,7 +61,22 @@ def normalize_requested_items(raw_items):
     return list(combined.items())
 
 
-def price_order(requested_items):
+def normalize_redeem_tokens(value):
+    if isinstance(value, bool) or not isinstance(value, int) or value < 0 or value > 200 or value % 10:
+        raise OrderError(
+            "INVALID_REDEEM_TOKENS",
+            "redeem_tokens must be a multiple of 10 between 0 and 200.",
+        )
+    return value
+
+
+def token_discount_paise(subtotal_paise, redeem_tokens):
+    """Convert tokens to a percentage discount, rounded half-up to the nearest paise."""
+    tokens = normalize_redeem_tokens(redeem_tokens)
+    return (int(subtotal_paise) * tokens + 500) // 1000
+
+
+def price_order(requested_items, redeem_tokens=0):
     """Fetch trusted prices and calculate a total. Never accepts prices from the client."""
     menu_ids = [menu_id for menu_id, _ in requested_items]
     menu_items = MenuItem.query.filter(MenuItem.id.in_(menu_ids)).all()
@@ -113,14 +129,17 @@ def price_order(requested_items):
             stock_tracked=item.stock_quantity is not None,
         ))
 
-    # Keep the first release's pricing deliberately simple. Taxes/discounts can be added centrally.
+    # Keep the first release's base pricing deliberately simple. Token discounts are calculated
+    # only from the server-priced subtotal and are kept separate from other discount fields.
     discount = 0
     tax = 0
+    token_discount = token_discount_paise(subtotal, redeem_tokens)
     return PricedOrder(
         lines=lines,
         subtotal_paise=subtotal,
         discount_paise=discount,
         tax_paise=tax,
-        total_paise=subtotal - discount + tax,
+        total_paise=max(0, subtotal - discount - token_discount + tax),
         canteen_id=canteen_id,
+        token_discount_paise=token_discount,
     )

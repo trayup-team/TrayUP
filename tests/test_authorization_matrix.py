@@ -44,6 +44,7 @@ MATRIX = [
     # Public
     ("GET", "/", PUBLIC),
     ("GET", "/frontend/", PUBLIC),
+    ("GET", "/frontend/student/games.html", PUBLIC),
     ("GET", "/frontend/<path:filename>", PUBLIC),
     ("GET", "/static/<path:filename>", PUBLIC),
     ("GET", "/api/health", PUBLIC),
@@ -91,6 +92,11 @@ MATRIX = [
     ("POST", "/api/payments/upi/initiate", STUDENT_ONLY),
     ("POST", "/api/payments/upi/submit-claim", STUDENT_ONLY),
     ("POST", "/api/payments/sandbox/complete", STUDENT_ONLY),
+    ("GET", "/api/games/wallet", STUDENT_ONLY),
+    ("GET", "/api/games/history", STUDENT_ONLY),
+    ("POST", "/api/games/sessions", STUDENT_ONLY),
+    ("POST", "/api/games/sessions/<session_id>/submit", STUDENT_ONLY),
+    ("POST", "/api/games/wallet/ack-max-warning", STUDENT_ONLY),
     # Kitchen staff and admins
     ("GET", "/api/kitchen/orders", KITCHEN_AND_ADMIN),
     ("PATCH", "/api/kitchen/orders/<int:order_id>/status", KITCHEN_AND_ADMIN),
@@ -129,6 +135,11 @@ MATRIX = [
     ("GET", "/api/admin/canteen/settings", ADMIN_ONLY),
     ("PATCH", "/api/admin/canteen/settings", ADMIN_ONLY),
     ("GET", "/api/admin/recovery-requests", ADMIN_ONLY),
+    ("GET", "/api/admin/rewards/overview", ADMIN_ONLY),
+    ("GET", "/api/admin/rewards/wallets", ADMIN_ONLY),
+    ("GET", "/api/admin/rewards/wallets/<int:user_id>", ADMIN_ONLY),
+    ("POST", "/api/admin/rewards/wallets/<int:user_id>/adjust", ADMIN_ONLY),
+    ("PATCH", "/api/admin/rewards/games", ADMIN_ONLY),
 ]
 
 MATRIX_KEYS = {(method, rule) for method, rule, _ in MATRIX}
@@ -138,6 +149,7 @@ assert len(MATRIX_KEYS) == len(MATRIX), "duplicate matrix row"
 def _concrete_path(rule):
     """Fill route parameters with a nonexistent id, or a harmless filename for static paths."""
     path = re.sub(r"<int:[a-z_]+>", "999999", rule)
+    path = path.replace("<session_id>", "00000000-0000-0000-0000-000000000000")
     path = path.replace("<canteen_id>", "canteen_2")
     return path.replace("<path:filename>", "index.html")
 
@@ -180,7 +192,9 @@ def _client_for(app, people, role):
 
 def _send(client, method, path):
     # No body: an allowed call then fails validation before touching any data.
-    return client.open(path, method=method)
+    # Rewarded game POSTs also enforce a strict Origin header on top of role auth.
+    headers = {"Origin": "http://localhost"} if method == "POST" and path.startswith("/api/games/") else None
+    return client.open(path, method=method, headers=headers)
 
 
 CASES = [

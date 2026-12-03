@@ -636,7 +636,7 @@
     const link = event.target.closest("[data-nav-category]");
     if (!link) return;
     const category = link.dataset.navCategory;
-    if (category === "My Orders") return;
+    if (category === "My Orders" || category === "Games") return;
     event.preventDefault();
     activeCategory = category;
     activeMood = "";

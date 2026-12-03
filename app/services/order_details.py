@@ -71,7 +71,7 @@ def parse_customer_details(payload):
     )
 
 
-def request_fingerprint(requested_items, customer):
+def request_fingerprint(requested_items, customer, redeem_tokens=0):
     """SHA-256 over the sorted (menu_item_id, quantity) pairs and the checkout details.
 
     requested_items is the list returned by normalize_requested_items. Its order does not matter.
@@ -82,6 +82,10 @@ def request_fingerprint(requested_items, customer):
         "phone": customer.phone,
         "instructions": customer.instructions,
     }
+    # Preserve fingerprints from orders created before token redemption existed. A zero-token
+    # request therefore hashes exactly as it did previously; non-zero redemptions are included.
+    if int(redeem_tokens or 0):
+        payload["redeem_tokens"] = int(redeem_tokens)
     if getattr(customer, "pickup_slot", None):
         payload["pickup_slot"] = customer.pickup_slot
     encoded = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")

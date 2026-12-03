@@ -20,6 +20,15 @@
   const paymentPanel = document.getElementById("upi-payment-panel");
   const checkoutSteps = Array.from(document.querySelectorAll("[data-checkout-step]"));
   const pickupPanel = document.getElementById("pickup-window-panel");
+  const tokenPanel = document.getElementById("token-redeem-panel");
+  const redeemSlider = document.getElementById("redeem-tokens");
+  const tokenWalletAvailable = document.getElementById("token-wallet-available");
+  const redeemTokenCount = document.getElementById("redeem-token-count");
+  const redeemTokenMax = document.getElementById("redeem-token-max");
+  const redeemTokenDiscount = document.getElementById("redeem-token-discount");
+  const redeemTokenTotal = document.getElementById("redeem-token-total");
+  let tokenWallet = null;
+  let redeemTokens = 0;
   // Pre-order windows and places left, from GET /pickup/status. null means unknown. An unknown
   // status never blocks a student by itself, because the server enforces every rule anyway.
   let pickupStatus = null;
@@ -107,6 +116,54 @@
     return cart.reduce((sum, item) => sum + item.price * item.qty, 0);
   }
 
+  function getPreviewTotal() {
+    const subtotalPaise = Math.max(0, Math.round(getEstimatedTotal() * 100));
+    if (!redeemTokens || redeemTokens < 10) return subtotalPaise / 100;
+    const discountPaise = Math.floor((subtotalPaise * redeemTokens + 500) / 1000);
+    return Math.max(0, subtotalPaise - discountPaise) / 100;
+  }
+
+  function renderTokenPreview() {
+    if (!tokenPanel || tokenPanel.hidden) return;
+    const maxRedeemable = Math.floor(Number(tokenWallet?.balance || 0) / 10) * 10;
+    redeemTokens = Math.min(maxRedeemable, Math.max(0, Number(redeemTokens) || 0));
+    const subtotalPaise = Math.max(0, Math.round(getEstimatedTotal() * 100));
+    const discountPaise = Math.floor((subtotalPaise * redeemTokens + 500) / 1000);
+    const finalPaise = Math.max(0, subtotalPaise - discountPaise);
+    redeemTokenCount.textContent = `${redeemTokens} tokens · ${redeemTokens / 10}% off`;
+    redeemTokenDiscount.textContent = rupees(discountPaise / 100);
+    redeemTokenTotal.textContent = rupees(finalPaise / 100);
+  }
+
+  async function loadTokenWallet() {
+    if (!tokenPanel || typeof trayApi === "undefined") return;
+    try {
+      const response = await trayApi.get("/games/wallet");
+      tokenWallet = response?.data || null;
+      if (!tokenWallet) return;
+      const maximum = Math.floor(Number(tokenWallet.balance || 0) / 10) * 10;
+      redeemSlider.max = String(maximum);
+      redeemSlider.value = "0";
+      redeemSlider.disabled = maximum < 10;
+      redeemTokens = 0;
+      redeemTokenMax.textContent = `${maximum} redeemable`;
+      tokenWalletAvailable.textContent = `${tokenWallet.balance} available · ${tokenWallet.discount_percent}% discount value`;
+      tokenPanel.hidden = false;
+      renderTokenPreview();
+    } catch (error) {
+      // Guests or students without a wallet simply do not see token redemption.
+      tokenPanel.hidden = true;
+    }
+  }
+
+  if (redeemSlider) {
+    redeemSlider.addEventListener("input", () => {
+      redeemTokens = Number(redeemSlider.value) || 0;
+      renderTokenPreview();
+      if (typeof updateSubmitButton === "function") updateSubmitButton();
+    });
+  }
+
   function renderEstimate() {
     totalEl.textContent = rupees(getEstimatedTotal());
     const canteenName = cart.find((item) => item.canteenName || item.canteen_name)?.canteenName
@@ -118,6 +175,7 @@
       ? cart.map((item) => `<div class="checkout-summary-row"><span>${item.qty} × ${escapeHtml(item.name)}${placesWarning(item)}</span><span class="checkout-summary-actions"><strong>${rupees(item.price * item.qty)}</strong><button type="button" class="checkout-remove-item" data-remove-id="${Number(item.id)}" aria-label="Remove ${escapeHtml(item.name)}">Remove</button></span></div>`).join("")
       : `<p style="color:var(--muted)">Your cart is empty</p>`;
     renderFoodImages();
+    renderTokenPreview();
   }
 
   // Once the server has created the order, show its lines and total: this is what gets charged.
@@ -132,9 +190,14 @@
         : "";
       return `<div class="checkout-summary-row"><span>${Number(line.quantity)} × ${escapeHtml(line.item_name)}</span><span class="checkout-summary-actions"><strong>${rupees(line.line_total_paise / 100)}</strong>${removeBtn}</span></div>`;
     }).join("");
+    if (Number(order.tokens_redeemed || 0) > 0) {
+      summaryEl.innerHTML += `<div class="checkout-summary-row"><span>TrayUP token discount (${Number(order.tokens_redeemed)} tokens · ${Number(order.tokens_redeemed) / 10}% off)</span><strong>−${rupees(Number(order.token_discount_amount || 0) / 100)}</strong></div>`;
+    }
+    if (tokenPanel) tokenPanel.hidden = true;
   }
 
   renderEstimate();
+  loadTokenWallet();
 
   const form = document.getElementById("checkout-form");
   const submitButton = document.getElementById("checkout-submit-btn") || form.querySelector('button[type="submit"]');
@@ -199,7 +262,9 @@
   function checkoutFingerprint(details) {
     const digits = details.phone.replace(/\D/g, "");
     const phone = digits.length === 10 ? `+91${digits}` : details.phone;
-    return JSON.stringify([cart.map((item) => [Number(item.id), Number(item.qty)]), details.name, phone, details.instructions]);
+    const base = [cart.map((item) => [Number(item.id), Number(item.qty)]), details.name, phone, details.instructions];
+    if (redeemTokens > 0) base.push(redeemTokens);
+    return JSON.stringify(base);
   }
 
   function idempotencyKeyFor(fingerprint) {
@@ -234,7 +299,7 @@
     // Once the server has created the order, payment is no longer subject to the window.
     const blocked = !serverOrder && pickupBlocked();
     submitButton.disabled = submitting || !cart.length || blocked;
-    const total = serverOrder ? serverOrder.total_paise / 100 : getEstimatedTotal();
+    const total = serverOrder ? serverOrder.total_paise / 100 : getPreviewTotal();
     submitButton.textContent = submitting ? "Preparing payment…" : `Pay ${rupees(total)}`;
   }
 
@@ -362,6 +427,7 @@
     nameInput.disabled = true;
     phoneInput.disabled = true;
     document.getElementById("instructions").disabled = true;
+    if (redeemSlider) redeemSlider.disabled = true;
 
     startPaymentPolling();
 
@@ -385,7 +451,13 @@
       trayNotify(error.message);
       window.sessionStorage.removeItem("trayup-checkout-key");
     } else {
-      if (error.code === "ORDER_CANCELLED") window.sessionStorage.removeItem("trayup-checkout-key");
+      if (error.code === "ORDER_CANCELLED" || error.code === "INSUFFICIENT_TOKENS") {
+        window.sessionStorage.removeItem("trayup-checkout-key");
+      }
+      if (error.code === "INSUFFICIENT_TOKENS") {
+        redeemTokens = 0;
+        loadTokenWallet();
+      }
       trayNotify(error.message || "The order could not be placed");
       if (error.code === "PREORDER_CLOSED" || String(error.code || "").startsWith("PICKUP_")) refreshPickupStatus();
     }
@@ -463,6 +535,7 @@
           customer_phone: details.phone,
           instructions: details.instructions,
           payment_method: details.paymentMethod,
+          redeem_tokens: redeemTokens,
           initiate_upi: true
         }, { headers: { "Idempotency-Key": idempotencyKey } });
         serverOrder = response.data;
@@ -542,6 +615,7 @@
       nameInput.disabled = false;
       phoneInput.disabled = false;
       document.getElementById("instructions").disabled = false;
+      if (redeemSlider) redeemSlider.disabled = false;
       setCheckoutStep(1);
     }
 

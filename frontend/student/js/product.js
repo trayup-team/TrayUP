@@ -35,7 +35,7 @@
   });
   document.querySelector(".category-nav")?.addEventListener("click", (event) => {
     const link = event.target.closest("[data-nav-category]");
-    if (!link || link.dataset.navCategory === "My Orders") return;
+    if (!link || link.dataset.navCategory === "My Orders" || link.dataset.navCategory === "Games") return;
     event.preventDefault();
     window.location.href = `../index.html?category=${encodeURIComponent(link.dataset.navCategory)}`;
   });

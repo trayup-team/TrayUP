@@ -40,6 +40,10 @@ services:
           property: connectionString
       - key: PUBLIC_BASE_URL
         value: https://trayup-mashad-api.onrender.com
+      # Set this to the exact production Vercel frontend origin (scheme + hostname only).
+      # Do not use the Render API URL here.
+      - key: GAME_FRONTEND_ORIGIN
+        sync: false
       - key: MENU_IMAGE_ALLOWED_HOSTS
         value: images.unsplash.com
       - key: CSP_REPORT_ONLY

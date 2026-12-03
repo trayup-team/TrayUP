@@ -116,6 +116,9 @@ class Config:
     RAZORPAY_WEBHOOK_SECRET = os.getenv("RAZORPAY_WEBHOOK_SECRET", "")
 
     PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL") or os.getenv("RENDER_EXTERNAL_URL", "")
+    # Exact browser origin allowed to submit rewarded game actions. The frontend is hosted
+    # separately (Vercel); never infer this from the Render API's PUBLIC_BASE_URL.
+    GAME_FRONTEND_ORIGIN = os.getenv("GAME_FRONTEND_ORIGIN", "").strip()
 
     RECOVERY_DELIVERY = os.getenv("RECOVERY_DELIVERY", "smtp")
     RECOVERY_CODE_MINUTES = _positive_int_env("RECOVERY_CODE_MINUTES", 5)

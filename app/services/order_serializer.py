@@ -70,6 +70,8 @@ def serialize_order(order, raw_token=None, include_qr_svg=False):
         "subtotal_paise": order.subtotal_paise,
         "discount_paise": order.discount_paise,
         "tax_paise": order.tax_paise,
+        "tokens_redeemed": int(getattr(order, "tokens_redeemed", 0) or 0),
+        "token_discount_amount": int(getattr(order, "token_discount_amount", 0) or 0),
         "total_paise": order.total_paise,
         "items": [serialize_order_item(item) for item in order.items],
         "customer_name": order.customer_name,

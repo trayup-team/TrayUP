@@ -22,6 +22,7 @@ from app.models.recovery import (
 )
 from app.models.presence import PresenceRedemption, PresenceSession, PresenceToken
 from app.models.pickup import PickupCapacity, PickupReservation, PickupStatus
+from app.models.game_token import GameConfig, GameSession, StudentTokenWallet, TokenTransaction
 
 __all__ = [
     "User", "UserRole", "UserSession", "CanteenSettings", "MenuItem", "MenuCategory",
@@ -32,4 +33,5 @@ __all__ = [
     "PasswordRecoveryChallenge", "AccountRecoveryRequest",
     "PresenceToken", "PresenceRedemption", "PresenceSession",
     "PickupCapacity", "PickupReservation", "PickupStatus",
+    "StudentTokenWallet", "GameSession", "TokenTransaction", "GameConfig",
 ]

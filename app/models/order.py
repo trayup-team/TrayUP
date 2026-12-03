@@ -76,6 +76,11 @@ class Order(db.Model):
     subtotal_paise = db.Column(db.Integer, nullable=False, default=0)
     discount_paise = db.Column(db.Integer, nullable=False, default=0)
     tax_paise = db.Column(db.Integer, nullable=False, default=0)
+    # Token discount is stored separately from any future promotional discount. Amount is paise.
+    tokens_redeemed = db.Column(db.Integer, nullable=False, default=0, server_default="0")
+    token_discount_amount = db.Column(db.Integer, nullable=False, default=0, server_default="0")
+    token_expires_at_snapshot = db.Column(db.DateTime(timezone=True), nullable=True)
+    tokens_refunded = db.Column(db.Boolean, nullable=False, default=False, server_default=db.false())
     total_paise = db.Column(db.Integer, nullable=False, default=0)
 
     payment_status = db.Column(
