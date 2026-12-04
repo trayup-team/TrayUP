@@ -136,7 +136,7 @@ def create_app(config_name="production"):
         if request.path.startswith("/api/"):
             return error_response(
                 f"HTTP_{exc.code or 500}",
-                exc.description or "Request failed.",
+                exc.description or f"{exc.name} (HTTP {exc.code or 500}).",
                 exc.code or 500,
             )
         return exc

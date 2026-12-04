@@ -24,6 +24,20 @@
     return error;
   }
 
+  function isGatewayStatus(status) {
+    return status === 502 || status === 503 || status === 504;
+  }
+
+  function messageForStatus(status) {
+    if (isGatewayStatus(status)) {
+      return `The canteen server is not responding right now. Wait a moment and try again. (Error ${status})`;
+    }
+    if (status === 500) {
+      return "Something went wrong on the server. Please try again in a moment. (Error 500)";
+    }
+    return `The request could not be completed. Please try again. (Error ${status})`;
+  }
+
   async function readJson(response) {
     try { return await response.json(); }
     catch (error) {
@@ -102,9 +116,9 @@
     }
 
     if (!response.ok) {
-      const error = new Error(data?.message || "Request failed");
+      const error = new Error(data?.message || messageForStatus(response.status));
       error.status = response.status;
-      error.code = data?.error?.code;
+      error.code = data?.error?.code || (isGatewayStatus(response.status) ? "SERVER_UNAVAILABLE" : undefined);
       error.data = data;
       throw error;
     }

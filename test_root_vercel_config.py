@@ -20,7 +20,7 @@ def _api_destination(vercel_path):
 def test_root_vercel_json_proxies_api_to_the_render_web_service():
     # The root vercel.json is the one Vercel uses when the project root is the repository root.
     # A stale host here turns every API call into a proxy error page, which the storefront
-    # reports as "Request failed".
+    # reports no useful server error details.
     host = _render_web_host()
     assert _api_destination("vercel.json").startswith(f"https://{host}/")
 

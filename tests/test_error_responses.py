@@ -35,3 +35,16 @@ def test_rollback_failure_is_logged_while_returning_internal_error(app, monkeypa
 
     assert response.status_code == 500
     assert "Failed to roll back database session" in caplog.text
+
+
+def test_api_http_error_without_description_includes_status(app):
+    from werkzeug.exceptions import BadRequest
+
+    @app.get("/api/_test_http_error_without_description")
+    def http_error_without_description():
+        raise BadRequest(description="")
+
+    response = app.test_client().get("/api/_test_http_error_without_description")
+
+    assert response.status_code == 400
+    assert response.get_json()["message"] == "Bad Request (HTTP 400)."
