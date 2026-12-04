@@ -255,7 +255,9 @@ def create_order(
             _reuse_existing(existing, requested, fingerprint, redeem_tokens=redeem_tokens)
             return existing, None
 
-    pickup_window = require_open_window()
+    # Temporarily disabled: pre-order window enforcement commented out so students can order at any time.
+    # pickup_window = require_open_window()
+    pickup_window = None
     canteen = get_status()
     if not canteen["is_accepting_orders"]:
         # Show the message the canteen staff wrote, if they wrote one.
@@ -305,7 +307,7 @@ def create_order(
         request_fingerprint=fingerprint,
         customer_name=customer.name,
         customer_phone=customer.phone,
-        pickup_session_at=pickup_window.session_at,
+        pickup_session_at=pickup_window.session_at if pickup_window is not None else None,
         instructions=encode_instructions_with_slot(customer.instructions, getattr(customer, "pickup_slot", None)),
     )
 
@@ -323,7 +325,8 @@ def create_order(
     try:
         db.session.add(order)
         db.session.flush()  # Assigns order.id, which the stock reservations need.
-        reserve_pickup_places(order, priced.lines, pickup_window)
+        # Temporarily disabled: pre-order capacity holds commented out so students can order at any time.
+        # reserve_pickup_places(order, priced.lines, pickup_window)
         reserve_stock(order.id, priced.lines)
         if redeem_tokens:
             wallet.balance -= redeem_tokens

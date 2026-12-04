@@ -81,6 +81,12 @@ def test_the_10_45_window_runs_from_10_15_to_10_45(clock, app):
     assert window.session_at == at(10, 45)
 
 
+_PREORDER_DISABLED = pytest.mark.skip(
+    reason="Pre-order window enforcement temporarily commented out"
+)
+
+
+@_PREORDER_DISABLED
 def test_order_outside_the_windows_is_refused_and_holds_nothing(clock, app, student, menu):
     clock(at(9, 0))
     message = expect_error(
@@ -94,6 +100,7 @@ def test_order_outside_the_windows_is_refused_and_holds_nothing(clock, app, stud
     assert PickupCapacity.query.count() == 0
 
 
+@_PREORDER_DISABLED
 def test_after_the_last_window_the_message_points_to_tomorrow(clock, app, student, menu):
     clock(at(17, 30))
     message = expect_error(
@@ -107,6 +114,7 @@ def test_after_the_last_window_the_message_points_to_tomorrow(clock, app, studen
 
 # ---------- Placing and holding ----------
 
+@_PREORDER_DISABLED
 def test_order_in_the_first_window_is_held_for_the_10_45_pickup(app, student, menu):
     order = order_for(student.id, menu["samosa"], 2)
     assert as_utc(order.pickup_session_at) == at(10, 45)
@@ -115,6 +123,7 @@ def test_order_in_the_first_window_is_held_for_the_10_45_pickup(app, student, me
     assert capacity(menu["samosa"], at(10, 45)) == 2
 
 
+@_PREORDER_DISABLED
 def test_an_item_takes_at_most_ten_places_per_session(app, menu):
     first, second, third = (make_user(f"buyer{i}@test.com", UserRole.STUDENT, f"Buyer {i}") for i in range(3))
     order_for(first, menu["samosa"], 8)
@@ -126,6 +135,7 @@ def test_an_item_takes_at_most_ten_places_per_session(app, menu):
     assert "from 12:15 PM to 12:45 PM" in message
 
 
+@_PREORDER_DISABLED
 def test_when_fewer_places_are_left_the_student_is_told_how_many(app, menu):
     first, second = (make_user(f"buyer{i}@test.com", UserRole.STUDENT, f"Buyer {i}") for i in range(2))
     order_for(first, menu["samosa"], 8)
@@ -135,6 +145,7 @@ def test_when_fewer_places_are_left_the_student_is_told_how_many(app, menu):
     assert capacity(menu["samosa"], at(10, 45)) == 8  # the refused order took nothing
 
 
+@_PREORDER_DISABLED
 def test_a_full_item_moves_to_the_12_45_session_and_then_stops_for_the_day(clock, app, menu):
     first, second, third = (make_user(f"buyer{i}@test.com", UserRole.STUDENT, f"Buyer {i}") for i in range(3))
     samosa = menu["samosa"]
@@ -154,6 +165,7 @@ def test_a_full_item_moves_to_the_12_45_session_and_then_stops_for_the_day(clock
     assert message.endswith("There are no more pre-orders for 'Samosa' today.")
 
 
+@_PREORDER_DISABLED
 def test_other_items_are_unaffected_by_one_item_being_full(app, menu, student):
     other = make_user("other@test.com", UserRole.STUDENT, "Other")
     order_for(other, menu["samosa"], 10)
@@ -162,6 +174,7 @@ def test_other_items_are_unaffected_by_one_item_being_full(app, menu, student):
     assert capacity(menu["tea"], at(10, 45)) == 4
 
 
+@_PREORDER_DISABLED
 def test_an_expired_order_gives_its_places_back(app, menu):
     first, second = (make_user(f"buyer{i}@test.com", UserRole.STUDENT, f"Buyer {i}") for i in range(2))
     order = order_for(first, menu["samosa"], 10)
@@ -173,6 +186,7 @@ def test_an_expired_order_gives_its_places_back(app, menu):
     assert capacity(menu["samosa"], at(10, 45)) == 10
 
 
+@_PREORDER_DISABLED
 def test_a_paid_order_keeps_its_places(app, menu):
     first, second = (make_user(f"buyer{i}@test.com", UserRole.STUDENT, f"Buyer {i}") for i in range(2))
     order = order_for(first, menu["samosa"], 10)
@@ -186,6 +200,7 @@ def test_a_paid_order_keeps_its_places(app, menu):
 
 # ---------- API ----------
 
+@_PREORDER_DISABLED
 def test_order_endpoint_refuses_an_order_outside_the_windows(clock, client, menu):
     clock(at(9, 0))
     response = post_order(client, [{"menu_item_id": menu["samosa"].id, "quantity": 1}])
@@ -193,6 +208,7 @@ def test_order_endpoint_refuses_an_order_outside_the_windows(clock, client, menu
     assert response.get_json()["error"]["code"] == "PREORDER_CLOSED"
 
 
+@_PREORDER_DISABLED
 def test_order_endpoint_returns_the_pickup_time(client, menu):
     response = post_order(client, [{"menu_item_id": menu["samosa"].id, "quantity": 1}])
     assert response.status_code == 201
@@ -210,6 +226,7 @@ def test_pickup_status_endpoint_reports_the_open_window(clock, anon_client):
 
 # ---------- Simultaneous bookings ----------
 
+@_PREORDER_DISABLED
 def test_simultaneous_pre_orders_for_the_last_places_never_overbook(stress_app):
     app = stress_app
     with app.app_context():
@@ -241,6 +258,7 @@ def test_simultaneous_pre_orders_for_the_last_places_never_overbook(stress_app):
         assert Order.query.count() == 10  # losing orders were rolled back, not left half-made
 
 
+@_PREORDER_DISABLED
 def test_pickup_status_shows_places_left_per_item(clock, anon_client, app, menu):
     first = make_user("status1@test.com", UserRole.STUDENT, "Status 1")
     order_for(first, menu["samosa"], 4)
@@ -257,3 +275,11 @@ def test_pickup_status_shows_the_next_session_when_closed(clock, anon_client, ap
     places = anon_client.get("/api/pickup/status").get_json()["data"]["places"]
     assert places["pickup_label"] == "12:45 PM"
     assert {row["remaining"] for row in places["items"]} == {10}
+
+
+@pytest.mark.parametrize("moment", [(9, 0), (17, 30), (23, 0)])
+def test_students_can_order_at_any_time_while_preorder_is_commented_out(clock, client, menu, moment):
+    clock(at(*moment))
+    response = post_order(client, [{"menu_item_id": menu["samosa"].id, "quantity": 1}])
+    assert response.status_code == 201
+    assert response.get_json()["data"]["pickup_at"] is None
