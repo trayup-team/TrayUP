@@ -1,3 +1,6 @@
+from app.extensions import db
+
+
 def test_unhandled_api_error_returns_json_with_message(app):
     # Let Flask turn the exception into its 500 response instead of re-raising it in the test.
     app.config["PROPAGATE_EXCEPTIONS"] = False
@@ -14,3 +17,21 @@ def test_unhandled_api_error_returns_json_with_message(app):
     assert body["success"] is False
     assert body["error"]["code"] == "INTERNAL_ERROR"
     assert "simulated crash" not in body["message"]
+
+
+def test_rollback_failure_is_logged_while_returning_internal_error(app, monkeypatch, caplog):
+    app.config["PROPAGATE_EXCEPTIONS"] = False
+
+    def fail_rollback():
+        raise RuntimeError("simulated rollback failure")
+
+    monkeypatch.setattr(db.session, "rollback", fail_rollback)
+
+    @app.get("/api/_test_rollback_failure")
+    def rollback_failure():
+        raise RuntimeError("simulated crash")
+
+    response = app.test_client().get("/api/_test_rollback_failure")
+
+    assert response.status_code == 500
+    assert "Failed to roll back database session" in caplog.text
