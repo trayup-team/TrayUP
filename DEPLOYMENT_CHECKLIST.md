@@ -7,7 +7,8 @@ This checklist covers configuration outside the source code. Never commit real c
 - Root directory: the repository root containing `wsgi.py`, `requirements.txt`, `app/`, and `migrations/`.
 - Runtime: Python.
 - Build command: `pip install -r requirements.txt`.
-- Start command: use the command in `render.yaml` so migrations are applied before Gunicorn starts.
+- Start command: use the command in `render.yaml` so it enters the application root and applies
+  migrations before Gunicorn starts.
 - Confirm Render has created the PostgreSQL database and shared key-value store referenced by `render.yaml`.
 - Confirm `FLASK_CONFIG=production`, a generated `SECRET_KEY`, `DATABASE_URL`, and `RATELIMIT_STORAGE_URI` are present.
 - Keep `FIREBASE_ENABLED=false` unless Firebase sync is deliberately enabled and both `FIREBASE_DATABASE_URL` and a valid secret file at the configured `FIREBASE_SERVICE_ACCOUNT_PATH` are supplied.

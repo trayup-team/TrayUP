@@ -54,6 +54,15 @@ def test_vercel_rewrite_targets_the_render_web_service():
     assert redirects["/kitchen"] == "/kitchen/dashboard.html"
 
 
+def test_render_startup_changes_to_the_application_root_before_importing_wsgi():
+    match = re.search(r"^\s+startCommand:\s*(.+)$", RENDER_YAML, re.M)
+    assert match, "render.yaml has no startCommand"
+    command = match.group(1)
+    assert command.startswith("if [ -d src/app ]; then cd src; fi; "), command
+    assert "flask --app wsgi:app db upgrade" in command
+    assert "gunicorn " in command and " wsgi:app" in command
+
+
 def test_firebase_is_an_explicit_operator_choice():
     assert _env_entries().get("FIREBASE_ENABLED") == ["sync: false"], "FIREBASE_ENABLED must be sync: false"
 
