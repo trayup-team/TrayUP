@@ -121,6 +121,9 @@ class Config:
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
     SESSION_COOKIE_SECURE = False
+    # Frontend is hosted on Vercel and proxies /api/* to Render; Referer host differs from Render Host.
+    # Cryptographic X-CSRFToken validation against the signed session cookie remains enforced.
+    WTF_CSRF_SSL_STRICT = False
     # Longest a browser keeps the session cookie. The server enforces the real limits per
     # session (see the SESSION_* lifetimes below), so this is only an upper bound.
     PERMANENT_SESSION_LIFETIME = timedelta(days=7)

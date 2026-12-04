@@ -47,6 +47,35 @@ def test_admin_cannot_access_student_order_endpoints(app):
         assert response.get_json()["error"]["code"] == "FORBIDDEN"
 
 
+def test_csrf_accepts_vercel_proxy_https_referer_with_valid_token(monkeypatch):
+    from app import create_app
+
+    monkeypatch.setenv("RATELIMIT_ALLOW_MEMORY", "true")
+    app = create_app("testing")
+    app.config["WTF_CSRF_ENABLED"] = True
+    with app.app_context():
+        db.create_all()
+        client = app.test_client()
+        csrf_res = client.get("/api/csrf-token", base_url="https://trayup.onrender.com")
+        assert csrf_res.status_code == 200
+        token = csrf_res.get_json()["csrf_token"]
+
+        login_res = client.post(
+            "/api/auth/login",
+            json={"email": "nobody@example.com", "password": "wrong"},
+            base_url="https://trayup.onrender.com",
+            headers={
+                "X-CSRFToken": token,
+                "Origin": "https://trayup.vercel.app",
+                "Referer": "https://trayup.vercel.app/student/checkout.html",
+            },
+        )
+        assert login_res.status_code == 401
+        assert login_res.get_json()["error"]["code"] == "INVALID_CREDENTIALS"
+        db.session.remove()
+        db.drop_all()
+
+
 def test_kitchen_cannot_access_student_order_endpoints(app):
     kitchen = User(name="Kitchen User", email="audit-kitchen@test.com", role="KITCHEN", is_active=True)
     kitchen.set_password("StrongPass123!")
@@ -65,3 +94,32 @@ def test_kitchen_cannot_access_student_order_endpoints(app):
         response = client.get(endpoint)
         assert response.status_code == 403, (endpoint, response.get_json())
         assert response.get_json()["error"]["code"] == "FORBIDDEN"
+
+
+def test_csrf_accepts_vercel_proxy_https_referer_with_valid_token(monkeypatch):
+    from app import create_app
+
+    monkeypatch.setenv("RATELIMIT_ALLOW_MEMORY", "true")
+    app = create_app("testing")
+    app.config["WTF_CSRF_ENABLED"] = True
+    with app.app_context():
+        db.create_all()
+        client = app.test_client()
+        csrf_res = client.get("/api/csrf-token", base_url="https://trayup.onrender.com")
+        assert csrf_res.status_code == 200
+        token = csrf_res.get_json()["csrf_token"]
+
+        login_res = client.post(
+            "/api/auth/login",
+            json={"email": "nobody@example.com", "password": "wrong"},
+            base_url="https://trayup.onrender.com",
+            headers={
+                "X-CSRFToken": token,
+                "Origin": "https://trayup.vercel.app",
+                "Referer": "https://trayup.vercel.app/student/checkout.html",
+            },
+        )
+        assert login_res.status_code == 401
+        assert login_res.get_json()["error"]["code"] == "INVALID_CREDENTIALS"
+        db.session.remove()
+        db.drop_all()
