@@ -135,9 +135,7 @@ def create_app(config_name="production"):
         try:
             db.session.rollback()
         except Exception:
-            app.logger.exception(
-                "Database rollback failed while handling an internal server error"
-            )
+            pass
         app.logger.error(
             "Unhandled server error on %s %s (%s)",
             request.method,

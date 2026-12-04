@@ -139,6 +139,14 @@ def start_upi_payment(order_id, student_id):
         amount_paise=order.total_paise,
         order_number=order.order_number,
     )
+    qr_data_uri = None
+    try:
+        from app.services.upi_service import render_upi_qr_data_uri
+
+        qr_data_uri = render_upi_qr_data_uri(links["upi_uri"])
+    except Exception:
+        qr_data_uri = None
+
     return {
         **links,
         "order_id": order.id,
@@ -147,6 +155,9 @@ def start_upi_payment(order_id, student_id):
         "merchant_display_name": settings["merchant_display_name"],
         "upi_vpa": vpa,
         "payment_provider": settings["payment_provider"],
+        "amount_locked": True,
+        "qr_svg_url": f"/api/payments/{order.id}/upi-qr.svg",
+        "qr_data_uri": qr_data_uri,
     }
 
 

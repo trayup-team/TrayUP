@@ -413,10 +413,6 @@
     window.location.href = `${destination}?${params.toString()}`;
   }
 
-  // The static account QR pays this UPI ID. It is shown only when the server is configured with the
-  // same ID, so a student never pays an account that the order cannot be reconciled against.
-  const STATIC_ACCOUNT_VPA = "9036042601@fam";
-
   function showUpiPayment(data) {
     setCheckoutStep(2);
     const amountPaise = data.amount_paise ?? serverOrder.total_paise;
@@ -425,20 +421,35 @@
     if (amountPill) amountPill.textContent = amountText;
     const payeeLabel = data.merchant_display_name ? ` · Direct to ${data.merchant_display_name}` : "";
     document.getElementById("upi-order-summary").textContent =
-      `Order ${data.order_number || serverOrder.order_number} · ${amountText}${payeeLabel}`;
+      `Order ${data.order_number || serverOrder.order_number} · ${amountText} (Fixed)${payeeLabel}`;
+
+    const universalUri = data.upi_uri || data.phonepe_uri || data.gpay_uri || data.paytm_uri || "#";
     if (openUpiLink) {
-      openUpiLink.href = data.upi_uri || data.phonepe_uri || data.gpay_uri || data.paytm_uri || "#";
+      openUpiLink.href = universalUri;
     }
+    const gpayLink = document.getElementById("open-gpay");
+    if (gpayLink) gpayLink.href = data.gpay_uri || universalUri;
+    const phonepeLink = document.getElementById("open-phonepe");
+    if (phonepeLink) phonepeLink.href = data.phonepe_uri || universalUri;
+    const paytmLink = document.getElementById("open-paytm");
+    if (paytmLink) paytmLink.href = data.paytm_uri || universalUri;
 
     const qr = document.getElementById("upi-qr");
     const qrPath = data.qr_svg_url || `/api/payments/${serverOrder.id}/upi-qr.svg`;
-    qr.src = new URL(qrPath, window.location.origin).href;
+    qr.src = data.qr_data_uri || new URL(qrPath, window.location.origin).href;
     qr.hidden = false;
-    const accountQr = document.getElementById("upi-account-qr");
-    if (accountQr) {
-      accountQr.hidden = String(data.upi_vpa || "").trim().toLowerCase() !== STATIC_ACCOUNT_VPA;
+
+    const qrCaption = document.getElementById("upi-qr-caption");
+    if (qrCaption) {
+      qrCaption.textContent = `Scan with any UPI app to pay the exact fixed amount (${amountText}). Do not edit the amount.`;
     }
-    paymentMessage.textContent = "After paying, enter your 12-digit UTR number and tap “I Have Paid”.";
+    const payeeVpa = document.getElementById("upi-payee-vpa");
+    if (payeeVpa) {
+      const vpa = String(data.upi_vpa || "").trim();
+      payeeVpa.textContent = vpa ? `UPI ID: ${vpa}` : "";
+      payeeVpa.hidden = !vpa;
+    }
+    paymentMessage.textContent = `Pay the exact amount (${amountText}), then enter your 12-digit UTR number and tap “I Have Paid”.`;
     paymentPanel.hidden = false;
     submitButton.hidden = true;
     nameInput.disabled = true;
