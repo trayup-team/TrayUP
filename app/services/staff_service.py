@@ -64,7 +64,8 @@ def create_staff(data, actor):
     if not isinstance(email, str) or not is_valid_email(normalize_email(email)):
         errors["email"] = "Enter a valid email address."
     if not isinstance(password, str):
-        errors["password"] = "Enter a password."
+        # This is validation copy, not a hardcoded credential.
+        errors["password"] = "Enter a password."  # nosec B105
     else:
         problem = password_problem(password)
         if problem:
