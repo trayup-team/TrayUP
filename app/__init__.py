@@ -130,6 +130,26 @@ def create_app(config_name="production"):
             400,
         )
 
+    @app.errorhandler(500)
+    def handle_internal_error(exc):
+        try:
+            db.session.rollback()
+        except Exception:
+            pass
+        app.logger.error(
+            "Unhandled server error on %s %s (%s)",
+            request.method,
+            request.path,
+            type(exc).__name__,
+        )
+        if request.path.startswith("/api/") or request.accept_mimetypes.best == "application/json":
+            return error_response(
+                "INTERNAL_ERROR",
+                "Something went wrong on the server. Please try again in a moment.",
+                500,
+            )
+        return "Internal Server Error", 500
+
     @app.before_request
     def require_admin_mfa():
         endpoint = request.endpoint
