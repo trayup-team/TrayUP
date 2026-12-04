@@ -48,7 +48,9 @@
   }
 
   function pickupBlocked() {
-    return !!pickupStatus && (pickupStatus.preorder_open !== true || shortItems().length > 0);
+    // Temporarily disabled: pre-order window blocking commented out so students can order at any time.
+    // return !!pickupStatus && (pickupStatus.preorder_open !== true || shortItems().length > 0);
+    return false;
   }
 
   function pickupBlockedMessage() {
@@ -68,6 +70,11 @@
   }
 
   function renderPickupPanel() {
+    // Temporarily disabled: pre-order window banner commented out so students can order at any time.
+    pickupPanel.hidden = true;
+    pickupPanel.innerHTML = "";
+    return;
+    /*
     if (!pickupStatus) {
       pickupPanel.hidden = true;
       pickupPanel.innerHTML = "";
@@ -86,6 +93,7 @@
     pickupPanel.innerHTML = `<p class="pickup-headline">${escapeHtml(headline)}</p>`
       + (counts.length ? `<p class="pickup-places">Places for the ${escapeHtml(places.pickup_label)} pickup: ${counts.join(" · ")}</p>` : "");
     pickupPanel.hidden = false;
+    */
   }
 
   function setCheckoutStep(currentStep) {
@@ -326,11 +334,12 @@
     updateSubmitButton();
   }
 
-  refreshPickupStatus();
+  // Temporarily disabled: pre-order status polling commented out so students can order at any time.
+  // refreshPickupStatus();
   // A window can open or close while the student is still on this page.
-  pickupRefreshTimer = setInterval(refreshPickupStatus, 30000);
+  // pickupRefreshTimer = setInterval(refreshPickupStatus, 30000);
   window.addEventListener("pagehide", () => {
-    clearInterval(pickupRefreshTimer);
+    if (pickupRefreshTimer) clearInterval(pickupRefreshTimer);
     stopPaymentPolling();
   });
 
@@ -404,6 +413,10 @@
     window.location.href = `${destination}?${params.toString()}`;
   }
 
+  // The static account QR pays this UPI ID. It is shown only when the server is configured with the
+  // same ID, so a student never pays an account that the order cannot be reconciled against.
+  const STATIC_ACCOUNT_VPA = "9036042601@fam";
+
   function showUpiPayment(data) {
     setCheckoutStep(2);
     const amountPaise = data.amount_paise ?? serverOrder.total_paise;
@@ -421,6 +434,10 @@
     const qrPath = data.qr_svg_url || `/api/payments/${serverOrder.id}/upi-qr.svg`;
     qr.src = new URL(qrPath, window.location.origin).href;
     qr.hidden = false;
+    const accountQr = document.getElementById("upi-account-qr");
+    if (accountQr) {
+      accountQr.hidden = String(data.upi_vpa || "").trim().toLowerCase() !== STATIC_ACCOUNT_VPA;
+    }
     paymentMessage.textContent = "After paying, enter your 12-digit UTR number and tap “I Have Paid”.";
     paymentPanel.hidden = false;
     submitButton.hidden = true;
@@ -505,13 +522,14 @@
       return;
     }
 
-    if (!serverOrder) {
-      await refreshPickupStatus();
-      if (pickupBlocked()) {
-        trayNotify(pickupBlockedMessage());
-        return;
-      }
-    }
+    // Temporarily disabled: pre-order window check commented out so students can order at any time.
+    // if (!serverOrder) {
+    //   await refreshPickupStatus();
+    //   if (pickupBlocked()) {
+    //     trayNotify(pickupBlockedMessage());
+    //     return;
+    //   }
+    // }
 
     setBusy(true, "Opening payment…");
     try {
