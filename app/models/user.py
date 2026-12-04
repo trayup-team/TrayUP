@@ -49,9 +49,4 @@ class User(UserMixin, db.Model):
         self.password_hash = generate_password_hash(raw_password, method="scrypt")
 
     def check_password(self, raw_password):
-        if not isinstance(self.password_hash, str) or not self.password_hash or not isinstance(raw_password, str):
-            return False
-        try:
-            return check_password_hash(self.password_hash, raw_password)
-        except (ValueError, TypeError, AttributeError):
-            return False
+        return check_password_hash(self.password_hash, raw_password)
