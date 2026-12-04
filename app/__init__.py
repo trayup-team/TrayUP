@@ -1,6 +1,7 @@
 from flask import Flask, jsonify, request
 from flask_login import current_user
 from flask_wtf.csrf import CSRFError
+from werkzeug.exceptions import HTTPException
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from app.responses import error_response
@@ -129,6 +130,16 @@ def create_app(config_name="production"):
             "The CSRF token is missing or invalid. Refresh the token and retry.",
             400,
         )
+
+    @app.errorhandler(HTTPException)
+    def handle_http_exception(exc):
+        if request.path.startswith("/api/"):
+            return error_response(
+                f"HTTP_{exc.code or 500}",
+                exc.description or "Request failed.",
+                exc.code or 500,
+            )
+        return exc
 
     @app.errorhandler(500)
     def handle_internal_error(exc):

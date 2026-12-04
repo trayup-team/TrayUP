@@ -28,28 +28,11 @@ def _run_startup_migrations(flask_app):
         return
 
     with flask_app.app_context():
-        uri = str(flask_app.config.get("SQLALCHEMY_DATABASE_URI", ""))
-        is_postgres = uri.startswith("postgresql")
-        lock_acquired = False
         try:
-            if is_postgres:
-                lock_acquired = bool(
-                    db.session.execute(text("SELECT pg_try_advisory_lock(84729104)")).scalar()
-                )
-                db.session.commit()
-                if not lock_acquired:
-                    return
             migrate_upgrade()
         except Exception:
             db.session.rollback()
             logger.exception("Automatic startup migration encountered an error.")
-        finally:
-            if is_postgres and lock_acquired:
-                try:
-                    db.session.execute(text("SELECT pg_advisory_unlock(84729104)"))
-                    db.session.commit()
-                except Exception:
-                    db.session.rollback()
 
 
 _run_startup_migrations(app)
