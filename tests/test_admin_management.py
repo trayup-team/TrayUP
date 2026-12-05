@@ -1,7 +1,5 @@
 """Admin-only management: menu categories, canteen details, staff accounts, and related fixes."""
-import uuid
 from datetime import datetime, timedelta, timezone
-from unittest.mock import MagicMock, patch
 
 import pytest
 
@@ -16,8 +14,8 @@ from app.models.stock_reservation import ReservationStatus, StockReservation
 from app.models.user import User, UserRole
 from tests.session_helpers import issue_test_session
 from app.services.order_service import cancel_order
-from app.services.payment_service import _confirm_captured_payment, create_payment_order
 from order_helpers import create_order_for
+from tests.payment_helpers import confirm_order_payment
 
 
 def make_user(email, role, name="Test User", password="StrongPass123!"):
@@ -341,16 +339,7 @@ def test_orders_on_the_day_before_are_not_counted_for_a_one_day_range(admin_clie
 
 def _pay(student, menu, key, quantity):
     order, _ = create_order_for(student.id, [{"menu_item_id": menu[key].id, "quantity": quantity}])
-    fake = MagicMock()
-    fake.order.create.return_value = {"id": f"order_{uuid.uuid4().hex[:12]}"}
-    with patch("app.services.payment_service.get_razorpay_client", return_value=fake):
-        payment, _ = create_payment_order(order.id, student.id)
-    _confirm_captured_payment(
-        payment,
-        provider_payment_id=f"pay_{uuid.uuid4().hex[:12]}",
-        amount_paise=order.total_paise,
-        currency="INR",
-    )
+    confirm_order_payment(order)
     return db.session.get(Order, order.id)
 
 

@@ -3,8 +3,8 @@ from app.models.order import utcnow
 
 
 class PaymentRecordStatus:
-    CREATED = "created"                        # Razorpay order exists, waiting for payment
-    PAID = "paid"                              # Payment captured and confirmed for the order
+    CREATED = "created"                        # Payment is awaiting confirmation
+    PAID = "paid"                              # Payment was confirmed for the order
     FAILED = "failed"
     REFUND_REQUIRED = "refund_required"        # Money captured, but the order can't be fulfilled
     PARTIALLY_REFUNDED = "partially_refunded"  # Some of the money has been returned
@@ -27,12 +27,12 @@ class Payment(db.Model):
         index=True,
     )
 
-    payment_provider = db.Column(db.String(20), nullable=False, default="razorpay")
+    payment_provider = db.Column(db.String(20), nullable=False, default="upi")
 
-    # Razorpay order ID (order_...). Unique, so one Razorpay order maps to one row.
+    # Provider order identifier, unique across payment records.
     provider_order_id = db.Column(db.String(64), unique=True, nullable=False, index=True)
 
-    # Razorpay payment ID (pay_...). Set once a payment is captured.
+    # Provider payment identifier, set when a payment is confirmed.
     provider_payment_id = db.Column(db.String(64), unique=True, nullable=True)
     utr_number = db.Column(db.String(32), nullable=True, unique=True, index=True)
 

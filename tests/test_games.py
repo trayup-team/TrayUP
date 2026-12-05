@@ -610,8 +610,8 @@ def test_partial_refund_keeps_tokens_while_full_refund_restores_once(client, stu
     order.payment_status = PaymentStatus.PAID
     payment = Payment(
         order_id=order.id,
-        payment_provider="razorpay",
-        provider_order_id="order_test_refund_tokens_1",
+        payment_provider="upi",
+        provider_order_id="upi_test_refund_tokens_1",
         amount_paise=order.total_paise,
         currency="INR",
         status=PaymentRecordStatus.PAID,
@@ -623,7 +623,7 @@ def test_partial_refund_keeps_tokens_while_full_refund_restores_once(client, stu
     db.session.add(Refund(
         payment_id=payment.id,
         order_id=order.id,
-        provider_refund_id="rfnd_test_partial_1",
+        external_reference="refund_test_partial_1",
         amount_paise=500,
         status=RefundStatus.PROCESSED,
         reason="Partial adjustment",
@@ -636,7 +636,7 @@ def test_partial_refund_keeps_tokens_while_full_refund_restores_once(client, stu
     db.session.add(Refund(
         payment_id=payment.id,
         order_id=order.id,
-        provider_refund_id="rfnd_test_full_2",
+        external_reference="refund_test_full_2",
         amount_paise=order.total_paise - 500,
         status=RefundStatus.PROCESSED,
         reason="Remainder refunded",

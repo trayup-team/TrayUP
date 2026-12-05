@@ -1,7 +1,4 @@
 from tests.session_helpers import issue_test_session
-import uuid
-from unittest.mock import MagicMock, patch
-
 import pytest
 
 from app.extensions import db
@@ -9,7 +6,7 @@ from app.models.order import Order, OrderStatus, PaymentStatus
 from app.models.order_status_history import OrderStatusHistory
 from app.models.user import User, UserRole
 from app.services.order_service import create_order
-from app.services.payment_service import _confirm_captured_payment, create_payment_order
+from tests.payment_helpers import confirm_order_payment
 
 
 # ---------- Helpers ----------
@@ -39,23 +36,8 @@ def make_order(user, menu, quantity=1):
 
 
 def pay_order(order):
-    """Run the real payment path with a mocked Razorpay client, so the order becomes paid."""
-    provider_order_id = f"order_{uuid.uuid4().hex[:12]}"
-    provider_payment_id = f"pay_{uuid.uuid4().hex[:12]}"
-
-    fake_razorpay = MagicMock()
-    fake_razorpay.order.create.return_value = {"id": provider_order_id}
-
-    with patch("app.services.payment_service.get_razorpay_client", return_value=fake_razorpay):
-        payment, _ = create_payment_order(order.id, order.student_id)
-
-    _confirm_captured_payment(
-        provider_order_id=payment.provider_order_id,
-        provider_payment_id=provider_payment_id,
-        amount_paise=order.total_paise,
-        currency="INR",
-    )
-    return payment
+    """Confirm a UPI payment through the staff workflow."""
+    return confirm_order_payment(order)[0]
 
 
 def reload(model, pk):

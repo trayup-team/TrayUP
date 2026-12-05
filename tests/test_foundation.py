@@ -164,16 +164,11 @@ def test_state_changing_requests_require_csrf_token(app, client, menu):
     assert accepted.status_code == 201
 
 
-def test_razorpay_webhook_is_exempt_from_browser_csrf_checks(app):
-    app.config["WTF_CSRF_ENABLED"] = True
-    response = app.test_client().post(
-        "/api/payments/webhook",
-        data=b"{}",
-        headers={"Content-Type": "application/json"},
-    )
-    # The webhook rejects a missing/bad Razorpay signature, not a missing browser CSRF token.
-    assert response.status_code == 400
-    assert response.get_json()["error"]["code"] == "INVALID_SIGNATURE"
+def test_removed_payment_gateway_routes_are_not_available(app):
+    client = app.test_client()
+    assert client.post("/api/payments/create-order", json={}).status_code == 404
+    assert client.post("/api/payments/verify", json={}).status_code == 404
+    assert client.post("/api/payments/webhook", json={}).status_code == 404
 
 
 def test_api_responses_include_security_headers(app):

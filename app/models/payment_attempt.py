@@ -15,7 +15,7 @@ class PaymentAttempt(db.Model):
 
     __table_args__ = (
         db.UniqueConstraint("order_id", "attempt_number", name="uq_payment_attempts_order_number"),
-        # Prevents duplicate audit rows when the same Razorpay event is seen twice.
+        # Prevents duplicate audit rows when the same provider event is seen twice.
         db.UniqueConstraint(
             "provider_payment_id",
             "status",

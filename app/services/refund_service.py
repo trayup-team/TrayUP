@@ -1,12 +1,12 @@
 from datetime import timezone
 
+from sqlalchemy.exc import IntegrityError
 
 from app.extensions import db
 from app.models.order import Order, PaymentStatus
 from app.models.payment import Payment, PaymentRecordStatus
 from app.models.refund import Refund, RefundStatus
 from app.services.errors import OrderError
-from app.services.razorpay_client import PROVIDER_ERRORS, get_razorpay_client
 from app.services.time_utils import utcnow
 from app.services.game_service import restore_order_tokens
 
@@ -54,7 +54,7 @@ def _restore_tokens_if_fully_refunded(order):
 
 
 def request_refund(payment_id, admin_id, amount_paise, reason):
-    """Request a full or partial refund. Status changes after Razorpay confirmation."""
+    """Record a full or partial refund for an administrator to send manually."""
     try:
         payment = Payment.query.filter_by(id=payment_id).with_for_update().first()
         if payment is None:
@@ -76,32 +76,19 @@ def request_refund(payment_id, admin_id, amount_paise, reason):
         if amount > payment.amount_paise - already:
             raise OrderError("REFUND_TOO_LARGE", "Refund exceeds the remaining captured amount.", 400)
 
-        client = get_razorpay_client()
-        try:
-            result = client.payment.refund(
-                payment.provider_payment_id,
-                {"amount": amount, "notes": {"reason": reason}},
-            )
-        except PROVIDER_ERRORS as exc:
-            raise OrderError("REFUND_PROVIDER_ERROR", "Razorpay could not accept the refund. Please retry.", 502) from exc
-
         now = utcnow()
-        status = RefundStatus.PROCESSED if result.get("status") == "processed" else RefundStatus.PENDING
         refund = Refund(
             payment_id=payment.id,
             order_id=order.id,
-            provider_refund_id=result["id"],
             amount_paise=amount,
-            status=status,
+            status=RefundStatus.PENDING,
             reason=reason,
             requested_by=admin_id,
             created_at=now,
-            processed_at=now if status == RefundStatus.PROCESSED else None,
         )
         db.session.add(refund)
         db.session.flush()
         _sync_payment_status(payment)
-        _restore_tokens_if_fully_refunded(order)
         db.session.commit()
         return refund, payment, order
 
@@ -110,47 +97,54 @@ def request_refund(payment_id, admin_id, amount_paise, reason):
         raise
 
 
-def _refund_by_provider_id(provider_refund_id):
-    return Refund.query.filter_by(provider_refund_id=provider_refund_id).with_for_update().first()
+def mark_refund_processed(refund_id, admin_id, external_reference):
+    """Confirm a manual refund after its transfer has been sent."""
+    reference = external_reference.strip() if isinstance(external_reference, str) else ""
+    if not reference or len(reference) > 64:
+        raise OrderError("INVALID_REFUND_REFERENCE", "Enter a transfer reference up to 64 characters.", 400)
 
+    try:
+        refund = Refund.query.filter_by(id=refund_id).with_for_update().first()
+        if refund is None:
+            raise OrderError("REFUND_NOT_FOUND", "Refund not found.", 404)
+        if refund.status != RefundStatus.PENDING:
+            raise OrderError("REFUND_NOT_PENDING", "Only pending refunds can be marked processed.", 409)
+        duplicate = Refund.query.filter(
+            Refund.external_reference == reference,
+            Refund.id != refund.id,
+        ).first()
+        if duplicate:
+            raise OrderError(
+                "REFUND_REFERENCE_ALREADY_USED",
+                "This transfer reference is already assigned to another refund.",
+                409,
+            )
 
-def _update_refund(refund, status):
-    if refund.status == status:
-        return
-    if refund.status == RefundStatus.PROCESSED:
-        return  # Never reverse a confirmed refund if an older failure event arrives later.
-    refund.status = status
-    refund.processed_at = utcnow() if status == RefundStatus.PROCESSED else None
-
-    payment = db.session.get(Payment, refund.payment_id)
-    if payment:
-        _sync_payment_status(payment)
-        order = db.session.get(Order, payment.order_id)
-        if status == RefundStatus.PROCESSED:
+        refund.status = RefundStatus.PROCESSED
+        refund.external_reference = reference
+        refund.processed_by = admin_id
+        refund.processed_at = utcnow()
+        payment = db.session.get(Payment, refund.payment_id)
+        order = db.session.get(Order, refund.order_id)
+        if payment is not None:
+            _sync_payment_status(payment)
+        if order is not None:
             _restore_tokens_if_fully_refunded(order)
-
-
-def handle_refund_processed_event(entity):
-    provider_refund_id = entity.get("id")
-    if not provider_refund_id:
-        return "ignored"  # Malformed event. Retrying would not help.
-    refund = _refund_by_provider_id(provider_refund_id)
-    if refund is None:
-        # The webhook may beat our request transaction. Raising asks Razorpay to retry later.
-        raise OrderError("REFUND_NOT_FOUND", "Refund record is not available yet. Retry webhook.", 404)
-    _update_refund(refund, RefundStatus.PROCESSED)
-    return "processed"
-
-
-def handle_refund_failed_event(entity):
-    provider_refund_id = entity.get("id")
-    if not provider_refund_id:
-        return "ignored"
-    refund = _refund_by_provider_id(provider_refund_id)
-    if refund is None:
-        raise OrderError("REFUND_NOT_FOUND", "Refund record is not available yet. Retry webhook.", 404)
-    _update_refund(refund, RefundStatus.FAILED)
-    return "processed"
+        try:
+            db.session.commit()
+        except IntegrityError:
+            db.session.rollback()
+            if Refund.query.filter_by(external_reference=reference).first():
+                raise OrderError(
+                    "REFUND_REFERENCE_ALREADY_USED",
+                    "This transfer reference is already assigned to another refund.",
+                    409,
+                )
+            raise
+        return refund, payment, order
+    except Exception:
+        db.session.rollback()
+        raise
 
 
 def reconcile_refund_status(payment_id):
@@ -242,7 +236,9 @@ def list_recent_refunds(limit=50):
             "amount_paise": refund.amount_paise,
             "status": refund.status,
             "reason": refund.reason,
+            "external_reference": refund.external_reference,
             "requested_by": refund.requested_by,
+            "processed_by": refund.processed_by,
             "created_at": refund.created_at.isoformat() if refund.created_at else None,
             "processed_at": refund.processed_at.isoformat() if refund.processed_at else None,
         }

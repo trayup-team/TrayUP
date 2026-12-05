@@ -8,7 +8,7 @@
 
 Reviewed the tracked project tree (150 entries; 145 text/config/source files), including Flask routes/services/models, frontend scripts/pages, deployment files, requirements, Firebase rules, and the source tree of the collection QR feature. Pattern-based secret checks covered current tracked text files and the 53 commits returned by GitHub's first-page `main` history listing. The history check searched commit patches for common provider tokens, JWT-like values, private-key PEM blocks, credential-bearing database URIs, service-account private keys, OAuth client secrets, and similar high-confidence patterns. No secret values are reproduced here.
 
-This is a repository-level audit. The auditor cannot inspect local-only files, private CI variables, Render/Vercel environment values, Firebase IAM/database state, Razorpay dashboard configuration, or GitHub repository-security settings. The history check covers the commits reachable through the returned `main` history page; it does not prove that no credential ever existed in other refs, forks, local clones, logs, or external systems.
+This is a repository-level audit. The auditor cannot inspect local-only files, private CI variables, Render/Vercel environment values, Firebase IAM/database state, payment-provider dashboard configuration, or GitHub repository-security settings. The history check covers the commits reachable through the returned `main` history page; it does not prove that no credential ever existed in other refs, forks, local clones, logs, or external systems.
 
 ## Findings and changes
 
@@ -17,7 +17,7 @@ This is a repository-level audit. The auditor cannot inspect local-only files, p
 | High | Admin and kitchen login converted failed backend authentication into local demo roles and then opened privileged dashboards. | Removed those fallbacks. Real admin/kitchen views now require a successful backend login and an exact `ADMIN`/`KITCHEN` role. |
 | High | Kitchen scanner could show a demo verification/confirmation after the backend rejected a collection token or confirmation. | Removed simulated verification and completion. The UI reports success only after the server confirms collection. |
 | High | Kitchen dashboard converted backend errors into demo orders and allowed simulated order-status changes. | Demo mode now requires an explicit `?demo=1` query and is read-only; normal mode displays an error and never performs local status changes. |
-| High | Authenticated order-list, order-detail, tracking and collection-code routes were not all restricted to student accounts; payment creation/verification also lacked explicit student-role checks. | Added server-side `STUDENT` guards and regression tests for staff/admin access. |
+| High | Authenticated order-list, order-detail, tracking and collection-code routes were not all restricted to student accounts. | Added server-side `STUDENT` guards and regression tests for staff/admin access. |
 | Medium | Admin and kitchen views rendered backend-controlled names, statuses, IDs and timestamps via HTML string interpolation. Admin menu/staff/category views also rendered stored values without escaping. | Added contextual HTML escaping before interpolation in the affected admin/kitchen views. |
 | Medium | Firebase Realtime Database project URL was embedded in tracked application/deployment configuration. | Removed it from source defaults and `.env.example`; Render now requires the endpoint to be entered as an unsynced environment value. |
 | Medium | Ignore rules did not comprehensively cover cloud credential JSON, private keys, certificates, keystores and infrastructure state files. | Expanded `.gitignore` and retained `.env.example` as the sole environment template exception. |
@@ -54,7 +54,7 @@ Added CI checks run `pip-audit` against the resolved requirements, Bandit agains
 ## Credentials and rotation
 
 - **Firebase service-account private key: rotate immediately.** A service-account credential was supplied during the earlier Firebase integration exchange. Even though this audit did not find a service-account JSON/private key in the repository, treat that key as exposed. Create a replacement key in Google Cloud IAM, upload it to Render as a Secret File at `/etc/secrets/serviceAccountKey.json`, check the admin-only Firebase health endpoint, then disable/delete the old key. Never commit the JSON.
-- Razorpay Key ID, Key Secret and Webhook Secret are environment-backed and no matching provider-secret pattern was found in repository history. Rotate them if they were pasted into any public repository, issue, log or other untrusted system; update Render and the Razorpay webhook configuration together, verify a test event, then revoke old values.
+- Payment-provider credentials must remain outside source control. Rotate them if they were pasted into any public repository, issue, log or other untrusted system.
 - The Render-generated `SECRET_KEY` and database connection string are provisioned outside tracked source. Confirm they are unique/current in Render. Rotate only if they were exposed; changing `SECRET_KEY` invalidates active Flask sessions.
 - The Firebase Realtime Database URL is a project endpoint, not a private-key credential. It has been removed from the current `main` tree and must be supplied via Render environment configuration. The endpoint was present in earlier `main` commits; it remains viewable in those historical Git objects because no history rewrite was performed.
 
@@ -106,7 +106,7 @@ Do not run these commands against the live repository until all maintainers appr
 3. Review the GitHub Actions results after the push. The audit environment could inspect and edit GitHub source but could not execute the app or pytest locally; no passing test/dependency scan is claimed until CI completes.
 4. Confirm GitHub secret scanning and push protection in repository settings; the available repository connection did not expose the security-settings state.
 5. Add a strict Content Security Policy after migrating existing inline scripts/event handlers to external scripts/nonces. A strict CSP was not forced here because it could break existing pages.
-6. Complete a Render deployment smoke test: login by role, student registration, student order retrieval, kitchen queue, collection QR verification, Firebase health check, and Razorpay test flow.
+6. Complete a Render deployment smoke test: login by role, student registration, student order retrieval, kitchen queue, collection QR verification, Firebase health check, UPI payment confirmation, and manual refund processing.
 7. Confirm Vercel/Render environment values and Firebase database access rules directly in their provider dashboards.
 
 ## Verification status (historical)
@@ -120,7 +120,7 @@ The results below apply to commit `f498cb08537c159845e8b76d52096a851ab8f136` onl
 - `bandit -q -r app`: **Passed**
 - JavaScript syntax check (`node --check` across `frontend` and `tests/frontend`): **Passed**
 
-Repository secret-pattern scans and source reviews were also completed as described above. Live Render/Firebase/Razorpay/Vercel deployment smoke tests were not run, and GitHub repository security-settings state was not available for inspection. Do not treat this repository-level audit as a guarantee that the deployed system is fully secure; complete the operational checks and remaining-risk items above.
+Repository secret-pattern scans and source reviews were also completed as described above. Live Render/Firebase/UPI/Vercel deployment smoke tests were not run, and GitHub repository security-settings state was not available for inspection. Do not treat this repository-level audit as a guarantee that the deployed system is fully secure; complete the operational checks and remaining-risk items above.
 
 ## Post-audit corrections
 
@@ -132,7 +132,7 @@ A later review found the following. Items 1 to 4 change behavior; the rest are d
 4. **Migration file name.** `3f9a1c2b4d5e_add_recovery_and_order_details.py` declared revision `8a9b0c1d2e3f`. It is renamed to match. The revision ID is unchanged, so no database is affected.
 5. **Repository hygiene.** The root-level copies of `session_service.py`, `user.py`, `admin_staff.py` and `staff_service.py` were dead code and are removed. `frontend/shared/demo-data.js` was not loaded by any page, so it is removed. `source_snapshots/` (two nested archives) is removed. Line endings are normalized by `.gitattributes`.
 6. **Free-plan limits (not changed in code).** On Render's free plan, web services cannot send outbound mail on ports 25, 465 or 587, so password-recovery email (`MAIL_PORT` 587) will not be delivered. Free Postgres has no backups and expires 30 days after creation, and it stores orders and payments. Free web services spin down after 15 minutes idle and can restart at any time. Upgrading plans costs money, so this is an owner decision; `render.yaml` documents it.
-7. **Razorpay webhooks.** Razorpay retries a failed webhook for 24 hours with exponential backoff and disables the webhook after 24 hours of failures. A cold start of about a minute is survivable. A suspended service is not, and a disabled webhook must be re-enabled by hand in the Razorpay dashboard. Rely on the webhook plus the server-side payment check, and watch for disabled-webhook alerts.
+7. **PhonePe callbacks.** When PhonePe is enabled, configure its callback endpoint and validate successful and failed test transactions using the provider's current dashboard and documentation.
 8. **Content Security Policy.** `style-src` still allows `'unsafe-inline'`. The frontend HTML has about 90 inline `style=` attributes, which must move to stylesheets before this can be removed. A plain-text search found no inline `<script>` blocks or `on*=` handler attributes in the HTML.
 9. **Lockfiles.** Neither Python nor frontend dependencies are locked. Generate and commit `requirements.lock` (for example with `pip-compile`) and `tests/frontend/package-lock.json` (with `npm install`).
 

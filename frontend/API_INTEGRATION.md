@@ -8,8 +8,9 @@
 | `/api/orders` | POST | Create an order | Student login |
 | `/api/orders` | GET | List the student's orders | Student login |
 | `/api/orders/:id/tracking` | GET | Retrieve order tracking | Student login |
-| `/api/payments/create-order` | POST | Create a Razorpay order | Session |
-| `/api/payments/verify` | POST | Verify payment after checkout | Session |
+| `/api/payments/upi/initiate` | POST | Create the UPI payment instructions for an order | Student login |
+| `/api/payments/upi/submit-claim` | POST | Submit a UPI transfer reference for staff confirmation | Student login |
+| `/api/payments/:order_id/upi-qr.svg` | GET | Retrieve the order's UPI QR code | Student login |
 | `/api/kitchen/orders` | GET | Retrieve the kitchen queue | Kitchen or admin |
 | `/api/kitchen/orders/:id/status` | PATCH | Change an order status | Kitchen or admin |
 | `/api/kitchen/collection/verify` | POST | Verify a collection token | Kitchen or admin |

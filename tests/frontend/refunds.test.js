@@ -20,7 +20,8 @@ const PAYMENTS = [
     amount_paise: 20000, refunded_paise: 20000, pending_refund_paise: 0, refundable_paise: 0, created_at: "2026-02-10T05:00:00" },
 ];
 const REFUNDS = [
-  { id: 5, payment_id: 12, order_number: "TUP-1200", amount_paise: 20000, status: "processed", reason: "Kitchen closed", requested_by: 1, created_at: "2026-02-10T05:10:00", processed_at: "2026-02-10T05:11:00" },
+  { id: 5, payment_id: 12, order_number: "TUP-1200", amount_paise: 20000, status: "processed", reason: "Kitchen closed", external_reference: "upi-ref-123", requested_by: 1, processed_by: 1, created_at: "2026-02-10T05:10:00", processed_at: "2026-02-10T05:11:00" },
+  { id: 6, payment_id: 11, order_number: "TUP-1100", amount_paise: 10000, status: "pending", reason: "Customer request", requested_by: 1, created_at: "2026-02-10T05:20:00", processed_at: null },
 ];
 const routes = (extra = {}) => ({
   ...ME,
@@ -71,7 +72,7 @@ describe("refunds page", () => {
     assert.match(text(p.doc), /Enter a reason/);
   });
 
-  test("a confirmed refund sends the amount in paise and the reason, then reports it as pending", async () => {
+  test("a refund is recorded as pending for manual processing", async () => {
     const p = await load({ page: "admin/refunds.html", url: "/admin/refunds.html", confirmAnswer: true, routes: routes({
       "POST /api/admin/payments/11/refund": { status: 201, body: { success: true, message: "Refund requested", data: { id: 9, status: "pending" } } },
     }) });
@@ -83,7 +84,19 @@ describe("refunds page", () => {
     await settle(); await settle();
     assert.equal(posts(p).length, 1);
     assert.deepEqual(posts(p)[0].body, { amount_paise: 15050, reason: "Wrong item served" });
-    assert.match(text(p.doc), /shows as pending until Razorpay confirms it/);
+    assert.match(text(p.doc), /send it separately, then mark it processed/i);
+  });
+
+  test("marking a manual refund processed records its transfer reference", async () => {
+    const p = await load({ page: "admin/refunds.html", url: "/admin/refunds.html", confirmAnswer: true, routes: routes({
+      "POST /api/admin/payments/refunds/6/process": { status: 200, body: { success: true, message: "Manual refund marked processed", data: { id: 6, status: "processed" } } },
+    }) });
+    await settle(); await settle();
+    p.win.prompt = () => "upi-ref-456";
+    p.doc.querySelector('[data-process-refund="6"]').click();
+    await settle(); await settle();
+    const request = posts(p).find((call) => call.path.endsWith("/refunds/6/process"));
+    assert.deepEqual(request.body, { external_reference: "upi-ref-456" });
   });
 
   test("a cancelled confirmation sends nothing", async () => {

@@ -170,10 +170,6 @@ class Config:
     CANTEEN_UTC_OFFSET_MINUTES = int(os.getenv("CANTEEN_UTC_OFFSET_MINUTES", "330"))
     PICKUP_ITEM_LIMIT = _positive_int_env("PICKUP_ITEM_LIMIT", 10)
 
-    RAZORPAY_KEY_ID = os.getenv("RAZORPAY_KEY_ID", "")
-    RAZORPAY_KEY_SECRET = os.getenv("RAZORPAY_KEY_SECRET", "")
-    RAZORPAY_WEBHOOK_SECRET = os.getenv("RAZORPAY_WEBHOOK_SECRET", "")
-
     PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL") or os.getenv("RENDER_EXTERNAL_URL", "")
     # Exact browser origin allowed to submit rewarded game actions. The frontend is hosted
     # separately (Vercel); never infer this from the Render API's PUBLIC_BASE_URL.
@@ -225,9 +221,6 @@ class TestingConfig(Config):
     SQLALCHEMY_ENGINE_OPTIONS = {}
     RATELIMIT_ENABLED = False
     RATELIMIT_STORAGE_URI = "memory://"
-    RAZORPAY_KEY_ID = ""
-    RAZORPAY_KEY_SECRET = ""  # nosec B105
-    RAZORPAY_WEBHOOK_SECRET = "test_webhook_secret"  # nosec B105
     FIREBASE_ENABLED = False
     MAIL_BACKEND = "memory"
     RECOVERY_DELIVERY = "memory"

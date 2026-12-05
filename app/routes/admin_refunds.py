@@ -7,7 +7,12 @@ from app.models.user import UserRole
 from app.responses import error_response, success_response
 from app.security.permissions import roles_required
 from app.services.errors import OrderError
-from app.services.refund_service import list_payment_summaries, list_recent_refunds, request_refund
+from app.services.refund_service import (
+    list_payment_summaries,
+    list_recent_refunds,
+    mark_refund_processed,
+    request_refund,
+)
 
 admin_refunds_bp = Blueprint("admin_refunds", __name__, url_prefix="/api/admin/payments")
 
@@ -23,11 +28,12 @@ def serialize_refund(refund):
         "id": refund.id,
         "payment_id": refund.payment_id,
         "order_id": refund.order_id,
-        "provider_refund_id": refund.provider_refund_id,
+        "external_reference": refund.external_reference,
         "amount_paise": refund.amount_paise,
         "status": refund.status,
         "reason": refund.reason,
         "requested_by": refund.requested_by,
+        "processed_by": refund.processed_by,
         "created_at": refund.created_at.isoformat(),
         "processed_at": refund.processed_at.isoformat() if refund.processed_at else None,
     }
@@ -70,7 +76,31 @@ def create_refund(payment_id):
     data = serialize_refund(refund)
     data["payment_status"] = payment.status
     data["order_payment_status"] = order.payment_status
-    return success_response("Refund requested", data, 201)
+    return success_response("Manual refund recorded", data, 201)
+
+
+@admin_refunds_bp.route("/refunds/<int:refund_id>/process", methods=["POST"])
+@login_required
+@roles_required(UserRole.ADMIN)
+def process_refund(refund_id):
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        return error_response("INVALID_JSON", "Request body must be a JSON object.", 400)
+
+    reference = payload.get("external_reference")
+    try:
+        refund, payment, order = mark_refund_processed(
+            refund_id,
+            current_user.id,
+            reference,
+        )
+    except OrderError as exc:
+        return _order_error(exc)
+
+    data = serialize_refund(refund)
+    data["payment_status"] = payment.status if payment else None
+    data["order_payment_status"] = order.payment_status if order else None
+    return success_response("Manual refund marked processed", data)
 
 
 @admin_refunds_bp.route("/<int:payment_id>/refunds", methods=["GET"])

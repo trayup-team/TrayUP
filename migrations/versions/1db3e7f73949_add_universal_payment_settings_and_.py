@@ -35,7 +35,7 @@ def upgrade():
         batch_op.create_index(batch_op.f('ix_payments_utr_number'), ['utr_number'], unique=True)
 
     with op.batch_alter_table('webhook_events', schema=None) as batch_op:
-        batch_op.add_column(sa.Column('provider', sa.String(length=32), server_default='razorpay', nullable=False))
+        batch_op.add_column(sa.Column('provider', sa.String(length=32), server_default='phonepe', nullable=False))
 
     # ### end Alembic commands ###
 

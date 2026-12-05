@@ -7,7 +7,7 @@ the Render dashboard before the first successful deploy.
 
 | File | Change | Why |
 | --- | --- | --- |
-| `requirements.txt` | Added `qrcode>=7.4,<9` and `requests>=2.32,<3` | `app/services/upi_service.py` imports `qrcode`, which was missing. The app crashed on import (`No module named 'qrcode'`), so gunicorn never started and `flask db upgrade` never ran. `requests` is imported directly by `razorpay_client.py`. |
+| `requirements.txt` | Added `qrcode>=7.4,<9` and `requests>=2.32,<3` | `app/services/upi_service.py` imports `qrcode`, which was missing. The app crashed on import (`No module named 'qrcode'`), so gunicorn never started and `flask db upgrade` never ran. `requests` is used by the PhonePe payment-status integration. |
 | `app/services/upi_service.py` | `qrcode` is imported inside `render_upi_qr_svg` instead of at module level | Importing the app, and therefore pytest's `conftest.py`, no longer needs the package. The QR function still needs it. |
 | `app/__init__.py` | `create_app` now calls `validate_runtime_settings` | The presence settings check (canteen coordinates, https `PUBLIC_BASE_URL`, token and session TTL bounds) was written and tested but never called at startup, so production did not fail closed as `PRESENCE_VERIFICATION.md` says it does. |
 | `render.yaml` | Added `PUBLIC_BASE_URL`, `CANTEEN_LATITUDE`, `CANTEEN_LONGITUDE`, `UPI_VPA` | Production refuses to start without the first three, and UPI orders need `UPI_VPA`. |
@@ -20,7 +20,7 @@ the Render dashboard before the first successful deploy.
 - `CANTEEN_LATITUDE` and `CANTEEN_LONGITUDE`: the surveyed coordinates of the canteen. Without them
   the service refuses to start. Presence check-in uses these values with a 100 m radius.
 - `UPI_VPA`: the UPI address payments go to, for example `name@bank`. Needed only for UPI orders.
-- `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `MAIL_HOST`, `MAIL_USERNAME`,
+- `MAIL_HOST`, `MAIL_USERNAME`,
   `MAIL_PASSWORD`, `MAIL_FROM`: already declared as `sync: false` in `render.yaml`. Fill them in if
   you use those features.
 

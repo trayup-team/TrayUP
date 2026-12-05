@@ -77,7 +77,6 @@ MATRIX = [
     ("GET", "/api/canteen/pickup-slots", PUBLIC),
     ("POST", "/api/auth/login", PUBLIC),
     ("POST", "/api/auth/register", PUBLIC),
-    ("POST", "/api/payments/webhook", PUBLIC),  # protected by Razorpay's signature, not by login
     ("POST", "/api/payments/webhook/phonepe", PUBLIC),  # protected by PhonePe's signature
     ("POST", "/api/payments/webhook/phonepe/<canteen_id>", PUBLIC),  # canteen-specific PhonePe signature
     # Any logged-in user
@@ -97,8 +96,6 @@ MATRIX = [
     ("GET", "/api/orders/<int:order_id>", STUDENT_ONLY),
     ("GET", "/api/orders/<int:order_id>/tracking", STUDENT_ONLY),
     ("GET", "/api/orders/<int:order_id>/collection-qr", STUDENT_ONLY),
-    ("POST", "/api/payments/create-order", STUDENT_ONLY),
-    ("POST", "/api/payments/verify", STUDENT_ONLY),
     ("GET", "/api/payments/methods", STUDENT_ONLY),
     ("GET", "/api/payments/<int:order_id>/upi-qr.svg", STUDENT_ONLY),
     ("GET", "/api/payments/<int:order_id>/status", STUDENT_ONLY),
@@ -132,6 +129,7 @@ MATRIX = [
     ("GET", "/api/admin/orders/<int:order_id>", ADMIN_ONLY),
     ("POST", "/api/admin/orders/<int:order_id>/cancel", ADMIN_ONLY),
     ("POST", "/api/admin/payments/<int:payment_id>/refund", ADMIN_ONLY),
+    ("POST", "/api/admin/payments/refunds/<int:refund_id>/process", ADMIN_ONLY),
     ("GET", "/api/admin/payments/<int:payment_id>/refunds", ADMIN_ONLY),
     ("GET", "/api/admin/reports/overview", ADMIN_ONLY),
     ("GET", "/api/admin/reports/sales", ADMIN_ONLY),

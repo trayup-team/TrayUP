@@ -6,7 +6,7 @@ class WebhookStatus:
     RECEIVED = "received"    # Stored, not yet processed (or processing failed mid-way)
     PROCESSED = "processed"  # Applied to orders or payments
     IGNORED = "ignored"      # Valid event we don't act on (or refers to an unknown payment)
-    FAILED = "failed"        # Processing raised an error. Razorpay will retry delivery.
+    FAILED = "failed"        # Processing raised an error. The provider may retry delivery.
 
 
 class WebhookEvent(db.Model):
@@ -14,9 +14,9 @@ class WebhookEvent(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
 
-    # X-Razorpay-Event-Id header. Unique, so duplicate deliveries are detected.
+    # Provider event identifier. Unique, so duplicate deliveries are detected.
     provider_event_id = db.Column(db.String(100), unique=True, nullable=False, index=True)
-    provider = db.Column(db.String(32), nullable=False, default="razorpay", server_default="razorpay")
+    provider = db.Column(db.String(32), nullable=False, default="phonepe", server_default="phonepe")
 
     event_type = db.Column(db.String(60), nullable=False)
 

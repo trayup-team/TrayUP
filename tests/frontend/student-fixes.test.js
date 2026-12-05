@@ -136,7 +136,7 @@ describe("checkout keeps its idempotency key across a refresh", () => {
   });
 
   test("a payment already confirmed on the server is not charged again", async () => {
-    const details = { name: "Asha", phone: "9876543210", instructions: "", paymentMethod: "razorpay" };
+    const details = { name: "Asha", phone: "9876543210", instructions: "", paymentMethod: "upi" };
     const fingerprint = JSON.stringify([[[1, 2]], details.name, "+91" + details.phone, details.instructions]);
     const p = await load({ page: "student/checkout.html", url: "/student/checkout.html",
       local: { "trayup-cart": CART },

@@ -32,7 +32,7 @@ New student accounts use a mobile number and password; email is not part of stud
 ### Environment Variables (.env)
 The system works out-of-the-box with **Sandbox & Soundbox enabled**. If configuring PhonePe or UPI VPA:
 ```env
-PAYMENT_DEFAULT_PROVIDER=sandbox    # "sandbox", "phonepe", or "razorpay"
+PAYMENT_DEFAULT_PROVIDER=sandbox    # "sandbox" or "phonepe"
 PAYMENT_SANDBOX_ENABLED=true       # true allows 1-click test payments in dev
 CANTEEN_UPI_VPA=canteen@ybl         # Canteen's UPI ID for QR code generation
 CANTEEN_MERCHANT_NAME="Campus Canteen"

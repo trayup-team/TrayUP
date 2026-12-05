@@ -3,9 +3,9 @@ from app.models.order import utcnow
 
 
 class RefundStatus:
-    PENDING = "pending"      # Razorpay accepted the refund, not yet processed
+    PENDING = "pending"      # Requested by an administrator; transfer not yet confirmed
     PROCESSED = "processed"  # Money returned to the customer
-    FAILED = "failed"        # Razorpay could not refund
+    FAILED = "failed"        # Manual transfer failed
 
 
 class Refund(db.Model):
@@ -30,8 +30,7 @@ class Refund(db.Model):
         index=True,
     )
 
-    # Razorpay refund ID (rfnd_...). Unique, so a refund is recorded only once.
-    provider_refund_id = db.Column(db.String(64), unique=True, nullable=False)
+    external_reference = db.Column(db.String(64), unique=True, nullable=True)
 
     amount_paise = db.Column(db.Integer, nullable=False)
     status = db.Column(db.String(20), nullable=False, default=RefundStatus.PENDING, index=True)
@@ -40,6 +39,12 @@ class Refund(db.Model):
     requested_by = db.Column(
         db.Integer,
         db.ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    processed_by = db.Column(
+        db.Integer,
+        db.ForeignKey("users.id", ondelete="SET NULL", name="fk_refunds_processed_by_users"),
         nullable=True,
         index=True,
     )

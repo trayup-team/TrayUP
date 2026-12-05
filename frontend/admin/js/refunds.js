@@ -1,5 +1,4 @@
-// Refunds. Lists every payment with what has been paid back, what is pending, and what can still be
-// refunded. A refund is sent to Razorpay by the server. It shows as pending until Razorpay confirms it.
+// Refunds are recorded here after an administrator sends the money outside TrayUP.
 (function () {
   "use strict";
 
@@ -57,13 +56,18 @@
   }
 
   function refundRow(r) {
+    const process = r.status === "pending"
+      ? ui.el("button", { class: "btn btn-secondary", type: "button", dataset: { processRefund: String(r.id) }, disabled: busy, text: "Mark processed" })
+      : ui.el("span", { class: "ui-muted", text: "—" });
     return ui.el("tr", null, [
       ui.el("td", { text: r.order_number || "—" }),
       ui.el("td", { class: "ui-num", text: ui.money(r.amount_paise) }),
       ui.el("td", null, [ui.el("span", { class: r.status === "failed" ? "status danger" : "status", text: REFUND_LABEL[r.status] || r.status })]),
       ui.el("td", { text: r.reason || "" }),
+      ui.el("td", { text: r.external_reference || "—" }),
       ui.el("td", { text: ui.formatTime(r.created_at) }),
-      ui.el("td", { text: r.processed_at ? ui.formatTime(r.processed_at) : "—" })
+      ui.el("td", { text: r.processed_at ? ui.formatTime(r.processed_at) : "—" }),
+      ui.el("td", null, [process])
     ]);
   }
 
@@ -72,7 +76,7 @@
     payments.forEach((p) => paymentRow(p).forEach((row) => paymentRows.push(row)));
     root.replaceChildren(
       ui.header("Refunds"),
-      ui.el("p", { class: "ui-muted", style: "margin-top:10px", text: "Refunds go to the customer through Razorpay. A refund shows as pending until Razorpay confirms it, and the amount refundable here drops straight away." }),
+      ui.el("p", { class: "ui-muted", style: "margin-top:10px", text: "Record a refund here, send the money separately, then mark it processed with the transfer reference. Pending refunds are reserved against the remaining refundable amount." }),
       ...(notice ? [notice] : []),
       ui.el("div", { class: "ui-section" }, [
         ui.el("h2", { text: "Payments" }),
@@ -84,7 +88,7 @@
       ui.el("div", { class: "ui-section" }, [
         ui.el("h2", { text: "Recent refunds" }),
         ui.table(
-          [{ label: "Order" }, { label: "Amount", numeric: true }, { label: "Status" }, { label: "Reason" }, { label: "Requested" }, { label: "Processed" }],
+          [{ label: "Order" }, { label: "Amount", numeric: true }, { label: "Status" }, { label: "Reason" }, { label: "Reference" }, { label: "Requested" }, { label: "Processed" }, { label: "" }],
           refunds.map(refundRow)
         )
       ])
@@ -129,7 +133,7 @@
       render();
       return;
     }
-    if (!window.confirm(`Refund ${ui.money(paise)} for ${payment.order_number}? Razorpay sends the money back to the customer.`)) {
+    if (!window.confirm(`Record a manual refund of ${ui.money(paise)} for ${payment.order_number}? You will need to send the money separately.`)) {
       return;
     }
 
@@ -142,8 +146,8 @@
       openFor = null;
       const status = response.data && response.data.status;
       say(status === "processed"
-        ? `Refund of ${ui.money(paise)} sent and processed.`
-        : `Refund of ${ui.money(paise)} requested. It shows as pending until Razorpay confirms it.`, "ok");
+        ? `Refund of ${ui.money(paise)} recorded as processed.`
+        : `Manual refund of ${ui.money(paise)} recorded. Send it separately, then mark it processed.`, "ok");
       await load();
     } catch (error) {
       busy = false;
@@ -152,10 +156,33 @@
     }
   }
 
+  async function processRefund(refundId) {
+    const refund = refunds.find((item) => item.id === refundId);
+    if (!refund || refund.status !== "pending") return;
+    const reference = String(window.prompt("Enter the transfer reference for this refund:") || "").trim();
+    if (!reference) return;
+    if (!window.confirm(`Mark the ${ui.money(refund.amount_paise)} refund for ${refund.order_number} as processed?`)) return;
+
+    busy = true;
+    render();
+    try {
+      await trayApi.post(`/admin/payments/refunds/${refundId}/process`, { external_reference: reference });
+      busy = false;
+      say(`Refund for ${refund.order_number} marked processed.`, "ok");
+      await load();
+    } catch (error) {
+      busy = false;
+      say(error.message || ui.describeError(error).text, "error");
+    }
+  }
+
   root.addEventListener("click", (event) => {
     const open = event.target.closest("[data-refund]");
+    const process = event.target.closest("[data-process-refund]");
     const cancel = event.target.closest("[data-cancel]");
-    if (open && !open.disabled) {
+    if (process && !process.disabled) {
+      processRefund(Number(process.dataset.processRefund));
+    } else if (open && !open.disabled) {
       openFor = Number(open.dataset.refund);
       formError = null;
       render();

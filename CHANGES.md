@@ -61,7 +61,7 @@ Migration: `migrations/versions/3f9a1c2b4d5e_add_checkout_details.py` (run `flas
 
 ## Follow-up pass: reported issues 3 onward (27 November 2026)
 
-- Retained the checkout idempotency key through payment confirmation, including after a refresh between order creation and payment. A server-returned paid order no longer opens another Razorpay payment.
+- Retained the checkout idempotency key through payment confirmation, including after a refresh between order creation and payment. A server-returned paid order no longer opens a duplicate payment.
 - Made product, menu, cart, and reorder flows report storage failures instead of showing unsaved cart changes as successful.
 - Added a confirmation-page warning if the browser cannot clear the saved cart after payment.
 - Removed outdated static admin copy claiming that category, menu, settings, reports, or refund APIs are unavailable; pages now show a loading state while their live scripts fetch data.

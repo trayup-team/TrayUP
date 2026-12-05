@@ -239,8 +239,8 @@ def update_details(data):
     payment_provider = current.payment_provider if current else "sandbox"
     if "payment_provider" in data:
         value = data["payment_provider"]
-        if value not in {"sandbox", "upi", "phonepe", "razorpay"}:
-            errors["payment_provider"] = "Choose sandbox, upi, phonepe or razorpay."
+        if value not in {"sandbox", "upi", "phonepe"}:
+            errors["payment_provider"] = "Choose sandbox, upi or phonepe."
         else:
             payment_provider = value
     merchant_display_name = current.merchant_display_name if current else DEFAULT_NAME

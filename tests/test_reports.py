@@ -1,7 +1,5 @@
 from tests.session_helpers import issue_test_session
-import uuid
 from datetime import datetime, timedelta, timezone
-from unittest.mock import MagicMock, patch
 
 import pytest
 
@@ -12,7 +10,7 @@ from app.models.order_item import OrderItem
 from app.models.order_status_history import OrderStatusHistory
 from app.models.user import User, UserRole
 from app.services.order_service import create_order
-from app.services.payment_service import _confirm_captured_payment, create_payment_order
+from tests.payment_helpers import confirm_order_payment
 
 
 def make_user(email, role, name="Test User"):
@@ -33,16 +31,7 @@ def login_as(test_client, user):
 
 def pay(student, menu_key, menu, quantity):
     order, _ = create_order(student.id, [{"menu_item_id": menu[menu_key].id, "quantity": quantity}])
-    fake = MagicMock()
-    fake.order.create.return_value = {"id": f"order_{uuid.uuid4().hex[:12]}"}
-    with patch("app.services.payment_service.get_razorpay_client", return_value=fake):
-        payment, _ = create_payment_order(order.id, student.id)
-    _confirm_captured_payment(
-        payment,
-        provider_payment_id=f"pay_{uuid.uuid4().hex[:12]}",
-        amount_paise=order.total_paise,
-        currency="INR",
-    )
+    confirm_order_payment(order)
     return db.session.get(Order, order.id)
 
 
@@ -114,7 +103,7 @@ def test_refunds_reduce_net_revenue(app, admin_client, student, menu, sample_dat
     db.session.add(Refund(
         payment_id=payment.id,
         order_id=tea_order.id,
-        provider_refund_id=f"rfnd_{uuid.uuid4().hex[:10]}",
+        external_reference=f"ref_{order.id}_partial",
         amount_paise=1000,
         status=RefundStatus.PROCESSED,
     ))
@@ -178,7 +167,7 @@ def test_sales_defaults_to_last_30_days_and_includes_refunds(app, admin_client, 
     payment = Payment.query.filter_by(order_id=tea_order.id).one()
     db.session.add(Refund(
         payment_id=payment.id, order_id=tea_order.id,
-        provider_refund_id=f"rfnd_{uuid.uuid4().hex[:10]}",
+        external_reference=f"ref_{order.id}_full",
         amount_paise=500, status=RefundStatus.PROCESSED,
     ))
     db.session.commit()
@@ -227,14 +216,7 @@ def test_category_sales(admin_client, sample_data):
 def test_removed_menu_item_keeps_category_revenue(admin_client, student, menu):
     item = menu["samosa"]
     order, _ = create_order(student.id, [{"menu_item_id": item.id, "quantity": 1}])
-    fake = MagicMock()
-    fake.order.create.return_value = {"id": f"order_{uuid.uuid4().hex[:12]}"}
-    with patch("app.services.payment_service.get_razorpay_client", return_value=fake):
-        payment, _ = create_payment_order(order.id, student.id)
-    _confirm_captured_payment(
-        payment, provider_payment_id=f"pay_{uuid.uuid4().hex[:12]}",
-        amount_paise=order.total_paise, currency="INR",
-    )
+    confirm_order_payment(order)
     db.session.delete(item)
     db.session.commit()
 
