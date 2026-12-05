@@ -16,7 +16,7 @@ class WebhookEvent(db.Model):
 
     # Provider event ID. Unique, so duplicate deliveries are detected.
     provider_event_id = db.Column(db.String(100), unique=True, nullable=False, index=True)
-    provider = db.Column(db.String(32), nullable=False, default="phonepe", server_default="razorpay")
+    provider = db.Column(db.String(32), nullable=False)
 
     event_type = db.Column(db.String(60), nullable=False)
 
