@@ -3,6 +3,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+FRONTEND = ROOT / "frontend"
 
 # key -> hub href (absolute, so it works from /games and /student/games.html alike)
 ARCADE = {
@@ -28,6 +29,10 @@ EVENT_ATTRIBUTE = re.compile(r"<[^>]+\s on[a-z]+\s*=", re.IGNORECASE)
 
 
 def _read(relative):
+    return (FRONTEND / relative).read_text(encoding="utf-8")
+
+
+def _read_repo(relative):
     return (ROOT / relative).read_text(encoding="utf-8")
 
 
@@ -52,9 +57,9 @@ def test_retired_games_are_gone_from_the_hub_and_the_tree():
     for old_key in ["stack_burger", "order_memory", "dino_runner", "snake_classic", "hopy_jumper"]:
         assert f'data-game-card="{old_key}"' not in hub, old_key
     for slug in RETIRED_PAGES:
-        assert not (ROOT / "student/games" / f"{slug}.html").exists(), slug
+        assert not (FRONTEND / "student/games" / f"{slug}.html").exists(), slug
     for name in RETIRED_JS:
-        assert not (ROOT / "student/js/games" / f"{name}.js").exists(), name
+        assert not (FRONTEND / "student/js/games" / f"{name}.js").exists(), name
 
 
 def test_hub_has_no_reward_start_buttons_or_game_stage():
@@ -78,7 +83,7 @@ def test_standalone_scripts_are_external_files_that_exist():
         srcs = re.findall(r'<script src="([^"]+)"', html)
         assert srcs, slug
         for src in srcs:
-            assert (ROOT / src.lstrip("/")).is_file(), (slug, src)
+            assert (FRONTEND / src.lstrip("/")).is_file(), (slug, src)
 
 
 def test_pretty_urls_point_at_real_pages():
@@ -86,7 +91,7 @@ def test_pretty_urls_point_at_real_pages():
     for slug in STANDALONE_SLUGS:
         destination = rewrites.get(f"/games/{slug}")
         assert destination == f"/student/games/{slug}.html", slug
-        assert (ROOT / destination.lstrip("/")).is_file(), destination
+        assert (FRONTEND / destination.lstrip("/")).is_file(), destination
     for slug in RETIRED_PAGES:
         assert f"/games/{slug}" not in rewrites, slug
 
@@ -97,14 +102,14 @@ def test_every_hub_link_resolves_to_a_real_file_or_rewrite():
         if href.startswith("/games/"):
             destination = rewrites.get(href)
             assert destination, href
-            assert (ROOT / destination.lstrip("/")).is_file(), (key, destination)
+            assert (FRONTEND / destination.lstrip("/")).is_file(), (key, destination)
         else:
-            assert (ROOT / href.lstrip("/")).is_file(), (key, href)
+            assert (FRONTEND / href.lstrip("/")).is_file(), (key, href)
 
 
 def test_godot_builds_are_complete_and_csp_safe():
     for folder in GODOT_DIRS:
-        base = ROOT / folder
+        base = FRONTEND / folder
         for name in ["index.html", "index.js", "index.wasm", "index.pck", "index.manifest.json"]:
             assert (base / name).is_file(), (folder, name)
         html = (base / "index.html").read_text(encoding="utf-8")
@@ -128,4 +133,19 @@ def test_game_sources_are_kept_and_build_outputs_are_not():
     assert (ROOT / "games-src/godot/snake/export_presets.cfg").is_file()
     for folder in ["games-src/godot/hopy", "games-src/godot/snake"]:
         assert not (ROOT / folder / ".godot").exists(), folder
-    assert "games-src/" in _read(".vercelignore")
+    assert "games-src/" in _read_repo(".vercelignore")
+
+
+def test_frontend_directories_are_not_duplicated_at_repo_root():
+    for name in ("admin", "assets", "css", "js", "kitchen", "shared", "student", "vendor"):
+        assert not (ROOT / name).exists(), name
+        assert (FRONTEND / name).is_dir(), name
+
+
+def test_frontend_entry_files_are_not_duplicated_at_repo_root():
+    for name in ("index.html", "loginpage.html", "vercel.json", "API_INTEGRATION.md"):
+        assert not (ROOT / name).exists(), name
+        assert (FRONTEND / name).is_file(), name
+
+    for name in ("api.js", "checkout.html", "checkout.js", "redesign.css", "famapp-payee-qr.png", "IMAGES.md"):
+        assert not (ROOT / name).exists(), name

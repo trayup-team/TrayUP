@@ -79,7 +79,7 @@ GAME_CATALOG = (
 
 
 class SeededRandom:
-    """Small cross-language LCG shared with frontend/student/js/games/seeded-rng.js."""
+    """Small deterministic LCG for replaying server-verified game sessions."""
 
     def __init__(self, seed):
         try:

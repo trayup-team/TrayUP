@@ -1,45 +1,49 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-astryx-theme="neutral">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>TrayUP — College Canteen</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>TrayUP: campus canteen menu</title>
+  <meta name="description" content="Browse the campus canteen menu and place pickup orders with TrayUP.">
   <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
   <link rel="stylesheet" href="./css/global.css?v=customer-design-system-v9">
   <link rel="stylesheet" href="./css/components.css?v=customer-design-system-v9">
   <link rel="stylesheet" href="./css/student.css?v=games-arcade-v2">
   <link rel="stylesheet" href="./css/responsive.css?v=customer-design-system-v9">
+  <link rel="stylesheet" href="./vendor/astryx/theme.css">
+  <link rel="stylesheet" href="./css/redesign.css?v=storefront-redesign-v2">
 </head>
 <body class="student-page home-page">
   <div id="app-header"></div>
-  <main>
+  <main id="main">
     <section class="menu-hero" aria-label="Featured dishes" aria-roledescription="carousel">
       <div class="hero-viewport">
         <div class="hero-track" id="hero-track" aria-live="off"></div>
       </div>
       <div class="hero-controls" aria-label="Featured dish slides">
-        <button type="button" id="hero-previous" aria-label="Show previous featured dish">&lt;</button>
+        <button type="button" id="hero-previous" aria-label="Show previous featured dish">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"></path></svg>
+        </button>
         <span id="hero-slide-count" aria-hidden="true"></span>
-        <button type="button" id="hero-next" aria-label="Show next featured dish">&gt;</button>
+        <button type="button" id="hero-next" aria-label="Show next featured dish">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"></path></svg>
+        </button>
       </div>
     </section>
 
-    <section class="discovery-wrap" aria-label="Discover the menu">
+    <section class="discovery-wrap" aria-labelledby="categories-heading">
       <div class="discovery-heading">
-        <div>
-          <span class="discovery-kicker">GOOD BREAKS START HERE</span>
-          <h2>What are you craving?</h2>
-        </div>
-        <a href="#popular" class="discovery-link" data-browse-all>See the full menu <span aria-hidden="true">↗</span></a>
+        <h2 id="categories-heading">What are you craving?</h2>
+        <a href="#popular" class="discovery-link" data-browse-all>See the full menu</a>
       </div>
       <div class="category-rail" id="category-rail" aria-label="Browse food categories"></div>
-      <p class="category-scroll-hint">Swipe to explore categories <span aria-hidden="true">→</span></p>
+      <p class="category-scroll-hint">Swipe for more categories</p>
     </section>
 
     <section class="menu-catalog" id="popular" aria-labelledby="menu-heading">
       <div class="menu-heading">
         <h2 id="menu-heading">Featured dishes</h2>
-        <p>Explore the menu and choose a campus canteen pickup order.</p>
+        <p>Browse the menu and add dishes to your cart.</p>
       </div>
       <p class="menu-trust-note">Availability and the final total are confirmed when you place your order.</p>
       <div class="menu-filters">
@@ -63,39 +67,36 @@
 
     <section class="mood-wrap" aria-labelledby="mood-heading">
       <div class="mood-copy">
-        <span class="discovery-kicker">GO WITH YOUR GUT</span>
-        <h2 id="mood-heading">Pick a mood.<br>Find your meal.</h2>
-        <p>One tap to the kind of food you’re feeling.</p>
-        <button type="button" class="clear-mood" id="clear-mood" hidden>Clear mood ×</button>
+        <h2 id="mood-heading">Browse by mood</h2>
+        <p>Pick a mood to narrow the menu.</p>
+        <button type="button" class="clear-mood" id="clear-mood" hidden>Clear mood</button>
       </div>
       <div class="mood-choices" id="mood-choices">
-        <button type="button" class="mood-choice mood-spicy" data-mood="spicy"><span aria-hidden="true">01</span>Bring the heat <b aria-hidden="true">↗</b></button>
-        <button type="button" class="mood-choice mood-comfort" data-mood="comfort"><span aria-hidden="true">02</span>Comfort mode <b aria-hidden="true">↗</b></button>
-        <button type="button" class="mood-choice mood-quick" data-mood="quick"><span aria-hidden="true">03</span>Quick bite <b aria-hidden="true">↗</b></button>
-        <button type="button" class="mood-choice mood-sweet" data-mood="sweet"><span aria-hidden="true">04</span>Sweet tooth <b aria-hidden="true">↗</b></button>
-        <button type="button" class="mood-choice mood-fresh" data-mood="refreshing"><span aria-hidden="true">05</span>Cool me down <b aria-hidden="true">↗</b></button>
+        <button type="button" class="mood-choice mood-spicy" data-mood="spicy" aria-pressed="false">Bring the heat</button>
+        <button type="button" class="mood-choice mood-comfort" data-mood="comfort" aria-pressed="false">Comfort food</button>
+        <button type="button" class="mood-choice mood-quick" data-mood="quick" aria-pressed="false">Quick bite</button>
+        <button type="button" class="mood-choice mood-sweet" data-mood="sweet" aria-pressed="false">Sweet tooth</button>
+        <button type="button" class="mood-choice mood-fresh" data-mood="refreshing" aria-pressed="false">Something cool</button>
       </div>
     </section>
 
     <section class="roulette-wrap" aria-labelledby="roulette-heading">
       <div class="roulette-copy">
-        <span class="discovery-kicker">DECISIONS, DECISIONS</span>
-        <h2 id="roulette-heading">Can't pick?<br><em>We'll pick.</em></h2>
-        <p>A quick way to find something new from the menu.</p>
-        <button type="button" class="surprise-button" id="surprise-me">Pick my meal <span aria-hidden="true">✳</span></button>
+        <h2 id="roulette-heading">Can’t decide?</h2>
+        <p>We pick one available dish from the items you can see.</p>
+        <button type="button" class="surprise-button" id="surprise-me">Pick a dish</button>
       </div>
       <div class="roulette-result" id="roulette-result" aria-live="polite">
-        <div class="roulette-placeholder" aria-hidden="true"><span>?</span></div>
-        <p>Your next favourite could be right here.</p>
+        <div class="roulette-figure" id="roulette-figure" aria-hidden="true"></div>
+        <p class="roulette-hint">Your pick appears here.</p>
       </div>
     </section>
-
   </main>
 
   <footer class="home-site-footer">
     <div>
       <a class="home-footer-brand" href="./index.html">TrayUP</a>
-      <p>Explore the campus canteen menu and place pickup orders.</p>
+      <p>Browse the campus canteen menu and place pickup orders.</p>
     </div>
     <nav aria-label="Footer navigation">
       <a href="#popular" data-browse-all>Browse menu</a>
@@ -103,13 +104,14 @@
       <a href="./student/tracking.html">My orders</a>
       <a href="./student/login.html">Student sign in</a>
     </nav>
-    <small>Availability and the final total are confirmed when you place your order.</small>
   </footer>
 
   <aside class="cart-drawer" id="cart-drawer" aria-label="Shopping cart">
     <div class="cart-head">
       <strong>Your order</strong>
-      <button class="icon-btn" id="close-cart" type="button" aria-label="Close cart">✕</button>
+      <button class="icon-btn" id="close-cart" type="button" aria-label="Close cart">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+      </button>
     </div>
     <div class="cart-items" id="cart-items"></div>
     <div class="cart-foot">
@@ -119,12 +121,23 @@
   </aside>
 
   <nav class="mobile-dock" aria-label="Quick navigation">
-    <a href="#popular" data-browse-all><span aria-hidden="true">⌂</span>Browse</a>
-    <a href="./games"><span aria-hidden="true">★</span>Games</a>
-    <button type="button" data-mobile-cart aria-label="Open your tray, 0 items">
-      <span aria-hidden="true">＋</span>Tray<span class="mobile-dock-count" data-mobile-cart-count hidden>0</span>
+    <a href="#popular" data-browse-all>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11l8-6 8 6v8.5a.5.5 0 0 1-.5.5H14v-5h-4v5H4.5a.5.5 0 0 1-.5-.5z"></path></svg>
+      <span>Browse</span>
+    </a>
+    <a href="./games">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 9h10a4 4 0 0 1 4 4 3 3 0 0 1-5.4 1.8L14.6 13H9.4l-1.2 1.8A3 3 0 0 1 3 13a4 4 0 0 1 4-4z"></path></svg>
+      <span>Games</span>
+    </a>
+    <button type="button" data-mobile-cart aria-label="Open cart, 0 items">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 8.5h15l-1.3 10.2a1.5 1.5 0 0 1-1.5 1.3H7.3a1.5 1.5 0 0 1-1.5-1.3L4.5 8.5z"></path><path d="M8.5 8.5V6.8a3.5 3.5 0 0 1 7 0v1.7"></path></svg>
+      <span>Cart</span>
+      <span class="mobile-dock-count" data-mobile-cart-count hidden>0</span>
     </button>
-    <a href="./student/tracking.html"><span aria-hidden="true">◎</span>Orders</a>
+    <a href="./student/tracking.html">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="16" rx="2"></rect><path d="M9 9h6M9 13h6M9 17h3"></path></svg>
+      <span>Orders</span>
+    </a>
   </nav>
 
   <script src="./shared/config.js"></script>
@@ -135,5 +148,6 @@
   <script src="./shared/catalog.js"></script>
   <script src="./shared/demo-data.js?v=curated-media-v2"></script>
   <script src="./student/js/menu.js?v=menu-pro-redesign-v4"></script>
+  <script src="./student/js/home-figures.js?v=storefront-redesign-v1"></script>
 </body>
 </html>

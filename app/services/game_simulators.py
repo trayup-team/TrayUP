@@ -1,9 +1,4 @@
-"""Deterministic server-side replay verifiers for TrayUP arcade mini-games.
-
-Every simulation step uses only IEEE-754 double arithmetic (+, -, *, /, floor, min, max)
-shared identically with its matching module under frontend/student/js/games/, ensuring
-bit-identical cross-language verification without trusting client-submitted scores.
-"""
+"""Deterministic server-side replay verifiers for TrayUP arcade mini-games."""
 
 import math
 

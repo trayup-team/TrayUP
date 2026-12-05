@@ -144,28 +144,24 @@
     rail.innerHTML = categoryItems.map(({ category, item }, index) => `
       <button class="category-tile" type="button" data-category="${escapeHtml(category)}" aria-label="Browse ${escapeHtml(category)}">
         ${item.image ? `<img src="${escapeHtml(item.image)}" alt="" loading="lazy">` : ""}
-        <span class="category-number">0${index + 1}</span>
         <strong>${escapeHtml(category)}</strong>
-        <span class="category-arrow" aria-hidden="true">↗</span>
       </button>
     `).join("");
   }
 
   function heroSlideMarkup(item) {
-    const canteenBadge = item.canteenName ? `${escapeHtml(item.canteenName)} · ` : "";
     return `
       <a class="hero-slide" href="./student/product.html?id=${encodeURIComponent(item.id)}"
         aria-label="Order ${escapeHtml(item.name)} for ${rupees(item.price)}. ${escapeHtml(item.description)}"
         aria-hidden="true" tabindex="-1" inert>
         <img class="hero-slide-image" src="${escapeHtml(item.image)}" alt="" loading="eager">
         <div class="hero-copy">
-          <div class="hero-kicker">${canteenBadge}Campus canteen menu</div>
-          <span class="hero-category">${escapeHtml(item.category)} · Featured dish</span>
+          <span class="hero-category">${escapeHtml(item.category)}</span>
           <h1>${escapeHtml(item.name)}</h1>
           <p>${escapeHtml(item.description)}</p>
           <div class="hero-slide-footer">
             <span class="hero-slide-price">${rupees(item.price)}</span>
-            <span class="hero-slide-cta">View dish &amp; order <span aria-hidden="true">→</span></span>
+            <span class="hero-slide-cta">View dish</span>
           </div>
         </div>
       </a>
@@ -395,7 +391,7 @@
           <div class="food-meta">
             <span class="price">${rupees(item.price)}</span>
             <div class="food-card-actions" data-card-actions="${escapeHtml(item.id)}">
-              <button class="food-card-add" type="button" data-card-add="${escapeHtml(item.id)}" aria-label="Add ${escapeHtml(item.name)} to your tray" ${item.isAvailable ? "" : "disabled"}>Add <span aria-hidden="true">+</span></button>
+              <button class="food-card-add" type="button" data-card-add="${escapeHtml(item.id)}" aria-label="Add ${escapeHtml(item.name)} to your tray" ${item.isAvailable ? "" : "disabled"}>Add</button>
               <div class="food-card-quantity" data-card-quantity-control="${escapeHtml(item.id)}" hidden>
                 <button type="button" data-card-qty="-1" data-id="${escapeHtml(item.id)}" aria-label="Remove one ${escapeHtml(item.name)}">−</button>
                 <span data-card-quantity>0</span>
@@ -430,7 +426,7 @@
     document.getElementById("cart-count").textContent = quantity;
     mobileCartCount.textContent = quantity;
     mobileCartCount.hidden = quantity === 0;
-    mobileCartButton.setAttribute("aria-label", `Open your tray, ${quantity} ${quantity === 1 ? "item" : "items"}`);
+    mobileCartButton.setAttribute("aria-label", `Open cart, ${quantity} ${quantity === 1 ? "item" : "items"}`);
     document.getElementById("cart-total").textContent = rupees(cart.reduce((sum, item) => sum + item.price * item.qty, 0));
     document.getElementById("cart-items").innerHTML = cart.length ? cart.map((item) => `
       <div class="cart-item">
@@ -507,7 +503,10 @@
     }
   });
 
-  document.getElementById("open-cart").addEventListener("click", () => drawer.classList.add("open"));
+  document.getElementById("open-cart").addEventListener("click", (event) => {
+    event.preventDefault();
+    drawer.classList.add("open");
+  });
   document.getElementById("close-cart").addEventListener("click", () => drawer.classList.remove("open"));
   const searchForm = document.querySelector(".search");
   const suggestionList = document.getElementById("menu-suggestions");
@@ -670,9 +669,11 @@
     activeCategory = "All";
     searchInput.value = "";
     document.getElementById("clear-mood").hidden = !activeMood;
-    document.querySelectorAll("[data-mood]").forEach((choice) =>
-      choice.classList.toggle("active", choice.dataset.mood === activeMood)
-    );
+    document.querySelectorAll("[data-mood]").forEach((choice) => {
+      const pressed = choice.dataset.mood === activeMood;
+      choice.classList.toggle("active", pressed);
+      choice.setAttribute("aria-pressed", String(pressed));
+    });
     document.querySelectorAll(".category-nav a").forEach((link) =>
       link.classList.toggle("active", link.dataset.navCategory === "All")
     );
@@ -717,8 +718,7 @@
     result.innerHTML = `
       <a class="roulette-dish" href="./student/product.html?id=${encodeURIComponent(item.id)}">
         ${item.image ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}">` : ""}
-        <span class="roulette-dish-info"><small>YOUR RANDOM PICK</small><strong>${escapeHtml(item.name)}</strong><b>${rupees(item.price)}</b></span>
-        <span class="roulette-dish-arrow" aria-hidden="true">↗</span>
+        <span class="roulette-dish-info"><small>Your pick</small><strong>${escapeHtml(item.name)}</strong><b>${rupees(item.price)}</b></span>
       </a>`;
     result.classList.remove("is-revealed");
     requestAnimationFrame(() => result.classList.add("is-revealed"));
