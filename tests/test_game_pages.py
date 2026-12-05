@@ -143,7 +143,7 @@ def test_frontend_directories_are_not_duplicated_at_repo_root():
 
 
 def test_frontend_entry_files_are_not_duplicated_at_repo_root():
-    for name in ("index.html", "loginpage.html", "vercel.json", "API_INTEGRATION.md"):
+    for name in ("index.html", "loginpage.html", "API_INTEGRATION.md"):
         assert not (ROOT / name).exists(), name
         assert (FRONTEND / name).is_file(), name
 

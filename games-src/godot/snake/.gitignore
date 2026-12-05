@@ -2,7 +2,6 @@
 .godot/
 .vscode/
 /android/
-export_presets.cfg
 package.json
 package-lock.json
 *.tmp

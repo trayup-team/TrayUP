@@ -27,3 +27,8 @@ def test_root_vercel_json_proxies_api_to_the_render_web_service():
 
 def test_frontend_vercel_json_matches_root():
     assert _api_destination("vercel.json") == _api_destination("frontend/vercel.json")
+
+
+def test_root_vercel_serves_the_frontend_directory():
+    config = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
+    assert config["outputDirectory"] == "frontend"
