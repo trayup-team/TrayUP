@@ -103,7 +103,7 @@ def test_refunds_reduce_net_revenue(app, admin_client, student, menu, sample_dat
     db.session.add(Refund(
         payment_id=payment.id,
         order_id=tea_order.id,
-        external_reference=f"ref_{order.id}_partial",
+        external_reference=f"ref_{tea_order.id}_partial",
         amount_paise=1000,
         status=RefundStatus.PROCESSED,
     ))
@@ -167,7 +167,7 @@ def test_sales_defaults_to_last_30_days_and_includes_refunds(app, admin_client, 
     payment = Payment.query.filter_by(order_id=tea_order.id).one()
     db.session.add(Refund(
         payment_id=payment.id, order_id=tea_order.id,
-        external_reference=f"ref_{order.id}_full",
+        external_reference=f"ref_{tea_order.id}_full",
         amount_paise=500, status=RefundStatus.PROCESSED,
     ))
     db.session.commit()
