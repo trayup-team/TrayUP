@@ -6,9 +6,9 @@ const path = require("path");
 const { JSDOM, VirtualConsole } = require("jsdom");
 const { loadPage, settle, text } = require("./harness");
 
-// The games pages are deployed from the repository root (Vercel serves them there), so these
-// tests read the root tree. Set FRONTEND_ROOT to point them elsewhere.
-const ROOT = process.env.FRONTEND_ROOT || path.resolve(__dirname, "../..");
+// Vercel serves the contents of frontend/ from the repository root.
+const PROJECT_ROOT = path.resolve(__dirname, "../..");
+const FRONTEND_ROOT = process.env.FRONTEND_ROOT || path.join(PROJECT_ROOT, "frontend");
 const open = [];
 afterEach(() => {
   while (open.length) {
@@ -18,7 +18,7 @@ afterEach(() => {
   }
 });
 const load = async (opts) => {
-  const p = await loadPage({ root: ROOT, ...opts });
+  const p = await loadPage({ root: FRONTEND_ROOT, ...opts });
   open.push(p);
   return p;
 };
@@ -32,7 +32,7 @@ async function loadGamesPage({
   mode = "free",
   routes = {}
 } = {}) {
-  const pageFile = path.join(ROOT, "student", page);
+  const pageFile = path.join(FRONTEND_ROOT, "student", page);
   let html = fs.readFileSync(pageFile, "utf8");
   if (!rawStatic) {
     html = html
@@ -45,7 +45,7 @@ async function loadGamesPage({
 
   const vc = new VirtualConsole();
   const dom = new JSDOM(html, {
-    url: rawStatic ? "http://localhost/games" : `http://localhost/frontend/student/${page}`,
+    url: rawStatic ? "http://localhost/games" : `http://localhost/student/${page}`,
     runScripts: "outside-only",
     pretendToBeVisual: true,
     virtualConsole: vc
@@ -138,7 +138,7 @@ describe("student games & checkout integration", () => {
   });
 
   test("every arcade card links to a page or game build that exists in the deployed tree", async () => {
-    const vercel = JSON.parse(fs.readFileSync(path.join(ROOT, "vercel.json"), "utf8"));
+    const vercel = JSON.parse(fs.readFileSync(path.join(PROJECT_ROOT, "vercel.json"), "utf8"));
     const rewrites = Object.fromEntries(vercel.rewrites.map((r) => [r.source, r.destination]));
     const p = await loadGamesPage({ mode: "free" });
     const hrefs = [...p.doc.querySelectorAll("[data-game-card] a.primary-button")].map((a) => a.getAttribute("href"));
@@ -146,7 +146,7 @@ describe("student games & checkout integration", () => {
     for (const href of hrefs) {
       const target = href.startsWith("/games/") ? rewrites[href] : href;
       assert.ok(target, `no rewrite for ${href}`);
-      assert.ok(fs.existsSync(path.join(ROOT, target.replace(/^\//, ""))), `missing ${target}`);
+      assert.ok(fs.existsSync(path.join(FRONTEND_ROOT, target.replace(/^\//, ""))), `missing ${target}`);
     }
   });
 

@@ -48,14 +48,10 @@
   }
 
   function pickupBlocked() {
-    return !!pickupStatus && (pickupStatus.preorder_open !== true || shortItems().length > 0);
+    return pickupStatus?.preorder_open === true && shortItems().length > 0;
   }
 
   function pickupBlockedMessage() {
-    if (pickupStatus.preorder_open !== true) {
-      const next = pickupStatus.next_window;
-      return `Pre-orders are closed right now. Next window: ${next.opens_label} to ${next.pickup_label}.`;
-    }
     const short = shortItems()[0];
     return `Only ${placesLeftFor(short.id)} of '${short.name}' left for the ${pickupStatus.places.pickup_label} pickup. Reduce the quantity to continue.`;
   }
@@ -68,15 +64,13 @@
   }
 
   function renderPickupPanel() {
-    if (!pickupStatus) {
+    if (!pickupStatus || pickupStatus.preorder_open !== true) {
       pickupPanel.hidden = true;
       pickupPanel.innerHTML = "";
       return;
     }
-    const { preorder_open: open, current_window: current, next_window: next, places } = pickupStatus;
-    const headline = open
-      ? `Pre-orders are open now for the ${current.pickup_label} pickup. They close at ${current.pickup_label}.`
-      : `Pre-orders are closed right now. Next window: ${next.opens_label} to ${next.pickup_label}.`;
+    const { current_window: current, places } = pickupStatus;
+    const headline = `Pre-orders are open now for the ${current.pickup_label} pickup. They close at ${current.pickup_label}.`;
     const counts = cart
       .map((item) => {
         const left = placesLeftFor(item.id);
