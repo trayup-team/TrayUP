@@ -1,7 +1,7 @@
-from app.models.order import PaymentStatus
+from app.models.order import OrderStatus, PaymentStatus
 from app.models.order_status_history import OrderStatusHistory
 from app.services.canteen_service import canteen_display_name
-from app.services.collection_service import build_receipt_token
+from app.services.collection_service import build_receipt_qr_payload, build_receipt_token
 from app.services.pickup_slot_service import extract_slot_and_instructions
 from app.services.upi_service import render_token_qr_svg
 
@@ -55,7 +55,16 @@ def serialize_order(order, raw_token=None, include_qr_svg=False):
     pickup_slot, clean_instructions = extract_slot_and_instructions(order.instructions)
     timestamps = _status_timestamps(order)
     is_paid = order.payment_status == PaymentStatus.PAID
-    receipt_token = build_receipt_token(order) if is_paid else None
+    has_utr_claim = (
+        order.payment_status == PaymentStatus.AWAITING_CONFIRMATION
+        and bool(getattr(order, "utr_number", None))
+    )
+    can_issue_receipt = (
+        (is_paid or has_utr_claim)
+        and getattr(order, "order_status", None) != OrderStatus.CANCELLED
+    )
+    receipt_token = build_receipt_token(order) if can_issue_receipt else None
+    receipt_qr_payload = build_receipt_qr_payload(order, receipt_token) if receipt_token else None
 
     canteen_id = getattr(order, "canteen_id", "canteen_1") or "canteen_1"
     data = {
@@ -80,14 +89,15 @@ def serialize_order(order, raw_token=None, include_qr_svg=False):
         "pickup_slot": pickup_slot,
         "pickup_at": order.pickup_session_at.isoformat() if order.pickup_session_at else None,
         "receipt_token": receipt_token,
+        "receipt_qr_payload": receipt_qr_payload,
         "created_at": order.created_at.isoformat(),
         "updated_at": order.updated_at.isoformat(),
         **timestamps,
     }
 
-    if include_qr_svg and receipt_token:
+    if include_qr_svg and receipt_qr_payload:
         try:
-            data["receipt_qr_svg"] = render_token_qr_svg(receipt_token)
+            data["receipt_qr_svg"] = render_token_qr_svg(receipt_qr_payload)
         except Exception:
             data["receipt_qr_svg"] = None
 

@@ -6,6 +6,7 @@ server-managed live mirror; browser clients must not write order/payment data.
 from __future__ import annotations
 
 import os
+import threading
 import uuid
 from datetime import datetime, timezone
 
@@ -87,29 +88,53 @@ def _order_payload(order):
     }
 
 
-def sync_order_to_firebase(order):
-    """Mirror a committed order. Firebase failure never rolls back SQL/payment."""
-    if not firebase_is_enabled():
-        return False
-
+def _write_order_mirror(firebase_app, order_id, payload, is_active_kitchen_order, logger):
     try:
-        payload = _order_payload(order)
-        firebase_app = current_app.extensions[_APP_EXTENSION_KEY]
-        firebase_db.reference(f"orders/{order.id}", app=firebase_app).set(payload)
-
-        is_active_kitchen_order = (
-            order.payment_status == "paid"
-            and order.order_status in {"received", "preparing", "ready"}
-        )
-        kitchen_ref = firebase_db.reference(f"kitchen/orders/{order.id}", app=firebase_app)
+        firebase_db.reference(f"orders/{order_id}", app=firebase_app).set(payload)
+        kitchen_ref = firebase_db.reference(f"kitchen/orders/{order_id}", app=firebase_app)
         if is_active_kitchen_order:
             kitchen_ref.set(payload)
         else:
             kitchen_ref.delete()
         return True
     except Exception:
+        if logger is not None:
+            logger.exception(
+                "Could not mirror TrayUP order %s to Firebase; SQL remains authoritative.",
+                order_id,
+            )
+        return False
+
+
+def sync_order_to_firebase(order):
+    """Mirror a committed order. Firebase failure never rolls back SQL/payment.
+
+    In non-testing environments, writes are dispatched asynchronously on a daemon
+    thread so order placement and payment confirmation respond immediately.
+    """
+    if not firebase_is_enabled():
+        return False
+
+    try:
+        payload = _order_payload(order)
+        order_id = order.id
+        is_active_kitchen_order = (
+            order.payment_status == "paid"
+            and order.order_status in {"received", "preparing", "ready"}
+        )
+        firebase_app = current_app.extensions[_APP_EXTENSION_KEY]
+        logger = current_app.logger
+        if current_app.testing:
+            return _write_order_mirror(firebase_app, order_id, payload, is_active_kitchen_order, logger)
+        threading.Thread(
+            target=_write_order_mirror,
+            args=(firebase_app, order_id, payload, is_active_kitchen_order, logger),
+            daemon=True,
+        ).start()
+        return True
+    except Exception:
         current_app.logger.exception(
-            "Could not mirror TrayUP order %s to Firebase; SQL remains authoritative.",
+            "Could not prepare Firebase mirror for TrayUP order %s; SQL remains authoritative.",
             getattr(order, "id", "unknown"),
         )
         return False

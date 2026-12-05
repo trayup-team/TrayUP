@@ -5,7 +5,14 @@
   const orderId = Number(params.get("order_id"));
   const receipt = document.getElementById("receipt-number");
   const trackLink = document.querySelector(".confirmation-actions a");
+  const printBtn = document.getElementById("print-receipt-btn");
   let refreshTimer = null;
+
+  if (printBtn) {
+    printBtn.addEventListener("click", () => {
+      if (typeof window.print === "function") window.print();
+    });
+  }
 
   const setText = (id, value) => {
     const el = document.getElementById(id);
@@ -53,14 +60,26 @@
       const amountRupees = order.total_paise != null
         ? `₹${(Number(order.total_paise) / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`
         : "—";
+      const customerName = order.customer_name || "Not provided";
+      const utrNumber = order.utr_number || "";
 
       receipt.textContent = order.order_number || `#${order.id}`;
-      setText("confirmation-name", order.customer_name || "Not provided");
+      setText("confirmation-name", customerName);
       setText("confirmation-phone", order.customer_phone || "Not provided");
       setText("confirmation-canteen", order.canteen_name || "Main Canteen");
       setText("confirmation-amount", amountRupees);
       setText("confirmation-ordered-at", formatTimestamp(order.created_at));
       setText("confirmation-instructions", order.instructions || "No special instructions");
+
+      const utrCard = document.getElementById("confirmation-utr-card");
+      if (utrCard) {
+        if (utrNumber) {
+          utrCard.hidden = false;
+          setText("confirmation-utr", utrNumber);
+        } else {
+          utrCard.hidden = true;
+        }
+      }
 
       const deliveredCard = document.getElementById("confirmation-delivered-card");
       if (order.delivered_at && deliveredCard) {
@@ -91,10 +110,10 @@
           completionProgress.classList.add("active");
         }
       } else if (awaitingConfirmation) {
-        setText("confirmation-payment", "Awaiting staff UTR verification");
-        document.getElementById("confirmation-title").textContent = "Payment verification pending";
+        setText("confirmation-payment", "UTR submitted · Verifying");
+        document.getElementById("confirmation-title").textContent = "Receipt generated · Verifying UTR";
         document.getElementById("confirmation-copy").textContent =
-          "Your 12-digit UTR claim was submitted. Canteen staff are verifying the bank/Soundbox credit now — this page updates automatically.";
+          "Your 12-digit UTR ID has been recorded and your QR receipt is ready below. Canteen staff are verifying your payment — this page updates automatically.";
         paymentProgress.classList.remove("complete");
         paymentProgress.classList.add("active");
       } else {
@@ -107,11 +126,25 @@
 
       const qrPanel = document.getElementById("qr-receipt-panel");
       const qrContainer = document.getElementById("receipt-qr-container");
+      const showReceiptQr = (paid || (awaitingConfirmation && Boolean(utrNumber)))
+        && (order.receipt_qr_svg || order.receipt_token)
+        && orderStatus !== "cancelled";
       if (qrPanel && qrContainer) {
-        if (paid && (order.receipt_qr_svg || order.receipt_token) && orderStatus !== "cancelled") {
+        if (showReceiptQr) {
           qrPanel.hidden = false;
           qrContainer.innerHTML = order.receipt_qr_svg || "";
+          setText("receipt-qr-name", customerName);
+          setText("receipt-qr-amount", amountRupees);
           setText("receipt-token-code", order.receipt_token || order.order_number || "");
+          const qrUtrRow = document.getElementById("receipt-qr-utr-row");
+          if (qrUtrRow) {
+            if (utrNumber) {
+              qrUtrRow.hidden = false;
+              setText("receipt-qr-utr", utrNumber);
+            } else {
+              qrUtrRow.hidden = true;
+            }
+          }
         } else {
           qrPanel.hidden = true;
           qrContainer.innerHTML = "";
@@ -157,6 +190,9 @@
   }
 
   loadOrder();
-  refreshTimer = setInterval(loadOrder, 10000);
+  refreshTimer = setInterval(loadOrder, 3000);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) loadOrder();
+  });
   window.addEventListener("pagehide", () => clearInterval(refreshTimer));
 })();

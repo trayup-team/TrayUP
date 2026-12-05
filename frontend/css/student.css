@@ -1791,3 +1791,35 @@
   .memory-choices { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .game-stage-heading { align-items:flex-start; flex-direction:column; }
 }
+
+.upi-app-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.upi-app-grid .upi-app-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 14px;
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: none;
+  border: 1px solid #d7d2c8;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.upi-app-grid .upi-app-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(17, 24, 39, 0.1);
+}
+.upi-app-gpay { background: #1a73e8; color: #ffffff !important; border-color: #1a73e8 !important; }
+.upi-app-phonepe { background: #5f259f; color: #ffffff !important; border-color: #5f259f !important; }
+.upi-app-paytm { background: #00baf2; color: #0b2239 !important; border-color: #00baf2 !important; }
+.upi-app-other { background: #1c1c1c; color: #ffffff !important; border-color: #1c1c1c !important; }
+@media (max-width: 480px) {
+  .upi-app-grid { grid-template-columns: 1fr; }
+}

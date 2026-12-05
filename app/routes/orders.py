@@ -1,7 +1,8 @@
 from flask import Blueprint, current_app, request
 from flask_login import current_user, login_required
 
-from app.extensions import limiter
+from app.extensions import db, limiter
+from app.models.order import Order, OrderStatus, PaymentStatus
 from app.models.user import UserRole
 from app.security.permissions import roles_required
 from app.responses import error_response, success_response
@@ -48,11 +49,25 @@ def create_order_route():
         return _order_error(exc)
 
     data = serialize_order(order, raw_token)
-    if payload.get("initiate_upi"):
+    if (
+        payload.get("initiate_upi")
+        and order.order_status == OrderStatus.PENDING_PAYMENT
+        and order.payment_status == PaymentStatus.PENDING
+    ):
         try:
-            data["upi_payment"] = start_upi_payment(order.id, current_user.id)
+            data["upi_payment"] = start_upi_payment(
+                order.id,
+                current_user.id,
+                return_url=payload.get("return_url"),
+            )
         except OrderError as exc:
-            return _order_error(exc)
+            # If the order was already confirmed in a concurrent race, return the fresh order
+            # cleanly instead of surfacing a payment error.
+            if exc.code == "ORDER_NOT_PAYABLE":
+                fresh = db.session.get(Order, order.id) or order
+                data = serialize_order(fresh, raw_token)
+            else:
+                return _order_error(exc)
 
     if raw_token is not None:
         return success_response("Order created successfully", data, 201)

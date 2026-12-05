@@ -597,3 +597,95 @@ def test_phonepe_status_fallback_uses_canteen_2_credentials(app, student, menu, 
     assert "/pg/v1/status/MERCHANT_C2/" in captured["url"]
     assert captured["headers"]["X-MERCHANT-ID"] == "MERCHANT_C2"
     assert captured["headers"]["X-VERIFY"].endswith("###2")
+
+
+# ==============================================================================
+# Direct UPI App Return URLs, Idempotent Confirmation & Receipt QR Tests
+# ==============================================================================
+
+def test_build_upi_intent_uri_includes_return_url_and_android_intents():
+    return_url = "https://trayup.example.com/student/checkout.html?payment_return=1&order_id=42"
+    data = build_upi_intent_uri(
+        vpa="9036042601@fam",
+        merchant_name="TrayUP Canteen",
+        amount_paise=4500,
+        order_number="TU261205ABCD",
+        return_url=return_url,
+    )
+    assert data["return_url"] == return_url
+    assert "url=" in data["upi_uri"]
+    assert "bhim://pay?" in data["bhim_uri"]
+    intents = data["android_intents"]
+    assert "package=com.google.android.apps.nbu.paisa.user" in intents["gpay"]
+    assert "package=com.phonepe.app" in intents["phonepe"]
+    assert "package=net.one97.paytm" in intents["paytm"]
+    assert "S.browser_fallback_url=" in intents["gpay"]
+
+
+def test_submit_upi_claim_is_idempotent_and_generates_receipt_qr_with_utr_amount_and_name(app, student, menu, client):
+    order, _ = create_order(
+        student.id,
+        [{"menu_item_id": menu["samosa"].id, "quantity": 2}],
+    )
+    order.customer_name = "Rohan Sharma"
+    db.session.commit()
+
+    # Submit with spaces in UTR and payment_app='gpay'
+    res1 = client.post("/api/payments/upi/submit-claim", json={
+        "order_id": order.id,
+        "utr_number": "4123 4567 8901",
+        "payment_app": "gpay",
+    })
+    assert res1.status_code == 200
+    data1 = res1.get_json()["data"]
+    assert data1["utr_number"] == "412345678901"
+    assert data1["payment_status"] == PaymentStatus.AWAITING_CONFIRMATION
+    assert data1["receipt_token"] and data1["receipt_token"].startswith(f"RCPT-{order.id}-")
+
+    # Retrying the same UTR on the same order must succeed cleanly (no DUPLICATE_UTR error)
+    res2 = client.post("/api/payments/upi/submit-claim", json={
+        "order_id": order.id,
+        "utr_number": "412345678901",
+        "payment_app": "gpay",
+    })
+    assert res2.status_code == 200
+
+    # Fetching the order includes receipt QR SVG and JSON payload with UTR, amount, name, and items
+    order_resp = client.get(f"/api/orders/{order.id}")
+    assert order_resp.status_code == 200
+    order_data = order_resp.get_json()["data"]
+    assert order_data["receipt_qr_svg"] and "<svg" in order_data["receipt_qr_svg"]
+    qr_payload = json.loads(order_data["receipt_qr_payload"])
+    assert qr_payload["utr_id"] == "412345678901"
+    assert qr_payload["amount_paise"] == order.total_paise
+    assert qr_payload["name"] == "Rohan Sharma"
+    assert qr_payload["order_number"] == order.order_number
+    assert len(qr_payload["items"]) == 1
+
+
+def test_confirm_upi_payment_is_idempotent_and_scanner_accepts_json_receipt_qr(app, student, menu, client):
+    from app.services.collection_service import confirm_collection, preview_collection
+
+    kitchen_user = make_user("chef_idem@test.com", UserRole.KITCHEN)
+    kitchen_client = login_as(app.test_client(), kitchen_user)
+
+    order = make_order(student, menu, quantity=1)
+    client.post("/api/payments/upi/submit-claim", json={"order_id": order.id, "utr_number": "554433221100"})
+
+    # Confirm twice: second call must not fail with 409
+    r1 = kitchen_client.post(f"/api/kitchen/orders/{order.id}/confirm-payment", json={"notes": "ok"})
+    assert r1.status_code == 200
+    r2 = kitchen_client.post(f"/api/kitchen/orders/{order.id}/confirm-payment", json={"notes": "ok"})
+    assert r2.status_code == 200
+
+    # Mark ready and scan the full JSON receipt QR payload
+    order_row = db.session.get(Order, order.id)
+    order_row.order_status = OrderStatus.READY
+    db.session.commit()
+
+    order_data = client.get(f"/api/orders/{order.id}").get_json()["data"]
+    qr_payload = order_data["receipt_qr_payload"]
+    preview = preview_collection(qr_payload)
+    assert preview.id == order.id
+    collected = confirm_collection(qr_payload, kitchen_user.id)
+    assert collected.order_status == OrderStatus.COLLECTED

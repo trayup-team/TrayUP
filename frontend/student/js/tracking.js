@@ -94,6 +94,10 @@
         cash: "Cash on pickup",
         online: "Online",
         upi: "Direct UPI",
+        gpay: "Google Pay (UPI)",
+        phonepe: "PhonePe (UPI)",
+        paytm: "Paytm (UPI)",
+        bhim: "BHIM (UPI)",
         upi_soundbox: "UPI / Soundbox",
         sandbox: "Test Sandbox"
       };
@@ -138,6 +142,7 @@
             ${placedDate ? `<span><strong>Ordered</strong> ${escapeHtml(new Date(placedDate).toLocaleString("en-IN"))}</span>` : ""}
             ${deliveredDate ? `<span><strong>Delivered</strong> ${escapeHtml(new Date(deliveredDate).toLocaleString("en-IN"))}</span>` : ""}
             <span><strong>Payment</strong> ${escapeHtml(paymentMethodLabel)} · ${escapeHtml(paymentStatusLabel)}</span>
+            ${order.utr_number ? `<span><strong>UTR ID</strong> <code>${escapeHtml(order.utr_number)}</code></span>` : ""}
             ${studentName ? `<span><strong>Name</strong> ${escapeHtml(studentName)}</span>` : ""}
             ${phoneNumber ? `<span><strong>Phone</strong> ${escapeHtml(phoneNumber)}</span>` : ""}
             ${instructions ? `<span><strong>Instructions</strong> ${escapeHtml(instructions)}</span>` : ""}

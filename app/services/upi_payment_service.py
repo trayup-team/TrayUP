@@ -24,7 +24,10 @@ from app.services.time_utils import utcnow
 from app.services.upi_service import build_upi_intent_uri, decode_phonepe_callback
 
 _UTR_PATTERN = re.compile(r"^\d{12}$")
+_UTR_CLEANER = re.compile(r"[\s-]+")
 _SEEDED_PLACEHOLDER_VPAS = frozenset({"canteen@ybl"})
+_DEFAULT_FALLBACK_VPA = "9036042601@fam"
+_ALLOWED_UPI_APPS = frozenset({"upi", "gpay", "phonepe", "paytm", "bhim"})
 
 
 def _resolve_upi_vpa(row, canteen_id="canteen_1"):
@@ -40,15 +43,16 @@ def _resolve_upi_vpa(row, canteen_id="canteen_1"):
     db_vpa = (row.upi_vpa or "").strip() if row else ""
     env_vpa = (current_app.config.get("UPI_VPA") or "").strip()
     # If the database still holds the seeded placeholder VPA ("canteen@ybl"), prefer the
-    # operator's UPI_VPA environment variable, and refuse to accept real production payments
-    # to the placeholder address.
+    # operator's UPI_VPA environment variable, then fall back to the default canteen VPA
+    # so students never hit PAYMENTS_NOT_CONFIGURED after placing an order.
     if db_vpa and db_vpa not in _SEEDED_PLACEHOLDER_VPAS:
         return db_vpa
     if env_vpa and (current_app.testing or env_vpa not in _SEEDED_PLACEHOLDER_VPAS):
         return env_vpa
     if current_app.testing and db_vpa:
         return db_vpa
-    return ""
+    default_vpa = (current_app.config.get("DEFAULT_UPI_VPA") or _DEFAULT_FALLBACK_VPA).strip()
+    return default_vpa
 
 
 def _settings(canteen_id="canteen_1"):
@@ -101,7 +105,7 @@ def payment_methods(order_id, student_id):
     }
 
 
-def start_upi_payment(order_id, student_id):
+def start_upi_payment(order_id, student_id, return_url=None):
     order = Order.query.filter_by(id=order_id, student_id=student_id).with_for_update().first()
     if order is None:
         raise OrderError("ORDER_NOT_FOUND", "Order not found.", 404)
@@ -130,14 +134,21 @@ def start_upi_payment(order_id, student_id):
             currency="INR",
             status=PaymentRecordStatus.CREATED,
         )
-        db.session.add(payment)
-        db.session.commit()
+        try:
+            db.session.add(payment)
+            db.session.commit()
+        except IntegrityError:
+            db.session.rollback()
+            payment = Payment.query.filter_by(order_id=order.id).order_by(Payment.created_at.desc()).first()
+            if payment is None:
+                raise OrderError("PAYMENT_INIT_FAILED", "Could not initialize UPI payment. Please try again.", 500)
 
     links = build_upi_intent_uri(
         vpa=vpa,
         merchant_name=settings["merchant_display_name"],
         amount_paise=order.total_paise,
         order_number=order.order_number,
+        return_url=return_url,
     )
     return {
         **links,
@@ -157,18 +168,31 @@ def upi_qr_for_order(order_id, student_id):
     return render_upi_qr_svg(data["upi_uri"])
 
 
-def submit_upi_claim(order_id, student_id, raw_utr):
+def _normalize_payment_app(raw_app):
+    if not isinstance(raw_app, str):
+        return "upi"
+    cleaned = raw_app.strip().lower()
+    return cleaned if cleaned in _ALLOWED_UPI_APPS else "upi"
+
+
+def submit_upi_claim(order_id, student_id, raw_utr, payment_app=None):
     if not isinstance(raw_utr, str):
         raise OrderError("INVALID_UTR", "Enter a valid 12-digit UTR number.", 400)
-    utr = raw_utr.strip()
+    utr = _UTR_CLEANER.sub("", raw_utr.strip())
     if not _UTR_PATTERN.fullmatch(utr):
         raise OrderError("INVALID_UTR", "Enter a valid 12-digit UTR number.", 400)
-    if Order.query.filter(Order.utr_number == utr).first() is not None:
-        raise OrderError("DUPLICATE_UTR", "That UTR number has already been submitted.", 409)
 
     order = Order.query.filter_by(id=order_id, student_id=student_id).with_for_update().first()
     if order is None:
         raise OrderError("ORDER_NOT_FOUND", "Order not found.", 404)
+
+    # Idempotent handling: if the order is already paid (e.g. webhook confirmed it) or the same
+    # UTR was already recorded for this exact order, return success cleanly without errors.
+    if order.payment_status == PaymentStatus.PAID:
+        return order
+    if order.payment_status == PaymentStatus.AWAITING_CONFIRMATION and order.utr_number == utr:
+        return order
+
     if order.order_status == OrderStatus.PENDING_PAYMENT and payment_window_closed(order):
         expire_order(order)
         db.session.commit()
@@ -176,7 +200,12 @@ def submit_upi_claim(order_id, student_id, raw_utr):
     if order.order_status != OrderStatus.PENDING_PAYMENT or order.payment_status != PaymentStatus.PENDING:
         raise OrderError("ORDER_NOT_PAYABLE", "This order is not waiting for payment.", 409)
 
-    payment = Payment.query.filter_by(order_id=order.id, status=PaymentRecordStatus.CREATED).first()
+    if Order.query.filter(Order.utr_number == utr, Order.id != order.id).first() is not None:
+        raise OrderError("DUPLICATE_UTR", "That UTR number has already been submitted.", 409)
+    if Payment.query.filter(Payment.utr_number == utr, Payment.order_id != order.id).first() is not None:
+        raise OrderError("DUPLICATE_UTR", "That UTR number has already been submitted.", 409)
+
+    payment = Payment.query.filter_by(order_id=order.id).order_by(Payment.created_at.desc()).first()
     if payment is None:
         payment = Payment(
             order_id=order.id,
@@ -187,8 +216,9 @@ def submit_upi_claim(order_id, student_id, raw_utr):
             status=PaymentRecordStatus.CREATED,
         )
         db.session.add(payment)
+
     order.utr_number = utr
-    order.payment_method = "upi"
+    order.payment_method = _normalize_payment_app(payment_app)
     order.payment_status = PaymentStatus.AWAITING_CONFIRMATION
     payment.utr_number = utr
     try:
@@ -203,6 +233,9 @@ def confirm_upi_payment(order_id, staff_id, notes=""):
     order = Order.query.filter_by(id=order_id).with_for_update().first()
     if order is None:
         raise OrderError("ORDER_NOT_FOUND", "Order not found.", 404)
+    # Idempotent: if already paid (e.g. double-click or webhook already confirmed), succeed cleanly.
+    if order.payment_status == PaymentStatus.PAID and order.order_status != OrderStatus.CANCELLED:
+        return order
     if order.payment_status != PaymentStatus.AWAITING_CONFIRMATION:
         raise OrderError("PAYMENT_NOT_AWAITING_CONFIRMATION", "No UPI payment is awaiting confirmation.", 409)
     now = utcnow()
@@ -364,6 +397,8 @@ def phonepe_webhook(raw_body, signature, canteen_id="canteen_1"):
     if payment is not None:
         payment.status = PaymentRecordStatus.PAID
         payment.verified_at = now
+        if isinstance(utr, str) and _UTR_PATTERN.fullmatch(utr):
+            payment.utr_number = utr
     db.session.add(OrderStatusHistory(
         order_id=order.id,
         previous_status=previous,
@@ -381,7 +416,11 @@ def phonepe_webhook(raw_body, signature, canteen_id="canteen_1"):
 
 def check_phonepe_order_status(order):
     """Fallback check against PhonePe Order Status API when webhook is delayed or missed."""
-    if order.payment_status == PaymentStatus.PAID:
+    if (
+        order.payment_status == PaymentStatus.PAID
+        or order.order_status != OrderStatus.PENDING_PAYMENT
+        or order.payment_status not in (PaymentStatus.PENDING, PaymentStatus.AWAITING_CONFIRMATION)
+    ):
         return order
 
     cid = (getattr(order, "canteen_id", "canteen_1") or "canteen_1").strip()
@@ -423,7 +462,7 @@ def check_phonepe_order_status(order):
                 "X-VERIFY": x_verify,
                 "X-MERCHANT-ID": merchant_id,
             },
-            timeout=5,
+            timeout=2,
             allow_redirects=False,
         )
         if response.status_code != 200:
@@ -463,6 +502,8 @@ def check_phonepe_order_status(order):
     if payment is not None:
         payment.status = PaymentRecordStatus.PAID
         payment.verified_at = now
+        if isinstance(utr, str) and _UTR_PATTERN.fullmatch(utr):
+            payment.utr_number = utr
     db.session.add(OrderStatusHistory(
         order_id=locked_order.id,
         previous_status=previous,

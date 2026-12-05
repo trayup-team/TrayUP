@@ -45,6 +45,7 @@
     if (data.canteen_name) metaRows.push(`<div><strong>Canteen:</strong> ${escapeHtml(data.canteen_name)}</div>`);
     if (data.customer_name) metaRows.push(`<div><strong>Customer:</strong> ${escapeHtml(data.customer_name)}${data.customer_phone ? ` (${escapeHtml(data.customer_phone)})` : ""}</div>`);
     if (amountPaid) metaRows.push(`<div><strong>Amount paid:</strong> ${escapeHtml(amountPaid)} (${escapeHtml(String(data.payment_status || "paid").toUpperCase())})</div>`);
+    if (data.utr_number) metaRows.push(`<div><strong>UTR ID:</strong> <code>${escapeHtml(data.utr_number)}</code></div>`);
     if (data.ordered_at || data.created_at) metaRows.push(`<div><strong>Ordered at:</strong> ${escapeHtml(formatDateTime(data.ordered_at || data.created_at))}</div>`);
     if (data.verified_at) metaRows.push(`<div><strong>Scanned at:</strong> ${escapeHtml(formatDateTime(data.verified_at))}</div>`);
     if (includeDeliveredAt && data.delivered_at) {

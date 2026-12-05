@@ -6,13 +6,13 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>Order Confirmation — TrayUP</title>
+  <title>Order Confirmation &amp; Receipt — TrayUP</title>
   <link rel="stylesheet" href="../css/global.css?v=customer-design-system-v8">
   <link rel="stylesheet" href="../css/components.css?v=customer-design-system-v8">
-  <link rel="stylesheet" href="../css/student.css?v=customer-design-system-v8">
+  <link rel="stylesheet" href="../css/student.css?v=upi-direct-v2">
   <link rel="stylesheet" href="../css/responsive.css?v=customer-design-system-v8">
-<link rel="stylesheet" href="../vendor/astryx/theme.css">
-<link rel="stylesheet" href="../css/redesign.css?v=storefront-redesign-v2">
+  <link rel="stylesheet" href="../vendor/astryx/theme.css">
+  <link rel="stylesheet" href="../css/redesign.css?v=storefront-redesign-v2">
 </head>
 <body class="student-page">
   <div id="app-header"></div>
@@ -41,19 +41,28 @@
       </div>
     </section>
 
-    <section class="card" id="qr-receipt-panel" hidden style="padding:20px;margin-top:20px;text-align:center" aria-labelledby="qr-receipt-title">
-      <p class="eyebrow">TAKEAWAY VERIFICATION PASS</p>
-      <h2 id="qr-receipt-title" style="font-family:var(--serif);font-size:24px;margin:4px 0 8px">Show this QR code at the canteen scanner</h2>
-      <p style="color:var(--muted);margin:0 auto 14px;max-width:480px">Kitchen staff scan this QR receipt to verify your identity, payment amount, ordered timestamp, and itemized food list before handover.</p>
-      <div id="receipt-qr-container" style="display:inline-block;padding:12px;background:#fff;border-radius:12px;border:1px solid var(--border,#e5e5e5)"></div>
-      <p style="margin:10px 0 0;font-size:14px">Collection token: <code id="receipt-token-code">—</code></p>
+    <section class="card" id="qr-receipt-panel" hidden style="padding:22px;margin-top:20px;text-align:center" aria-labelledby="qr-receipt-title">
+      <p class="eyebrow">OFFICIAL PAYMENT &amp; PICKUP RECEIPT</p>
+      <h2 id="qr-receipt-title" style="font-family:var(--serif);font-size:24px;margin:4px 0 8px">Order &amp; UTR QR Receipt</h2>
+      <p id="qr-receipt-subtitle" style="color:var(--muted);margin:0 auto 14px;max-width:480px">This QR code encodes your UTR ID, amount paid, student name, and order details for quick verification at the canteen counter.</p>
+      <div id="receipt-qr-container" style="display:inline-block;padding:12px;background:#fff;border-radius:12px;border:1px solid var(--border,#e5e5e5);max-width:260px"></div>
+      <div style="margin:12px auto 0;max-width:420px;display:grid;gap:6px;font-size:14px;text-align:left;background:var(--surface,#faf8f5);padding:12px 14px;border-radius:10px;border:1px solid var(--border,#e5e5e5)">
+        <div><strong>Name:</strong> <span id="receipt-qr-name">—</span></div>
+        <div><strong>Amount Paid:</strong> <span id="receipt-qr-amount">—</span></div>
+        <div id="receipt-qr-utr-row"><strong>UTR ID:</strong> <code id="receipt-qr-utr">—</code></div>
+        <div><strong>Receipt Token:</strong> <code id="receipt-token-code">—</code></div>
+      </div>
+      <div style="margin-top:14px">
+        <button class="btn btn-secondary" id="print-receipt-btn" type="button">Print / Save Receipt</button>
+      </div>
     </section>
 
     <section class="confirmation-details" aria-label="Order details">
       <article class="confirmation-detail"><span>Student name</span><strong id="confirmation-name">—</strong></article>
       <article class="confirmation-detail"><span>Phone number</span><strong id="confirmation-phone">—</strong></article>
       <article class="confirmation-detail"><span>Canteen counter</span><strong id="confirmation-canteen">—</strong></article>
-      <article class="confirmation-detail"><span>Amount</span><strong id="confirmation-amount">—</strong></article>
+      <article class="confirmation-detail"><span>Amount paid</span><strong id="confirmation-amount">—</strong></article>
+      <article class="confirmation-detail" id="confirmation-utr-card" hidden><span>UPI UTR ID</span><strong id="confirmation-utr">—</strong></article>
       <article class="confirmation-detail"><span>Payment status</span><strong id="confirmation-payment">—</strong></article>
       <article class="confirmation-detail"><span>Ordered at</span><strong id="confirmation-ordered-at">—</strong></article>
       <article class="confirmation-detail" id="confirmation-delivered-card" hidden><span>Delivered at</span><strong id="confirmation-delivered-at">—</strong></article>
@@ -78,5 +87,5 @@
   <script src="../shared/storage.js"></script>
   <script src="../shared/api.js"></script>
   <script src="../shared/components.js?v=featured-nav-v1"></script>
-  <script src="./js/confirmation.js"></script>
+  <script src="./js/confirmation.js?v=upi-direct-v2"></script>
 </body></html>

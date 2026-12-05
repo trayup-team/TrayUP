@@ -1,10 +1,14 @@
 (function () {
   document.getElementById("app-header").innerHTML = trayComponents.header();
 
+  const pageParams = new URLSearchParams(window.location.search);
+  const returnedOrderId = Number(pageParams.get("order_id"));
+  const isPaymentReturn = pageParams.get("payment_return") === "1" && Number.isSafeInteger(returnedOrderId) && returnedOrderId > 0;
+
   let cart = typeof trayStorage.getCart === "function"
     ? trayStorage.getCart()
     : trayStorage.get("trayup-cart", []);
-  if (!cart.length) {
+  if (!cart.length && !isPaymentReturn) {
     document.getElementById("checkout-empty-state").hidden = false;
     document.getElementById("checkout-layout").hidden = true;
     return;
@@ -32,8 +36,30 @@
   // Pre-order windows and places left, from GET /pickup/status. null means unknown. An unknown
   // status never blocks a student by itself, because the server enforces every rule anyway.
   let pickupStatus = null;
+  let pickupStatusFetchedAt = 0;
   let pickupRefreshTimer = null;
   let paymentPollTimer = null;
+  let latestUpiData = null;
+  let selectedUpiApp = "upi";
+
+  const APP_LABELS = {
+    gpay: "Google Pay",
+    phonepe: "PhonePe",
+    paytm: "Paytm",
+    bhim: "BHIM UPI",
+    upi: "your UPI app"
+  };
+
+  function buildPaymentReturnUrl(orderId) {
+    try {
+      const target = new URL("./checkout.html", window.location.href);
+      target.searchParams.set("payment_return", "1");
+      if (orderId) target.searchParams.set("order_id", String(orderId));
+      return target.href;
+    } catch (_) {
+      return "";
+    }
+  }
 
   function placesLeftFor(itemId) {
     const row = pickupStatus?.places?.items?.find((entry) => Number(entry.menu_item_id) === Number(itemId));
@@ -192,6 +218,9 @@
 
   renderEstimate();
   loadTokenWallet();
+  if (typeof trayApi !== "undefined" && typeof trayApi.prefetchCsrf === "function") {
+    trayApi.prefetchCsrf();
+  }
 
   const form = document.getElementById("checkout-form");
   const submitButton = document.getElementById("checkout-submit-btn") || form.querySelector('button[type="submit"]');
@@ -200,8 +229,12 @@
   const phoneError = document.getElementById("phone-error");
   const claimButton = document.getElementById("submit-payment-claim");
   const utrInput = document.getElementById("utr-number");
+  const utrDigitStatus = document.getElementById("utr-digit-status");
   const paymentMessage = document.getElementById("upi-payment-message");
   const openUpiLink = document.getElementById("open-upi");
+  const openGpayLink = document.getElementById("open-gpay");
+  const openPhonepeLink = document.getElementById("open-phonepe");
+  const openPaytmLink = document.getElementById("open-paytm");
   let phoneValidationRequested = false;
   let userEditedName = false;
   let userEditedPhone = false;
@@ -237,14 +270,29 @@
 
   function startPaymentPolling() {
     stopPaymentPolling();
-    paymentPollTimer = setInterval(pollPaymentConfirmation, 4000);
+    paymentPollTimer = setInterval(pollPaymentConfirmation, 2000);
+  }
+
+  function handleReturnFromPaymentApp() {
+    if (!serverOrder || paymentPanel.hidden) return;
+    pollPaymentConfirmation();
+    try {
+      const active = JSON.parse(window.sessionStorage.getItem("trayup-active-payment") || "null");
+      if (active && Number(active.order_id) === Number(serverOrder.id)) {
+        const appName = APP_LABELS[active.app] || "your UPI app";
+        paymentMessage.textContent = `Returned from ${appName}. Checking payment — or enter your 12-digit UTR ID above to generate your receipt right away.`;
+        if (utrInput && !utrInput.value) {
+          utrInput.focus();
+        }
+      }
+    } catch (_) {}
   }
 
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && serverOrder && !paymentPanel.hidden) {
-      pollPaymentConfirmation();
-    }
+    if (!document.hidden) handleReturnFromPaymentApp();
   });
+  window.addEventListener("focus", handleReturnFromPaymentApp);
+  window.addEventListener("pageshow", handleReturnFromPaymentApp);
 
   function newIdempotencyKey() {
     if (window.crypto?.randomUUID) return window.crypto.randomUUID();
@@ -312,6 +360,7 @@
     try {
       const response = await trayApi.get("/pickup/status");
       pickupStatus = response?.data || null;
+      pickupStatusFetchedAt = Date.now();
     } catch (_) {
       pickupStatus = null;
     }
@@ -384,25 +433,83 @@
     if (phoneValidationRequested || !phoneError.hidden) validatePhone(true);
   });
 
+  if (utrInput) {
+    utrInput.addEventListener("input", () => {
+      const digits = utrInput.value.replace(/\D/g, "").slice(0, 12);
+      if (utrInput.value !== digits) utrInput.value = digits;
+      if (utrDigitStatus) {
+        utrDigitStatus.textContent = digits.length === 12
+          ? "(12/12 ✓ Ready)"
+          : `(${digits.length}/12 digits)`;
+      }
+    });
+  }
+
   function completeOrder(order) {
     stopPaymentPolling();
     trayStorage.remove("trayup-cart");
     window.sessionStorage.removeItem("trayup-checkout-key");
+    window.sessionStorage.removeItem("trayup-active-payment");
     const params = new URLSearchParams();
     if (order.id != null) params.set("order_id", String(order.id));
     if (order.order_number) params.set("receipt", String(order.order_number));
-    const isVerifiedPaid = ["paid", "captured", "completed", "success"].includes(
-      String(order.payment_status || "").toLowerCase()
-    );
-    const destination = isVerifiedPaid ? "./order-placed-animation.html" : "./confirmation.html";
-    window.location.href = `${destination}?${params.toString()}`;
+    // Send directly to the confirmation/receipt page so the student sees their QR receipt
+    // (with UTR ID, amount paid, order details, and name) immediately with zero delay.
+    window.location.href = `./confirmation.html?${params.toString()}`;
   }
 
   // The static account QR pays this UPI ID. It is shown only when the server is configured with the
   // same ID, so a student never pays an account that the order cannot be reconciled against.
   const STATIC_ACCOUNT_VPA = "9036042601@fam";
 
+  function resolveAppUrl(appKey, data) {
+    const ua = navigator.userAgent || "";
+    const isAndroid = /Android/i.test(ua);
+    const androidIntents = data?.android_intents || {};
+    if (isAndroid && androidIntents[appKey]) {
+      return androidIntents[appKey];
+    }
+    if (appKey === "gpay") return data?.gpay_uri || data?.upi_uri || "#";
+    if (appKey === "phonepe") return data?.phonepe_uri || data?.upi_uri || "#";
+    if (appKey === "paytm") return data?.paytm_uri || data?.upi_uri || "#";
+    if (appKey === "bhim") return data?.bhim_uri || data?.upi_uri || "#";
+    return data?.upi_uri || data?.gpay_uri || data?.phonepe_uri || data?.paytm_uri || "#";
+  }
+
+  function wireUpiAppButton(button, appKey, data) {
+    if (!button) return;
+    const href = resolveAppUrl(appKey, data);
+    button.href = href;
+    button.onclick = (event) => {
+      selectedUpiApp = appKey;
+      const appName = APP_LABELS[appKey] || "your UPI app";
+      if (serverOrder) {
+        try {
+          window.sessionStorage.setItem("trayup-active-payment", JSON.stringify({
+            order_id: serverOrder.id,
+            order_number: serverOrder.order_number,
+            app: appKey,
+            launched_at: Date.now()
+          }));
+        } catch (_) {}
+      }
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
+      if (!isMobile) {
+        event.preventDefault();
+        paymentMessage.textContent = `Scan the QR code above using ${appName}, then enter your 12-digit UTR ID below to get your receipt.`;
+        const qrEl = document.getElementById("upi-qr");
+        if (qrEl && typeof qrEl.scrollIntoView === "function") {
+          qrEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        return;
+      }
+      paymentMessage.textContent = `Opening ${appName}… After completing payment, you will return here to confirm and get your QR receipt.`;
+      startPaymentPolling();
+    };
+  }
+
   function showUpiPayment(data) {
+    latestUpiData = data;
     setCheckoutStep(2);
     const amountPaise = data.amount_paise ?? serverOrder.total_paise;
     const amountText = rupees(amountPaise / 100);
@@ -411,9 +518,11 @@
     const payeeLabel = data.merchant_display_name ? ` · Direct to ${data.merchant_display_name}` : "";
     document.getElementById("upi-order-summary").textContent =
       `Order ${data.order_number || serverOrder.order_number} · ${amountText}${payeeLabel}`;
-    if (openUpiLink) {
-      openUpiLink.href = data.upi_uri || data.phonepe_uri || data.gpay_uri || data.paytm_uri || "#";
-    }
+
+    wireUpiAppButton(openGpayLink, "gpay", data);
+    wireUpiAppButton(openPhonepeLink, "phonepe", data);
+    wireUpiAppButton(openPaytmLink, "paytm", data);
+    wireUpiAppButton(openUpiLink, "upi", data);
 
     const qr = document.getElementById("upi-qr");
     const qrPath = data.qr_svg_url || `/api/payments/${serverOrder.id}/upi-qr.svg`;
@@ -423,7 +532,7 @@
     if (accountQr) {
       accountQr.hidden = String(data.upi_vpa || "").trim().toLowerCase() !== STATIC_ACCOUNT_VPA;
     }
-    paymentMessage.textContent = "After paying, enter your 12-digit UTR number and tap “I Have Paid”.";
+    paymentMessage.textContent = "Tap Google Pay, PhonePe, Paytm, or scan the QR code. After paying, enter your 12-digit UTR ID to generate your receipt.";
     paymentPanel.hidden = false;
     submitButton.hidden = true;
     nameInput.disabled = true;
@@ -432,13 +541,31 @@
     if (redeemSlider) redeemSlider.disabled = true;
 
     startPaymentPolling();
+    if (typeof paymentPanel.scrollIntoView === "function") {
+      paymentPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
 
-    // On mobile phones, automatically trigger the native OS UPI app chooser
-    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-    if (isMobile && data.upi_uri) {
-      try {
-        window.location.href = data.upi_uri;
-      } catch (_) {}
+  async function restoreReturnedOrder() {
+    if (!isPaymentReturn) return;
+    try {
+      const response = await trayApi.get(`/orders/${returnedOrderId}`);
+      const order = response?.data;
+      if (!order) return;
+      serverOrder = order;
+      renderServerOrder(order);
+      const status = String(order.payment_status || "").toLowerCase();
+      if (["paid", "captured", "completed", "success", "awaiting_confirmation"].includes(status)) {
+        completeOrder(order);
+        return;
+      }
+      const initResp = await trayPayment.initiateUpi(order.id, buildPaymentReturnUrl(order.id));
+      showUpiPayment(initResp.data);
+      handleReturnFromPaymentApp();
+    } catch (error) {
+      if (error.status === 401) {
+        window.location.href = loginUrl;
+      }
     }
   }
 
@@ -507,18 +634,19 @@
       return;
     }
 
-    if (!serverOrder) {
-      await refreshPickupStatus();
-      if (pickupBlocked()) {
-        trayNotify(pickupBlockedMessage());
-        return;
-      }
-    }
-
     setBusy(true, "Opening payment…");
     try {
       if (!serverOrder) {
-        const menuCheck = await cartMatchesLiveMenu();
+        const pickupFresh = pickupStatusFetchedAt > 0 && (Date.now() - pickupStatusFetchedAt) < 15000;
+        const [, menuCheck] = await Promise.all([
+          pickupFresh ? Promise.resolve() : refreshPickupStatus(),
+          cartMatchesLiveMenu()
+        ]);
+        if (pickupBlocked()) {
+          trayNotify(pickupBlockedMessage());
+          setBusy(false);
+          return;
+        }
         if (menuCheck === "mixed_canteens") {
           trayNotify("Items from two different canteens cannot be combined in one payment. Please keep items from one canteen per order.");
           setBusy(false);
@@ -538,12 +666,15 @@
           instructions: details.instructions,
           payment_method: details.paymentMethod,
           redeem_tokens: redeemTokens,
-          initiate_upi: true
+          initiate_upi: true,
+          return_url: buildPaymentReturnUrl()
         }, { headers: { "Idempotency-Key": idempotencyKey } });
         serverOrder = response.data;
         renderServerOrder(serverOrder);
       }
-      if (["paid", "captured", "completed", "success"].includes(String(serverOrder.payment_status || "").toLowerCase())) {
+
+      const currentPayStatus = String(serverOrder.payment_status || "").toLowerCase();
+      if (["paid", "captured", "completed", "success", "awaiting_confirmation"].includes(currentPayStatus)) {
         completeOrder(serverOrder);
         return;
       }
@@ -552,7 +683,7 @@
       if (serverOrder.upi_payment) {
         showUpiPayment(serverOrder.upi_payment);
       } else {
-        const response = await trayPayment.initiateUpi(serverOrder.id);
+        const response = await trayPayment.initiateUpi(serverOrder.id, buildPaymentReturnUrl(serverOrder.id));
         showUpiPayment(response.data);
       }
       setBusy(false);
@@ -563,18 +694,19 @@
 
   claimButton.addEventListener("click", async () => {
     if (!serverOrder || submitting) return;
-    const utrNumber = utrInput.value.trim();
+    const utrNumber = utrInput.value.replace(/\D/g, "").trim();
+    utrInput.value = utrNumber;
     if (!/^\d{12}$/.test(utrNumber)) {
-      paymentMessage.textContent = "Enter the 12-digit UTR number from your UPI payment receipt.";
+      paymentMessage.textContent = "Enter the valid 12-digit UTR number from your UPI payment receipt.";
       utrInput.focus();
       return;
     }
 
     submitting = true;
     claimButton.disabled = true;
-    paymentMessage.textContent = "Submitting your payment claim…";
+    paymentMessage.textContent = "Confirming your UTR & generating receipt…";
     try {
-      const response = await trayPayment.submitUpiClaim(serverOrder.id, utrNumber);
+      const response = await trayPayment.submitUpiClaim(serverOrder.id, utrNumber, selectedUpiApp);
       completeOrder({ ...serverOrder, ...response.data });
     } catch (error) {
       paymentMessage.textContent = error.message || "Could not submit the payment claim.";
@@ -637,4 +769,5 @@
   summaryFoodImages.addEventListener("click", handleRemoveClick);
 
   prefillStudentDetails();
+  restoreReturnedOrder();
 })();

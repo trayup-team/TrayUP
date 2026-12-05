@@ -143,6 +143,7 @@
   }
 
   window.trayApi = {
+    prefetchCsrf: () => getCsrfToken().catch(() => null),
     get: (path, options) => request("GET", path, undefined, options),
     post: (path, body, options) => request("POST", path, body, options),
     patch: (path, body, options) => request("PATCH", path, body, options),

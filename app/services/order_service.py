@@ -1,5 +1,6 @@
 import hashlib
 import secrets
+import time
 from datetime import timedelta
 
 from flask import current_app
@@ -210,14 +211,23 @@ def expiry_status(now=None):
     }
 
 
+_LAST_EXPIRY_SWEEP_MONOTONIC = 0.0
+_EXPIRY_SWEEP_INTERVAL_SECONDS = 30.0
+
+
 def _sweep_expired_orders_safely():
     """Free stock held by expired orders before a new order is priced.
 
-    If the sweep fails, students can still order. Their order may just see less
-    free stock until the next sweep. The failure is logged.
+    Throttled in non-testing environments so rapid order creation never stalls on
+    repeated full-table expiry sweeps. If the sweep fails, students can still order.
     """
+    global _LAST_EXPIRY_SWEEP_MONOTONIC
+    now_mono = time.monotonic()
+    if not current_app.testing and (now_mono - _LAST_EXPIRY_SWEEP_MONOTONIC) < _EXPIRY_SWEEP_INTERVAL_SECONDS:
+        return
     try:
         expire_unpaid_orders()
+        _LAST_EXPIRY_SWEEP_MONOTONIC = time.monotonic()
     except Exception:
         current_app.logger.exception("Could not expire unpaid orders before creating a new order.")
 

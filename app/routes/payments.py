@@ -5,6 +5,7 @@ from app.extensions import csrf, db, limiter
 from app.models.user import UserRole
 from app.security.permissions import roles_required
 from app.responses import error_response, success_response
+from app.services.collection_service import build_receipt_token
 from app.services.errors import OrderError
 from app.services.upi_payment_service import (
     available_payment_methods,
@@ -58,7 +59,11 @@ def initiate_upi_route():
     if isinstance(order_id, bool) or not isinstance(order_id, int) or order_id < 1:
         return error_response("INVALID_ORDER_ID", "order_id must be a positive whole number.", 400)
     try:
-        data = start_upi_payment(order_id, current_user.id)
+        data = start_upi_payment(
+            order_id,
+            current_user.id,
+            return_url=payload.get("return_url"),
+        )
     except OrderError as exc:
         return _order_error(exc)
     return success_response("UPI payment initiated", data)
@@ -90,13 +95,21 @@ def submit_upi_claim_route():
     if isinstance(order_id, bool) or not isinstance(order_id, int) or order_id < 1:
         return error_response("INVALID_ORDER_ID", "order_id must be a positive whole number.", 400)
     try:
-        order = submit_upi_claim(order_id, current_user.id, payload.get("utr_number"))
+        order = submit_upi_claim(
+            order_id,
+            current_user.id,
+            payload.get("utr_number"),
+            payment_app=payload.get("payment_app"),
+        )
     except OrderError as exc:
         return _order_error(exc)
     return success_response("Payment claim submitted", {
         "payment_status": order.payment_status,
+        "order_status": order.order_status,
         "utr_number": order.utr_number,
         "order_id": order.id,
+        "order_number": order.order_number,
+        "receipt_token": build_receipt_token(order),
     })
 
 
@@ -144,13 +157,25 @@ def payment_status_route(order_id):
     order = Order.query.filter_by(id=order_id, student_id=current_user.id).first()
     if order is None:
         return error_response("ORDER_NOT_FOUND", "Order not found.", 404)
-    if order.payment_status != PaymentStatus.PAID:
+    if (
+        order.order_status == OrderStatus.PENDING_PAYMENT
+        and order.payment_status in (PaymentStatus.PENDING, PaymentStatus.AWAITING_CONFIRMATION)
+    ):
         order = check_phonepe_order_status(order)
+    has_receipt = (
+        order.order_status != OrderStatus.CANCELLED
+        and (
+            order.payment_status == PaymentStatus.PAID
+            or (order.payment_status == PaymentStatus.AWAITING_CONFIRMATION and bool(order.utr_number))
+        )
+    )
     return success_response("Payment status retrieved", {
         "order_id": order.id,
         "order_number": order.order_number,
         "payment_status": order.payment_status,
         "order_status": order.order_status,
+        "utr_number": order.utr_number,
+        "receipt_token": build_receipt_token(order) if has_receipt else None,
     })
 
 

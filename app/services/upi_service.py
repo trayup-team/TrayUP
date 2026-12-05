@@ -8,17 +8,40 @@ from typing import Any, Dict, Optional, Tuple
 from app.services.errors import OrderError
 
 
+def _sanitize_return_url(return_url: Optional[str]) -> str:
+    if not isinstance(return_url, str):
+        return ""
+    cleaned = return_url.strip()
+    if not cleaned:
+        return ""
+    parsed = urllib.parse.urlsplit(cleaned)
+    if parsed.scheme not in ("http", "https") or not parsed.netloc:
+        return ""
+    return cleaned
+
+
+def _android_upi_intent(query_string: str, package: Optional[str], fallback_url: str) -> str:
+    parts = ["scheme=upi"]
+    if package:
+        parts.append(f"package={package}")
+    if fallback_url:
+        encoded_fallback = urllib.parse.quote(fallback_url, safe="")
+        parts.append(f"S.browser_fallback_url={encoded_fallback}")
+    return f"intent://pay?{query_string}#Intent;{';'.join(parts)};end"
+
+
 def build_upi_intent_uri(
     vpa: str,
     merchant_name: str,
     amount_paise: int,
     order_number: str,
     note: Optional[str] = None,
-) -> Dict[str, str]:
-    """Build standard NPCI UPI payment intent URI and app-specific URIs.
+    return_url: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Build standard NPCI UPI payment intent URI, app-specific URIs, and Android intents.
 
     Format:
-        upi://pay?pa={vpa}&pn={name}&am={amount}&cu=INR&tr={order_number}&tn={note}
+        upi://pay?pa={vpa}&pn={name}&am={amount}&cu=INR&tr={order_number}&tn={note}[&url={return_url}]
     """
     if not vpa or "@" not in vpa:
         raise OrderError("INVALID_VPA", "A valid UPI VPA is required to generate payment links.", 400)
@@ -27,6 +50,7 @@ def build_upi_intent_uri(
 
     amount_inr = f"{amount_paise / 100:.2f}"
     clean_note = note or f"Order {order_number}"
+    safe_return_url = _sanitize_return_url(return_url)
 
     params = {
         "pa": vpa.strip(),
@@ -36,18 +60,33 @@ def build_upi_intent_uri(
         "tr": str(order_number).strip(),
         "tn": clean_note,
     }
+    if safe_return_url:
+        params["url"] = safe_return_url
+
     query_string = urllib.parse.urlencode(params, quote_via=urllib.parse.quote)
 
     standard_uri = f"upi://pay?{query_string}"
     phonepe_uri = f"phonepe://pay?{query_string}"
     gpay_uri = f"gpay://upi/pay?{query_string}"
     paytm_uri = f"paytmmp://pay?{query_string}"
+    bhim_uri = f"bhim://pay?{query_string}"
+
+    android_intents = {
+        "gpay": _android_upi_intent(query_string, "com.google.android.apps.nbu.paisa.user", safe_return_url),
+        "phonepe": _android_upi_intent(query_string, "com.phonepe.app", safe_return_url),
+        "paytm": _android_upi_intent(query_string, "net.one97.paytm", safe_return_url),
+        "bhim": _android_upi_intent(query_string, "in.org.npci.upiapp", safe_return_url),
+        "upi": _android_upi_intent(query_string, None, safe_return_url),
+    }
 
     return {
         "upi_uri": standard_uri,
         "phonepe_uri": phonepe_uri,
         "gpay_uri": gpay_uri,
         "paytm_uri": paytm_uri,
+        "bhim_uri": bhim_uri,
+        "android_intents": android_intents,
+        "return_url": safe_return_url or None,
         "amount_paise": amount_paise,
         "amount_inr": amount_inr,
         "order_number": order_number,
@@ -56,7 +95,7 @@ def build_upi_intent_uri(
 
 def render_upi_qr_svg(upi_uri: str) -> str:
     """Render a pure SVG string for the given UPI URI using qrcode."""
-    if not upi_uri or not upi_uri.startswith(("upi://", "phonepe://", "https://")):
+    if not upi_uri or not upi_uri.startswith(("upi://", "phonepe://", "gpay://", "paytmmp://", "bhim://", "https://")):
         raise OrderError("INVALID_URI", "Cannot generate QR for invalid URI.", 400)
 
     # Imported here, like presence_service.py, so importing the app never requires the package.
@@ -81,12 +120,15 @@ def render_token_qr_svg(payload: str) -> str:
     import qrcode
     import qrcode.image.svg
 
-    img = qrcode.make(
-        payload,
-        image_factory=qrcode.image.svg.SvgPathImage,
-        box_size=10,
+    qr = qrcode.QRCode(
+        version=None,
+        error_correction=qrcode.constants.ERROR_CORRECT_M,
+        box_size=8,
         border=2,
     )
+    qr.add_data(payload)
+    qr.make(fit=True)
+    img = qr.make_image(image_factory=qrcode.image.svg.SvgPathImage)
     return img.to_string().decode("utf-8")
 
 

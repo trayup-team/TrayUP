@@ -1,5 +1,6 @@
 import hashlib
 import hmac
+import json
 import secrets
 from datetime import timedelta
 
@@ -30,7 +31,7 @@ def _derive_token(order_id, nonce):
 
 
 def build_receipt_token(order):
-    """Derive a signed receipt QR token for a paid order."""
+    """Derive a signed receipt QR token for an order with a submitted UTR or confirmed payment."""
     if order is None or getattr(order, "id", None) is None:
         return None
     key = (current_app.config.get("SECRET_KEY") or "trayup-receipt-key").encode("utf-8")
@@ -39,18 +40,63 @@ def build_receipt_token(order):
     return f"RCPT-{order.id}-{sig}"
 
 
-def _verify_receipt_token(raw_token, for_update=False):
-    """Validate a `RCPT-<order_id>-<sig>` token and return the Order row."""
-    if not isinstance(raw_token, str) or not raw_token.startswith("RCPT-"):
+def build_receipt_qr_payload(order, receipt_token=None):
+    """Build a compact JSON payload for the receipt QR code containing UTR ID, amount paid, order details, and customer name."""
+    if order is None or getattr(order, "id", None) is None:
         return None
-    parts = raw_token.split("-")
+    token = receipt_token or build_receipt_token(order)
+    amount_paise = int(getattr(order, "total_paise", 0) or 0)
+    items = []
+    for item in getattr(order, "items", None) or []:
+        items.append({
+            "name": getattr(item, "item_name_snapshot", "") or "Item",
+            "qty": int(getattr(item, "quantity", 1) or 1),
+            "amount_inr": f"{int(getattr(item, 'line_total_paise', 0) or 0) / 100:.2f}",
+        })
+    payload = {
+        "token": token,
+        "order_number": getattr(order, "order_number", "") or "",
+        "name": getattr(order, "customer_name", None) or "Student",
+        "utr_id": getattr(order, "utr_number", None) or "",
+        "amount_inr": f"{amount_paise / 100:.2f}",
+        "amount_paise": amount_paise,
+        "payment_status": getattr(order, "payment_status", "") or "",
+        "items": items,
+    }
+    return json.dumps(payload, separators=(",", ":"), ensure_ascii=False)
+
+
+def _extract_receipt_token(raw_token):
+    """Extract a `RCPT-<id>-<sig>` token from either a plain string or a JSON receipt QR payload."""
+    if not isinstance(raw_token, str):
+        return None
+    stripped = raw_token.strip()
+    if stripped.startswith("RCPT-"):
+        return stripped
+    if stripped.startswith("{") and stripped.endswith("}"):
+        try:
+            parsed = json.loads(stripped)
+        except ValueError:
+            return None
+        if isinstance(parsed, dict) and isinstance(parsed.get("token"), str):
+            token = parsed["token"].strip()
+            if token.startswith("RCPT-"):
+                return token
+    return None
+
+
+def _verify_receipt_token(raw_token, for_update=False):
+    """Validate a `RCPT-<order_id>-<sig>` token (plain or inside JSON QR) and return the Order row."""
+    extracted = _extract_receipt_token(raw_token)
+    if not extracted:
+        return None
+    parts = extracted.split("-")
     if len(parts) != 3:
         raise OrderError("INVALID_TOKEN", "This collection code is not valid.", 400)
     try:
         order_id = int(parts[1])
     except (TypeError, ValueError):
         raise OrderError("INVALID_TOKEN", "This collection code is not valid.", 400)
-    sig = parts[2]
     query = Order.query.filter_by(id=order_id)
     if for_update:
         query = query.with_for_update()
@@ -58,7 +104,7 @@ def _verify_receipt_token(raw_token, for_update=False):
     if order is None:
         raise OrderError("INVALID_TOKEN", "This collection code is not valid.", 400)
     expected = build_receipt_token(order)
-    if not expected or not hmac.compare_digest(expected, raw_token):
+    if not expected or not hmac.compare_digest(expected, extracted):
         raise OrderError("INVALID_TOKEN", "This collection code is not valid.", 400)
     return order
 
@@ -146,7 +192,7 @@ def _check_token_usable(token, order):
 
 def preview_collection(raw_token):
     """Staff scan the code and see the order. Nothing is changed."""
-    if isinstance(raw_token, str) and raw_token.startswith("RCPT-"):
+    if _extract_receipt_token(raw_token) is not None:
         order = _verify_receipt_token(raw_token, for_update=False)
         if order.payment_status != PaymentStatus.PAID:
             raise OrderError("ORDER_NOT_PAID", "This order has not been paid.", 409)
@@ -162,7 +208,7 @@ def preview_collection(raw_token):
 
 def confirm_collection(raw_token, staff_user_id):
     """Staff confirm the handover. The token and order are updated together, once."""
-    if isinstance(raw_token, str) and raw_token.startswith("RCPT-"):
+    if _extract_receipt_token(raw_token) is not None:
         try:
             order = _verify_receipt_token(raw_token, for_update=True)
             if order.payment_status != PaymentStatus.PAID:
