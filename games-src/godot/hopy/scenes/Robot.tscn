@@ -1,0 +1,31 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/robot.gd" id="1_robot"]
+[ext_resource type="Texture2D" path="res://assets/sprites/robot.png" id="2_robot_tex"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_robot"]
+size = Vector2(44, 48)
+
+[node name="Robot" type="CharacterBody2D"]
+collision_layer = 1
+collision_mask = 2
+script = ExtResource("1_robot")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 1)
+shape = SubResource("RectangleShape2D_robot")
+
+[node name="Visuals" type="Node2D" parent="."]
+scale = Vector2(1.35, 1.35)
+
+[node name="Sprite2D" type="Sprite2D" parent="Visuals"]
+texture_filter = 1
+texture = ExtResource("2_robot_tex")
+
+[node name="ThrusterFlame" type="Polygon2D" parent="Visuals"]
+visible = false
+color = Color(0, 0.95, 1, 0.8)
+polygon = PackedVector2Array(-6, 21, 0, 29, 6, 21)
+
+[node name="EffectSpawnPoint" type="Marker2D" parent="."]
+position = Vector2(0, 24)

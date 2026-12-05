@@ -2,8 +2,6 @@ import os
 import re
 from datetime import time
 
-from flask import current_app, has_app_context
-
 from app.extensions import db
 from app.models.canteen import CanteenSettings
 from app.services.cache_service import canteen_cache, invalidate_canteen_cache
@@ -159,10 +157,6 @@ def get_settings():
     snap = _canteen_snapshot()
     db_vpa = snap["upi_vpa"]
     env_vpa = os.getenv("UPI_VPA", "").strip()
-    if not env_vpa and has_app_context() and not current_app.testing:
-        cfg_vpa = (current_app.config.get("UPI_VPA") or "").strip()
-        if cfg_vpa and cfg_vpa != "canteen@ybl":
-            env_vpa = cfg_vpa
     effective_vpa = env_vpa if (not db_vpa or db_vpa == "canteen@ybl") and env_vpa else db_vpa
     db_vpa_2 = snap["second_upi_vpa"]
     env_vpa_2 = os.getenv("CANTEEN_2_UPI_VPA", "").strip()

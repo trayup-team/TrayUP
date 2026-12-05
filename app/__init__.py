@@ -122,6 +122,24 @@ def create_app(config_name="production"):
             429,
         )
 
+    @app.errorhandler(500)
+    def handle_internal_error(exc):
+        # Unhandled exceptions used to reach the browser as an HTML page, which the storefront
+        # could only show as "Request failed". API callers now get a JSON error with a message.
+        app.logger.error(
+            "Unhandled error on %s %s",
+            request.method,
+            request.path,
+            exc_info=getattr(exc, "original_exception", None),
+        )
+        if request.path.startswith("/api/"):
+            return error_response(
+                "INTERNAL_ERROR",
+                "Something went wrong on the server. Please try again in a moment.",
+                500,
+            )
+        return exc
+
     @app.errorhandler(CSRFError)
     def handle_csrf_error(exc):
         return error_response(
@@ -129,26 +147,6 @@ def create_app(config_name="production"):
             "The CSRF token is missing or invalid. Refresh the token and retry.",
             400,
         )
-
-    @app.errorhandler(500)
-    def handle_internal_error(exc):
-        try:
-            db.session.rollback()
-        except Exception:
-            app.logger.exception("Database rollback failed while handling an unhandled server error.")
-        app.logger.error(
-            "Unhandled server error on %s %s (%s)",
-            request.method,
-            request.path,
-            type(exc).__name__,
-        )
-        if request.path.startswith("/api/") or request.accept_mimetypes.best == "application/json":
-            return error_response(
-                "INTERNAL_ERROR",
-                "Something went wrong on the server. Please try again in a moment.",
-                500,
-            )
-        return "Internal Server Error", 500
 
     @app.before_request
     def require_admin_mfa():

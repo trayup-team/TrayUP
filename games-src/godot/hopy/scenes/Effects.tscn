@@ -1,0 +1,40 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/effects.gd" id="1_effects"]
+[ext_resource type="Shader" path="res://shaders/nausea.gdshader" id="2_nausea_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_nausea"]
+shader = ExtResource("2_nausea_shader")
+shader_parameter/intensity = 0.0
+shader_parameter/time_speed = 2.6
+
+[node name="Effects" type="Node2D"]
+script = ExtResource("1_effects")
+
+[node name="Particles" type="Node2D" parent="."]
+unique_name_in_owner = true
+z_index = 10
+
+[node name="ScreenFlashLayer" type="CanvasLayer" parent="."]
+layer = 50
+
+[node name="NauseaRect" type="ColorRect" parent="ScreenFlashLayer"]
+unique_name_in_owner = true
+visible = false
+material = SubResource("ShaderMaterial_nausea")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="FlashRect" type="ColorRect" parent="ScreenFlashLayer"]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 1, 1, 0)

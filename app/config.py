@@ -200,7 +200,7 @@ class Config:
     CANTEEN_2_PHONEPE_SALT_KEY = os.getenv("CANTEEN_2_PHONEPE_SALT_KEY", "")
     CANTEEN_2_PHONEPE_SALT_INDEX = os.getenv("CANTEEN_2_PHONEPE_SALT_INDEX", "1")
     CANTEEN_2_PHONEPE_BASE_URL = os.getenv("CANTEEN_2_PHONEPE_BASE_URL", "")
-    UPI_VPA = os.getenv("UPI_VPA", "").strip() or "9036042601@fam"
+    UPI_VPA = os.getenv("UPI_VPA", "")
     CANTEEN_2_UPI_VPA = os.getenv("CANTEEN_2_UPI_VPA", "")
 
     # Firebase project endpoint is deployment configuration, not source code.

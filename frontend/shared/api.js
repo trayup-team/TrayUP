@@ -24,22 +24,6 @@
     return error;
   }
 
-  // Used when a failed response has no JSON message, for example a gateway error page from the
-  // hosting proxy or a server crash. The status code is kept in the text so it can be reported.
-  function isGatewayStatus(status) {
-    return status === 502 || status === 503 || status === 504;
-  }
-
-  function messageForStatus(status) {
-    if (isGatewayStatus(status)) {
-      return `The canteen server is not responding right now. Wait a moment and try again. (Error ${status})`;
-    }
-    if (status === 500) {
-      return "Something went wrong on the server. Please try again in a moment. (Error 500)";
-    }
-    return `The request could not be completed. Please try again. (Error ${status})`;
-  }
-
   async function readJson(response) {
     try { return await response.json(); }
     catch (error) {
@@ -118,9 +102,9 @@
     }
 
     if (!response.ok) {
-      const error = new Error(data?.message || messageForStatus(response.status));
+      const error = new Error(data?.message || "Request failed");
       error.status = response.status;
-      error.code = data?.error?.code || (isGatewayStatus(response.status) ? "SERVER_UNAVAILABLE" : undefined);
+      error.code = data?.error?.code;
       error.data = data;
       throw error;
     }

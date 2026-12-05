@@ -88,6 +88,7 @@ def test_no_duplicate_modules_at_repo_root():
         "user.py",
         "admin_staff.py",
         "staff_service.py",
+        "__init__.py",
         "cli.py",
         "config.py",
         "extensions.py",
@@ -100,22 +101,6 @@ def test_no_duplicate_modules_at_repo_root():
         "data",
     ):
         assert not (ROOT / name).exists(), f"{name} duplicates a module/package under app/"
-
-
-def test_root_package_bootstraps_the_app_package_from_its_parent_directory():
-    package_name = ROOT.name
-    code = (
-        "import importlib; "
-        f"package = importlib.import_module({package_name!r}); "
-        "assert callable(package.create_app)"
-    )
-    subprocess.run(
-        [sys.executable, "-c", code],
-        cwd=ROOT.parent,
-        capture_output=True,
-        text=True,
-        check=True,
-    )
 
 
 def test_migration_filenames_start_with_their_revision_id():

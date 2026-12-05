@@ -28,8 +28,6 @@ def build_upi_intent_uri(
     amount_inr = f"{amount_paise / 100:.2f}"
     clean_note = note or f"Order {order_number}"
 
-    # Per NPCI UPI Linking Specification: supplying `am` and omitting `mam` instructs
-    # compliant UPI apps to pre-fill the exact server-calculated order total as fixed/non-editable.
     params = {
         "pa": vpa.strip(),
         "pn": merchant_name.strip() or "Canteen",
@@ -73,13 +71,6 @@ def render_upi_qr_svg(upi_uri: str) -> str:
     )
     svg_bytes = img.to_string()
     return svg_bytes.decode("utf-8")
-
-
-def render_upi_qr_data_uri(upi_uri: str) -> str:
-    """Return a base64 SVG data URI for immediate rendering in <img> tags."""
-    svg = render_upi_qr_svg(upi_uri)
-    encoded = base64.b64encode(svg.encode("utf-8")).decode("ascii")
-    return f"data:image/svg+xml;base64,{encoded}"
 
 
 def render_token_qr_svg(payload: str) -> str:

@@ -42,17 +42,61 @@
     }
   ],
   "redirects": [
-    { "source": "/home", "destination": "/", "statusCode": 307 },
-    { "source": "/menu", "destination": "/", "statusCode": 307 },
-    { "source": "/orders", "destination": "/student/tracking.html", "statusCode": 307 },
-    { "source": "/cart", "destination": "/student/cart.html", "statusCode": 307 },
-    { "source": "/checkout", "destination": "/student/checkout.html", "statusCode": 307 },
-    { "source": "/login", "destination": "/student/login.html", "statusCode": 307 },
-    { "source": "/profile", "destination": "/student/profile.html", "statusCode": 307 },
-    { "source": "/admin", "destination": "/admin/dashboard.html", "statusCode": 307 },
-    { "source": "/admin/rewards", "destination": "/admin/rewards.html", "statusCode": 307 },
-    { "source": "/kitchen", "destination": "/kitchen/dashboard.html", "statusCode": 307 },
-    { "source": "/scanner", "destination": "/kitchen/scanner.html", "statusCode": 307 }
+    {
+      "source": "/home",
+      "destination": "/",
+      "statusCode": 307
+    },
+    {
+      "source": "/menu",
+      "destination": "/",
+      "statusCode": 307
+    },
+    {
+      "source": "/orders",
+      "destination": "/student/tracking.html",
+      "statusCode": 307
+    },
+    {
+      "source": "/cart",
+      "destination": "/student/cart.html",
+      "statusCode": 307
+    },
+    {
+      "source": "/checkout",
+      "destination": "/student/checkout.html",
+      "statusCode": 307
+    },
+    {
+      "source": "/login",
+      "destination": "/student/login.html",
+      "statusCode": 307
+    },
+    {
+      "source": "/profile",
+      "destination": "/student/profile.html",
+      "statusCode": 307
+    },
+    {
+      "source": "/admin",
+      "destination": "/admin/dashboard.html",
+      "statusCode": 307
+    },
+    {
+      "source": "/admin/rewards",
+      "destination": "/admin/rewards.html",
+      "statusCode": 307
+    },
+    {
+      "source": "/kitchen",
+      "destination": "/kitchen/dashboard.html",
+      "statusCode": 307
+    },
+    {
+      "source": "/scanner",
+      "destination": "/kitchen/scanner.html",
+      "statusCode": 307
+    }
   ],
   "rewrites": [
     {
@@ -66,6 +110,18 @@
     {
       "source": "/api/:path*",
       "destination": "https://trayup.onrender.com/api/:path*"
+    },
+    {
+      "source": "/games/chrome-dino",
+      "destination": "/student/games/chrome-dino.html"
+    },
+    {
+      "source": "/games/flappy-bird",
+      "destination": "/student/games/flappy-bird.html"
+    },
+    {
+      "source": "/games/snake",
+      "destination": "/student/games/snake.html"
     }
   ]
 }
