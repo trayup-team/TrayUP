@@ -89,6 +89,11 @@ services:
         sync: false
       - key: MAIL_USE_TLS
         value: "true"
+      # Optional: set both in Render Environment to auto-seed/update the admin account on deploy.
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
 
   # Shared rate-limit counters. The app refuses to start in production with memory://,
   # so every instance and restart uses the same counters.

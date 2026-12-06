@@ -9,3 +9,6 @@ The student navigation header uses `menu-hero-ingredients.png` as its background
 Remote image source:
 - https://unsplash.com/license
 - https://unsplash.com
+
+## Payment QR
+
