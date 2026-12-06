@@ -1,5 +1,3 @@
-import sys
-import traceback
 from flask import Flask, jsonify, request
 from flask_login import current_user
 from flask_wtf.csrf import CSRFError
@@ -130,7 +128,7 @@ def create_app(config_name="production"):
         try:
             db.session.rollback()
         except Exception:
-            pass
+            app.logger.exception("Could not roll back the database session while handling a 500 error.")
         # Unhandled exceptions used to reach the browser as an HTML page, which the storefront
         # could only show as "Request failed". API callers now get a JSON error with a message.
         orig = getattr(exc, "original_exception", None) or exc
@@ -140,12 +138,6 @@ def create_app(config_name="production"):
             request.path,
             exc_info=orig,
         )
-        try:
-            print(f"=== 500 ERROR on {request.method} {request.path} ===", file=sys.stderr, flush=True)
-            traceback.print_exception(type(orig), orig, orig.__traceback__, file=sys.stderr)
-            sys.stderr.flush()
-        except Exception:
-            pass
         if request.path.startswith("/api/"):
             return error_response(
                 "INTERNAL_ERROR",
