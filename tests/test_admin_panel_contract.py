@@ -10,6 +10,7 @@ import ast
 import re
 import unittest
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 ADMIN = ROOT / "frontend" / "admin"
@@ -139,7 +140,8 @@ class AdminHtmlTests(unittest.TestCase):
             for ref in re.findall(r'(?:src|href)="([^"#]+)"', html):
                 if ref.startswith(("http", "mailto", "data:")):
                     continue
-                self.assertTrue((ADMIN / ref).resolve().exists(), f"{page} references missing {ref}")
+                path = urlsplit(ref).path
+                self.assertTrue((ADMIN / path).resolve().exists(), f"{page} references missing {ref}")
 
     def test_no_inline_script_or_event_handler_attributes(self):
         for page in self.PAGES:
