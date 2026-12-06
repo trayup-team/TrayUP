@@ -45,6 +45,11 @@
     try {
       const response = await trayAuth.login(email, password);
       const data = response?.data || {};
+      if (data.mfa_required) {
+        showOnly(mfaForm);
+        mfaCode.focus();
+        return;
+      }
       pendingRole = data.role || null;
       if (pendingRole !== "ADMIN") {
         try { await trayAuth.logout(); } catch (_) {}
@@ -53,10 +58,7 @@
           : "This account does not have administrator access.");
         return;
       }
-      if (data.mfa_required) {
-        showOnly(mfaForm);
-        mfaCode.focus();
-      } else if (data.mfa_setup_required) {
+      if (data.mfa_setup_required) {
         await startSetup();
       } else {
         goToDashboard(data.role);
