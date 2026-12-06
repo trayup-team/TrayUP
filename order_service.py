@@ -159,11 +159,13 @@ def expire_unpaid_orders(batch_size=DEFAULT_EXPIRY_BATCH_SIZE):
     last_id = 0
     while True:
         try:
+            # skip_locked: an order another transaction is changing (for example a payment being
+            # confirmed) is left for the next sweep instead of blocking the request that runs it.
             batch = (
                 _unpaid_pending_orders()
                 .filter(Order.id > last_id)
                 .order_by(Order.id)
-                .with_for_update()
+                .with_for_update(skip_locked=True)
                 .limit(batch_size)
                 .all()
             )
@@ -254,17 +256,10 @@ def create_order(
 
     # Expire a full wallet and roll the IST daily counter on every checkout attempt,
     # including idempotent retries and attempts that later fail a pickup/canteen check.
-    try:
-        wallet = _wallet_for(student_id, lock=True)
-        if wallet is not None:
-            _expire_wallet(wallet, utcnow())
-            _rollover_day(wallet)
-            db.session.commit()
-    except Exception:
-        db.session.rollback()
-        if redeem_tokens:
-            raise
-        current_app.logger.exception("Non-fatal wallet rollover failure for student %s", student_id)
+    wallet = _wallet_for(student_id, lock=True)
+    _expire_wallet(wallet, utcnow())
+    _rollover_day(wallet)
+    db.session.commit()
 
     if key:
         existing = _find_existing_order(student_id, key)
@@ -292,21 +287,17 @@ def create_order(
     priced = price_order(requested, redeem_tokens=redeem_tokens)
     raw_token = secrets.token_urlsafe(32)
 
-    # Lock and verify the wallet when redeeming tokens; skip redundant locking otherwise.
-    wallet = None
-    wallet_expiry_snapshot = None
-    if redeem_tokens:
-        wallet = _wallet_for(student_id, lock=True)
-        if wallet is None:
-            raise OrderError("INSUFFICIENT_TOKENS", "Your token balance changed. Refresh checkout and try again.", 409)
-        now = utcnow()
-        _expire_wallet(wallet, now)
-        _rollover_day(wallet)
-        wallet_expiry_snapshot = wallet.expires_at
-        if int(wallet.balance or 0) < redeem_tokens:
-            # Persist lazy expiry/day-rollover work even when the requested redemption is refused.
-            db.session.commit()
-            raise OrderError("INSUFFICIENT_TOKENS", "Your token balance changed. Refresh checkout and try again.", 409)
+    # Wallet expiry and IST rollover are lazy-enforced on every checkout, even when
+    # the student chooses not to redeem tokens on this order.
+    wallet = _wallet_for(student_id, lock=True)
+    now = utcnow()
+    _expire_wallet(wallet, now)
+    _rollover_day(wallet)
+    wallet_expiry_snapshot = wallet.expires_at if redeem_tokens else None
+    if int(wallet.balance or 0) < redeem_tokens:
+        # Persist lazy expiry/day-rollover work even when the requested redemption is refused.
+        db.session.commit()
+        raise OrderError("INSUFFICIENT_TOKENS", "Your token balance changed. Refresh checkout and try again.", 409)
 
     order = Order(
         order_number=_generate_order_number(),
