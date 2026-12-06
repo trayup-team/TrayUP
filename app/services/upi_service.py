@@ -21,7 +21,11 @@ def _sanitize_return_url(return_url: Optional[str]) -> str:
 
 
 def _android_upi_intent(query_string: str, package: Optional[str], fallback_url: str) -> str:
-    parts = ["scheme=upi"]
+    parts = [
+        "scheme=upi",
+        "action=android.intent.action.VIEW",
+        "category=android.intent.category.BROWSABLE",
+    ]
     if package:
         parts.append(f"package={package}")
     if fallback_url:
@@ -68,6 +72,7 @@ def build_upi_intent_uri(
     standard_uri = f"upi://pay?{query_string}"
     phonepe_uri = f"phonepe://pay?{query_string}"
     gpay_uri = f"gpay://upi/pay?{query_string}"
+    tez_uri = f"tez://upi/pay?{query_string}"
     paytm_uri = f"paytmmp://pay?{query_string}"
     bhim_uri = f"bhim://pay?{query_string}"
 
@@ -83,6 +88,7 @@ def build_upi_intent_uri(
         "upi_uri": standard_uri,
         "phonepe_uri": phonepe_uri,
         "gpay_uri": gpay_uri,
+        "tez_uri": tez_uri,
         "paytm_uri": paytm_uri,
         "bhim_uri": bhim_uri,
         "android_intents": android_intents,

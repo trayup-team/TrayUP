@@ -9,7 +9,3 @@ The student navigation header uses `menu-hero-ingredients.png` as its background
 Remote image source:
 - https://unsplash.com/license
 - https://unsplash.com
-
-## Payment QR
-
-- `payments/famapp-payee-qr.png`: the canteen's static UPI QR code. Checkout shows it only when the configured UPI ID matches this account; see `frontend/student/js/checkout.js`.

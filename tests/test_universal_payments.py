@@ -620,6 +620,8 @@ def test_build_upi_intent_uri_includes_return_url_and_android_intents():
     assert "package=com.phonepe.app" in intents["phonepe"]
     assert "package=net.one97.paytm" in intents["paytm"]
     assert "S.browser_fallback_url=" in intents["gpay"]
+    assert "action=android.intent.action.VIEW" in intents["gpay"]
+    assert "tez://upi/pay?" in data["tez_uri"]
 
 
 def test_submit_upi_claim_is_idempotent_and_generates_receipt_qr_with_utr_amount_and_name(app, student, menu, client):

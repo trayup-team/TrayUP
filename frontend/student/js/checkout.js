@@ -458,18 +458,52 @@
     window.location.href = `./confirmation.html?${params.toString()}`;
   }
 
-  // The static account QR pays this UPI ID. It is shown only when the server is configured with the
-  // same ID, so a student never pays an account that the order cannot be reconciled against.
-  const STATIC_ACCOUNT_VPA = "9036042601@fam";
+  let appLaunchFallbackTimer = null;
+
+  function clearAppLaunchFallback() {
+    if (appLaunchFallbackTimer) {
+      clearTimeout(appLaunchFallbackTimer);
+      appLaunchFallbackTimer = null;
+    }
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) clearAppLaunchFallback();
+  });
+  window.addEventListener("pagehide", clearAppLaunchFallback);
+  window.addEventListener("blur", clearAppLaunchFallback);
+
+  function isMobileDevice() {
+    const ua = navigator.userAgent || "";
+    if (/Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(ua)) return true;
+    if (navigator.platform === "MacIntel" && (navigator.maxTouchPoints || 0) > 1) return true;
+    try {
+      if ((navigator.maxTouchPoints || 0) > 1 && window.matchMedia && window.matchMedia("(pointer: coarse)").matches) {
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
 
   function resolveAppUrl(appKey, data) {
     const ua = navigator.userAgent || "";
     const isAndroid = /Android/i.test(ua);
+    const isAndroidChrome = isAndroid
+      && /Chrome/i.test(ua)
+      && !/EdgA|OPR|SamsungBrowser|Firefox|DuckDuckGo|; wv\)/i.test(ua);
     const androidIntents = data?.android_intents || {};
-    if (isAndroid && androidIntents[appKey]) {
+
+    // Always use standard upi://pay for the generic UPI chooser so Android opens the
+    // native app picker on every browser without bouncing to a browser fallback URL.
+    if (appKey === "upi") {
+      return data?.upi_uri || data?.gpay_uri || data?.phonepe_uri || data?.paytm_uri || "#";
+    }
+    if (isAndroidChrome && androidIntents[appKey]) {
       return androidIntents[appKey];
     }
-    if (appKey === "gpay") return data?.gpay_uri || data?.upi_uri || "#";
+    if (appKey === "gpay") {
+      return (isAndroid ? (data?.tez_uri || data?.upi_uri) : (data?.gpay_uri || data?.upi_uri)) || "#";
+    }
     if (appKey === "phonepe") return data?.phonepe_uri || data?.upi_uri || "#";
     if (appKey === "paytm") return data?.paytm_uri || data?.upi_uri || "#";
     if (appKey === "bhim") return data?.bhim_uri || data?.upi_uri || "#";
@@ -483,6 +517,11 @@
     button.onclick = (event) => {
       selectedUpiApp = appKey;
       const appName = APP_LABELS[appKey] || "your UPI app";
+      if (!href || href === "#") {
+        event.preventDefault();
+        paymentMessage.textContent = "Payment link is not ready yet. Please refresh and try again.";
+        return;
+      }
       if (serverOrder) {
         try {
           window.sessionStorage.setItem("trayup-active-payment", JSON.stringify({
@@ -493,10 +532,9 @@
           }));
         } catch (_) {}
       }
-      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
-      if (!isMobile) {
+      if (!isMobileDevice()) {
         event.preventDefault();
-        paymentMessage.textContent = `Scan the QR code above using ${appName}, then enter your 12-digit UTR ID below to get your receipt.`;
+        paymentMessage.textContent = `UPI apps open on mobile phones. Scan the QR code above using ${appName} on your phone, then enter your 12-digit UTR ID below to get your receipt.`;
         const qrEl = document.getElementById("upi-qr");
         if (qrEl && typeof qrEl.scrollIntoView === "function") {
           qrEl.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -505,6 +543,16 @@
       }
       paymentMessage.textContent = `Opening ${appName}… After completing payment, you will return here to confirm and get your QR receipt.`;
       startPaymentPolling();
+      clearAppLaunchFallback();
+      if (appKey !== "upi" && data?.upi_uri && href !== data.upi_uri) {
+        appLaunchFallbackTimer = setTimeout(() => {
+          appLaunchFallbackTimer = null;
+          if (!document.hidden) {
+            paymentMessage.textContent = `${appName} didn’t open automatically. Opening your default UPI app chooser…`;
+            window.location.href = data.upi_uri;
+          }
+        }, 1800);
+      }
     };
   }
 
@@ -525,12 +573,20 @@
     wireUpiAppButton(openUpiLink, "upi", data);
 
     const qr = document.getElementById("upi-qr");
-    const qrPath = data.qr_svg_url || `/api/payments/${serverOrder.id}/upi-qr.svg`;
-    qr.src = new URL(qrPath, window.location.origin).href;
-    qr.hidden = false;
-    const accountQr = document.getElementById("upi-account-qr");
-    if (accountQr) {
-      accountQr.hidden = String(data.upi_vpa || "").trim().toLowerCase() !== STATIC_ACCOUNT_VPA;
+    if (qr) {
+      const qrPath = data.qr_svg_url || `/api/payments/${serverOrder.id}/upi-qr.svg`;
+      const qrUrl = new URL(qrPath, window.location.origin).href;
+      let retriedQr = false;
+      qr.onerror = () => {
+        if (!retriedQr) {
+          retriedQr = true;
+          setTimeout(() => {
+            qr.src = `${qrUrl}${qrUrl.includes("?") ? "&" : "?"}retry=${Date.now()}`;
+          }, 1200);
+        }
+      };
+      qr.src = qrUrl;
+      qr.hidden = false;
     }
     paymentMessage.textContent = "Tap Google Pay, PhonePe, Paytm, or scan the QR code. After paying, enter your 12-digit UTR ID to generate your receipt.";
     paymentPanel.hidden = false;

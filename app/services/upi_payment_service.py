@@ -165,6 +165,7 @@ def start_upi_payment(order_id, student_id, return_url=None):
         "merchant_display_name": settings["merchant_display_name"],
         "upi_vpa": vpa,
         "payment_provider": settings["payment_provider"],
+        "qr_svg_url": f"/api/payments/{order.id}/upi-qr.svg",
     }
 
 

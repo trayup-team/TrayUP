@@ -1286,53 +1286,6 @@ body.student-page .memory-round {
   letter-spacing: 0;
 }
 
-
-/* Account QR card in the UPI payment panel. It sits apart from the amount-bound QR above it. */
-body.student-page .upi-account-qr {
-  display: grid;
-  justify-items: center;
-  gap: 10px;
-  max-width: 340px;
-  margin: 20px auto 0;
-  padding: 18px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  text-align: center;
-}
-
-body.student-page .upi-account-qr[hidden] {
-  display: none;
-}
-
-body.student-page .upi-account-title {
-  margin: 0;
-  font: 400 22px/1.2 var(--display);
-  color: var(--ink);
-}
-
-body.student-page .upi-account-id {
-  margin: 0;
-  color: var(--muted);
-  font: 600 15px/1.2 var(--sans);
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
-}
-
-body.student-page .upi-account-image {
-  width: 100%;
-  max-width: 280px;
-  height: auto;
-  border-radius: var(--radius-sm);
-}
-
-body.student-page .upi-account-note {
-  margin: 0;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.5;
-}
-
 /* ---------- Reduced motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {
