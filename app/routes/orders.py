@@ -61,6 +61,7 @@ def create_order_route():
                 return_url=payload.get("return_url"),
             )
         except OrderError as exc:
+            db.session.rollback()
             # If the order was already confirmed in a concurrent race, return the fresh order
             # cleanly instead of surfacing a payment error.
             if exc.code == "ORDER_NOT_PAYABLE":
@@ -68,6 +69,11 @@ def create_order_route():
                 data = serialize_order(fresh, raw_token)
             else:
                 return _order_error(exc)
+        except Exception:
+            # Order is already safely committed; log and return it so the client can
+            # fall back to POST /api/payments/upi/initiate without losing the order.
+            db.session.rollback()
+            current_app.logger.exception("Inline UPI initiation failed for order %s", order.id)
 
     if raw_token is not None:
         return success_response("Order created successfully", data, 201)

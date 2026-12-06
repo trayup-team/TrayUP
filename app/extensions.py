@@ -7,7 +7,13 @@ from flask_wtf import CSRFProtect
 
 db = SQLAlchemy()
 migrate = Migrate()
-limiter = Limiter(key_func=get_remote_address)
+# Fall back to in-memory counters and swallow transient Redis errors so a sleeping or
+# restarting Render KeyValue/Redis instance never turns order/payment/login routes into 500s.
+limiter = Limiter(
+    key_func=get_remote_address,
+    swallow_errors=True,
+    in_memory_fallback_enabled=True,
+)
 login_manager = LoginManager()
 
 csrf = CSRFProtect()

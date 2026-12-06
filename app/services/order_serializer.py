@@ -1,9 +1,50 @@
+import json
+
 from app.models.order import OrderStatus, PaymentStatus
 from app.models.order_status_history import OrderStatusHistory
 from app.services.canteen_service import canteen_display_name
-from app.services.collection_service import build_receipt_qr_payload, build_receipt_token
+from app.services.collection_service import build_receipt_token
 from app.services.pickup_slot_service import extract_slot_and_instructions
 from app.services.upi_service import render_token_qr_svg
+
+try:
+    from app.services.collection_service import build_receipt_qr_payload
+except ImportError:
+    def build_receipt_qr_payload(order, receipt_token=None):
+        """Fallback receipt QR JSON payload when collection_service has not been updated yet."""
+        if order is None or getattr(order, "id", None) is None:
+            return None
+        token = receipt_token or build_receipt_token(order)
+        amount_paise = int(getattr(order, "total_paise", 0) or 0)
+        items = [
+            {
+                "name": getattr(item, "item_name_snapshot", "") or "Item",
+                "qty": int(getattr(item, "quantity", 1) or 1),
+                "amount_inr": f"{int(getattr(item, 'line_total_paise', 0) or 0) / 100:.2f}",
+            }
+            for item in (getattr(order, "items", None) or [])
+        ]
+        return json.dumps(
+            {
+                "token": token,
+                "order_number": getattr(order, "order_number", "") or "",
+                "name": getattr(order, "customer_name", None) or "Student",
+                "utr_id": getattr(order, "utr_number", None) or "",
+                "amount_inr": f"{amount_paise / 100:.2f}",
+                "amount_paise": amount_paise,
+                "payment_status": getattr(order, "payment_status", "") or "",
+                "items": items,
+            },
+            separators=(",", ":"),
+            ensure_ascii=False,
+        )
+
+
+def _safe_canteen_name(canteen_id):
+    try:
+        return canteen_display_name(canteen_id)
+    except Exception:
+        return "TrayUP Canteen 2" if canteen_id == "canteen_2" else "TrayUP Canteen"
 
 
 def serialize_order_item(item):
@@ -71,7 +112,7 @@ def serialize_order(order, raw_token=None, include_qr_svg=False):
         "id": order.id,
         "order_number": order.order_number,
         "canteen_id": canteen_id,
-        "canteen_name": canteen_display_name(canteen_id),
+        "canteen_name": _safe_canteen_name(canteen_id),
         "order_status": order.order_status,
         "payment_status": order.payment_status,
         "payment_method": getattr(order, "payment_method", None),
@@ -82,7 +123,7 @@ def serialize_order(order, raw_token=None, include_qr_svg=False):
         "tokens_redeemed": int(getattr(order, "tokens_redeemed", 0) or 0),
         "token_discount_amount": int(getattr(order, "token_discount_amount", 0) or 0),
         "total_paise": order.total_paise,
-        "items": [serialize_order_item(item) for item in order.items],
+        "items": [serialize_order_item(item) for item in (order.items or [])],
         "customer_name": order.customer_name,
         "customer_phone": order.customer_phone,
         "instructions": clean_instructions,
@@ -90,8 +131,8 @@ def serialize_order(order, raw_token=None, include_qr_svg=False):
         "pickup_at": order.pickup_session_at.isoformat() if order.pickup_session_at else None,
         "receipt_token": receipt_token,
         "receipt_qr_payload": receipt_qr_payload,
-        "created_at": order.created_at.isoformat(),
-        "updated_at": order.updated_at.isoformat(),
+        "created_at": order.created_at.isoformat() if order.created_at else None,
+        "updated_at": order.updated_at.isoformat() if order.updated_at else None,
         **timestamps,
     }
 
@@ -124,8 +165,8 @@ def serialize_tracking(order):
         "order_number": order.order_number,
         "order_status": order.order_status,
         "payment_status": order.payment_status,
-        "created_at": order.created_at.isoformat(),
-        "updated_at": order.updated_at.isoformat(),
+        "created_at": order.created_at.isoformat() if order.created_at else None,
+        "updated_at": order.updated_at.isoformat() if order.updated_at else None,
     }
 
 
@@ -135,7 +176,7 @@ def serialize_status_history(rows):
             "previous_status": row.previous_status,
             "new_status": row.new_status,
             "changed_by": row.changed_by,
-            "changed_at": row.changed_at.isoformat(),
+            "changed_at": row.changed_at.isoformat() if row.changed_at else None,
             "notes": row.notes,
         }
         for row in rows

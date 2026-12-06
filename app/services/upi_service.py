@@ -108,8 +108,8 @@ def render_upi_qr_svg(upi_uri: str) -> str:
         box_size=10,
         border=2,
     )
-    svg_bytes = img.to_string()
-    return svg_bytes.decode("utf-8")
+    svg_raw = img.to_string()
+    return svg_raw.decode("utf-8") if isinstance(svg_raw, (bytes, bytearray)) else str(svg_raw)
 
 
 def render_token_qr_svg(payload: str) -> str:
@@ -129,7 +129,8 @@ def render_token_qr_svg(payload: str) -> str:
     qr.add_data(payload)
     qr.make(fit=True)
     img = qr.make_image(image_factory=qrcode.image.svg.SvgPathImage)
-    return img.to_string().decode("utf-8")
+    svg_raw = img.to_string()
+    return svg_raw.decode("utf-8") if isinstance(svg_raw, (bytes, bytearray)) else str(svg_raw)
 
 
 def verify_phonepe_signature(

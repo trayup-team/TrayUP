@@ -57,7 +57,11 @@ def _resolve_upi_vpa(row, canteen_id="canteen_1"):
 
 def _settings(canteen_id="canteen_1"):
     cid = (canteen_id or "canteen_1").strip()
-    row = db.session.get(CanteenSettings, 1)
+    try:
+        row = db.session.get(CanteenSettings, 1)
+    except Exception:
+        db.session.rollback()
+        row = None
     raw_provider = (row.payment_provider or "").strip() if row else ""
     provider = raw_provider if raw_provider and raw_provider != "sandbox" else "upi"
 
@@ -115,6 +119,9 @@ def start_upi_payment(order_id, student_id, return_url=None):
         raise OrderError("ORDER_EXPIRED", "This order's payment window has expired. Place a new order.", 409)
     if order.order_status != OrderStatus.PENDING_PAYMENT or order.payment_status != PaymentStatus.PENDING:
         raise OrderError("ORDER_NOT_PAYABLE", "This order is not waiting for payment.", 409)
+
+    if int(order.total_paise or 0) <= 0:
+        raise OrderError("INVALID_AMOUNT", "Order total must be greater than zero for UPI payment.", 400)
 
     settings = _settings(getattr(order, "canteen_id", "canteen_1"))
     vpa = settings["upi_vpa"]
@@ -226,6 +233,9 @@ def submit_upi_claim(order_id, student_id, raw_utr, payment_app=None):
     except IntegrityError as exc:
         db.session.rollback()
         raise OrderError("DUPLICATE_UTR", "That UTR number has already been submitted.", 409) from exc
+    except Exception:
+        db.session.rollback()
+        raise
     return order
 
 

@@ -43,6 +43,7 @@ def payment_methods_route():
     except ValueError:
         return error_response("INVALID_ORDER_ID", "order_id must be a positive whole number.", 400)
     except OrderError as exc:
+        db.session.rollback()
         return _order_error(exc)
     return success_response("Payment methods retrieved", data)
 
@@ -65,6 +66,7 @@ def initiate_upi_route():
             return_url=payload.get("return_url"),
         )
     except OrderError as exc:
+        db.session.rollback()
         return _order_error(exc)
     return success_response("UPI payment initiated", data)
 
@@ -76,6 +78,7 @@ def upi_qr_route(order_id):
     try:
         svg = upi_qr_for_order(order_id, current_user.id)
     except OrderError as exc:
+        db.session.rollback()
         return _order_error(exc)
     response = make_response(svg)
     response.mimetype = "image/svg+xml"
@@ -102,6 +105,7 @@ def submit_upi_claim_route():
             payment_app=payload.get("payment_app"),
         )
     except OrderError as exc:
+        db.session.rollback()
         return _order_error(exc)
     return success_response("Payment claim submitted", {
         "payment_status": order.payment_status,

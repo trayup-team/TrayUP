@@ -42,7 +42,7 @@ class StudentTokenWallet(db.Model):
     notified_at_max = db.Column(db.Boolean, nullable=False, default=False, server_default=db.false())
     updated_at = db.Column(db.DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)
 
-    user = db.relationship("User", lazy="joined")
+    user = db.relationship("User", lazy="select")
 
 
 class GameSession(db.Model):
@@ -67,7 +67,7 @@ class GameSession(db.Model):
     score = db.Column(db.Integer, nullable=False, default=0, server_default="0")
     tokens_awarded = db.Column(db.Integer, nullable=False, default=0, server_default="0")
 
-    user = db.relationship("User", lazy="joined")
+    user = db.relationship("User", lazy="select")
 
 
 class TokenTransaction(db.Model):
@@ -91,10 +91,10 @@ class TokenTransaction(db.Model):
     note = db.Column(db.String(200), nullable=True)
     created_at = db.Column(db.DateTime(timezone=True), nullable=False, default=utcnow, index=True)
 
-    user = db.relationship("User", foreign_keys=[user_id], lazy="joined")
+    user = db.relationship("User", foreign_keys=[user_id], lazy="select")
     actor = db.relationship("User", foreign_keys=[actor_user_id], lazy="select")
-    order = db.relationship("Order", lazy="joined")
-    game_session = db.relationship("GameSession", lazy="joined")
+    order = db.relationship("Order", lazy="select")
+    game_session = db.relationship("GameSession", lazy="select")
 
 
 class GameConfig(db.Model):

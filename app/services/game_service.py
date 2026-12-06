@@ -95,7 +95,7 @@ class SeededRandom:
 def _wallet_for(user_id, lock=False):
     query = StudentTokenWallet.query.filter_by(user_id=user_id)
     if lock:
-        query = query.with_for_update()
+        query = query.with_for_update(of=StudentTokenWallet)
     wallet = query.first()
     if wallet is None:
         try:
@@ -108,7 +108,7 @@ def _wallet_for(user_id, lock=False):
         if wallet is None or lock:
             retry = StudentTokenWallet.query.filter_by(user_id=user_id)
             if lock:
-                retry = retry.with_for_update()
+                retry = retry.with_for_update(of=StudentTokenWallet)
             wallet = retry.first()
     return wallet
 
@@ -498,7 +498,7 @@ def submit_session(user_id, session_id, payload):
     _rollover_day(wallet)
     db.session.commit()
 
-    row = GameSession.query.filter_by(id=session_id, user_id=user_id).with_for_update().first()
+    row = GameSession.query.filter_by(id=session_id, user_id=user_id).with_for_update(of=GameSession).first()
     if row is None:
         raise GameError("GAME_SESSION_NOT_FOUND", "Game session not found.", 404)
     if row.status != "active":
@@ -614,7 +614,7 @@ def expire_stale_wallets(batch_size=100):
                 StudentTokenWallet.query
                 .filter(StudentTokenWallet.id > last_id, StudentTokenWallet.expires_at <= now)
                 .order_by(StudentTokenWallet.id)
-                .with_for_update()
+                .with_for_update(of=StudentTokenWallet)
                 .limit(batch_size)
                 .all()
             )

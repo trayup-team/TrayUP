@@ -92,8 +92,11 @@ def validate_session_for(user):
         return None
 
     if now - last_seen >= _TOUCH_INTERVAL:
-        row.last_seen_at = now
-        db.session.commit()
+        try:
+            row.last_seen_at = now
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
     return row
 
 
