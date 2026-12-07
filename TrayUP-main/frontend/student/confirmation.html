@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en" data-astryx-theme="neutral">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>Order Confirmation &amp; Receipt — TrayUP</title>
+  <link rel="stylesheet" href="../css/global.css?v=customer-design-system-v8">
+  <link rel="stylesheet" href="../css/components.css?v=customer-design-system-v8">
+  <link rel="stylesheet" href="../css/student.css?v=upi-direct-v2">
+  <link rel="stylesheet" href="../css/responsive.css?v=customer-design-system-v8">
+  <link rel="stylesheet" href="../vendor/astryx/theme.css">
+  <link rel="stylesheet" href="../css/redesign.css?v=storefront-redesign-v2">
+</head>
+<body class="student-page">
+  <div id="app-header"></div>
+  <main class="container order-confirmation">
+    <section class="confirmation-hero" aria-labelledby="confirmation-title">
+      <div class="confirmation-success">
+        <div class="confirmation-icon" aria-hidden="true">✓</div>
+        <h1 id="confirmation-title">Order confirmed</h1>
+        <p id="confirmation-copy">Your order is confirmed. Visit My Orders for the latest pickup status.</p>
+        <span class="receipt-label">Receipt number</span>
+        <span class="receipt-number" id="receipt-number">00000</span>
+      </div>
+      <div class="order-progress" aria-label="Order progress">
+        <div class="progress-step complete">
+          <span class="progress-circle"></span>
+          <span>Order placed</span>
+        </div>
+        <div class="progress-step complete" id="payment-progress">
+          <span class="progress-circle"></span>
+          <span>Payment confirmed</span>
+        </div>
+        <div class="progress-step" id="completion-progress">
+          <span class="progress-circle"></span>
+          <span>Latest pickup status</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="qr-receipt-panel" hidden style="padding:22px;margin-top:20px;text-align:center" aria-labelledby="qr-receipt-title">
+      <p class="eyebrow">OFFICIAL PAYMENT &amp; PICKUP RECEIPT</p>
+      <h2 id="qr-receipt-title" style="font-family:var(--serif);font-size:24px;margin:4px 0 8px">Order QR Receipt</h2>
+      <p id="qr-receipt-subtitle" style="color:var(--muted);margin:0 auto 14px;max-width:480px">This QR code encodes your amount paid, student name, and order details for quick verification at the canteen counter.</p>
+      <div id="receipt-qr-container" style="display:inline-block;padding:12px;background:#fff;border-radius:12px;border:1px solid var(--border,#e5e5e5);max-width:260px"></div>
+      <div style="margin:12px auto 0;max-width:420px;display:grid;gap:6px;font-size:14px;text-align:left;background:var(--surface,#faf8f5);padding:12px 14px;border-radius:10px;border:1px solid var(--border,#e5e5e5)">
+        <div><strong>Name:</strong> <span id="receipt-qr-name">—</span></div>
+        <div><strong>Amount Paid:</strong> <span id="receipt-qr-amount">—</span></div>
+        <div><strong>Receipt Token:</strong> <code id="receipt-token-code">—</code></div>
+      </div>
+      <div style="margin-top:14px">
+        <button class="btn btn-secondary" id="print-receipt-btn" type="button">Print / Save Receipt</button>
+      </div>
+    </section>
+
+    <section class="confirmation-details" aria-label="Order details">
+      <article class="confirmation-detail"><span>Student name</span><strong id="confirmation-name">—</strong></article>
+      <article class="confirmation-detail"><span>Phone number</span><strong id="confirmation-phone">—</strong></article>
+      <article class="confirmation-detail"><span>Canteen counter</span><strong id="confirmation-canteen">—</strong></article>
+      <article class="confirmation-detail"><span>Amount paid</span><strong id="confirmation-amount">—</strong></article>
+      <article class="confirmation-detail"><span>Payment status</span><strong id="confirmation-payment">—</strong></article>
+      <article class="confirmation-detail"><span>Ordered at</span><strong id="confirmation-ordered-at">—</strong></article>
+      <article class="confirmation-detail" id="confirmation-delivered-card" hidden><span>Delivered at</span><strong id="confirmation-delivered-at">—</strong></article>
+      <article class="confirmation-detail" style="grid-column:1/-1"><span>Special instructions</span><strong id="confirmation-instructions">No special instructions</strong></article>
+    </section>
+
+    <section class="confirmation-foods" aria-labelledby="confirmation-foods-title">
+      <h2 id="confirmation-foods-title" style="font-family:var(--serif);font-size:28px;font-weight:400">Your food</h2>
+      <div class="confirmation-food-track" id="confirmation-food-track"></div>
+    </section>
+
+    <section style="margin-top:20px;text-align:center">
+      <h2 style="font-family:var(--serif);font-size:28px;font-weight:400">Thank you for using TrayUP</h2>
+      <p style="color:var(--muted)">Enjoy your meal!</p>
+      <div class="confirmation-actions">
+        <a class="btn btn-primary" href="./tracking.html">Track your order</a>
+        <button class="btn btn-secondary" id="cancel-unconfirmed-btn" type="button" hidden>Cancel order</button>
+        <a class="btn btn-secondary" id="support-order-link" href="./support.html">Support / Report issue</a>
+        <a class="btn btn-secondary" href="../index.html">Return to menu</a>
+      </div>
+    </section>
+  </main>
+  <script src="../shared/config.js"></script>
+  <script src="../shared/storage.js"></script>
+  <script src="../shared/api.js"></script>
+  <script src="../shared/notifications.js"></script>
+  <script src="../shared/components.js?v=featured-nav-v1"></script>
+  <script src="./js/confirmation.js?v=upi-direct-v2"></script>
+</body></html>

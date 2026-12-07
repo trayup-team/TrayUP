@@ -1,0 +1,87 @@
+[gd_scene format=3 uid="uid://bnfy3i1hquo1s"]
+
+[ext_resource type="Script" uid="uid://butg5tr3c3ek0" path="res://scenes/main/main.gd" id="1_am8c5"]
+[ext_resource type="PackedScene" uid="uid://dtdprg0nnvtjs" path="res://scenes/main/options.tscn" id="2_iuonh"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_iuonh"]
+font_size = 48
+outline_size = 2
+outline_color = Color(0, 0, 0, 1)
+shadow_size = 4
+shadow_color = Color(0, 0, 0, 1)
+
+[node name="Main" type="Control" unique_id=1450510885]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_am8c5")
+
+[node name="Label" type="Label" parent="." unique_id=1377003402]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -70.0
+offset_top = -201.0
+offset_right = 70.0
+offset_bottom = -134.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Snake"
+label_settings = SubResource("LabelSettings_iuonh")
+
+[node name="ButtonGroup" type="VBoxContainer" parent="." unique_id=47054622]
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -80.0
+offset_top = -99.0
+offset_right = 80.0
+offset_bottom = 99.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 12
+
+[node name="Start" type="Button" parent="ButtonGroup" unique_id=445835826]
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "Start"
+
+[node name="Option" type="Button" parent="ButtonGroup" unique_id=335468941]
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "Option"
+
+[node name="Quit" type="Button" parent="ButtonGroup" unique_id=264981542]
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "Quit"
+
+[node name="Options" parent="." unique_id=189374625 instance=ExtResource("2_iuonh")]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -153.625
+offset_top = -42.5
+offset_right = 153.625
+offset_bottom = 42.5
+grow_horizontal = 2
+grow_vertical = 2
+
+[connection signal="pressed" from="ButtonGroup/Start" to="." method="_on_start_pressed"]
+[connection signal="pressed" from="ButtonGroup/Option" to="." method="_on_option_pressed"]
+[connection signal="pressed" from="ButtonGroup/Quit" to="." method="_on_quit_pressed"]
+[connection signal="options_hide" from="Options" to="." method="_on_options_options_hide"]

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en" data-astryx-theme="neutral">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>TrayUP Arcade</title>
+  <meta name="description" content="Five free mini-games built for campus breaks.">
+  <link rel="stylesheet" href="../css/global.css?v=customer-design-system-v9">
+  <link rel="stylesheet" href="../css/components.css?v=customer-design-system-v9">
+  <link rel="stylesheet" href="../css/student.css?v=games-arcade-v2">
+  <link rel="stylesheet" href="../css/responsive.css?v=customer-design-system-v9">
+  <link rel="stylesheet" href="../vendor/astryx/theme.css">
+  <link rel="stylesheet" href="../css/redesign.css?v=storefront-redesign-v2">
+  <link rel="stylesheet" href="../css/games.css?v=games-pages-v2">
+</head>
+<body class="student-page trayup-games-page games-hub" data-game-mode="__GAME_MODE__" data-game-wallet="__GAME_WALLET__" data-game-mode-reason="__GAME_MODE_REASON__">
+  <div id="app-header"></div>
+
+  <main class="container trayup-games-main">
+    <section class="games-hero">
+      <div>
+        <p class="eyebrow">Free Play</p>
+        <h1>TrayUP Arcade</h1>
+        <p>Five mini-games built for campus breaks. Pick one and play right away. Your best scores stay on this device.</p>
+        <p>These games award no tokens. Any balance you already have still works at checkout.</p>
+      </div>
+      <div class="games-hero-controls">
+        <span id="game-mode-badge" class="game-mode-badge is-free">Free Play mode</span>
+      </div>
+    </section>
+    <p id="game-mode-reason" class="game-mode-reason" role="status" aria-live="polite">These games are Free Play only and award no tokens. Your wallet balance still works at checkout.</p>
+
+    <section class="game-wallet" aria-label="Token wallet">
+      <div class="wallet-stat">
+        <span>Daily tokens</span><strong id="daily-progress">—</strong>
+        <div class="game-progress-track"><span id="daily-progress-bar"></span></div>
+        <small>Earned from earlier rounds</small>
+      </div>
+      <div class="wallet-stat">
+        <span>Wallet balance</span><strong id="wallet-progress">—</strong>
+        <div class="game-progress-track"><span id="wallet-progress-bar"></span></div>
+        <small>Max 200 tokens · 24h expiry once full</small>
+      </div>
+      <div class="wallet-stat wallet-discount-stat">
+        <span>Checkout discount</span><strong id="discount-value">—</strong>
+        <small>10 tokens = 1% off (multiples of 10)</small>
+      </div>
+    </section>
+
+    <section id="max-wallet-banner" class="max-wallet-banner" hidden>
+      <div>
+        <strong>Wallet full: use your 200 tokens before they expire</strong>
+        <p>Your 200-token balance (20% checkout discount) expires in:</p>
+        <strong id="wallet-countdown" class="wallet-countdown"></strong>
+      </div>
+      <div class="max-wallet-actions">
+        <a href="/student/checkout.html" class="primary-button">Redeem at Checkout</a>
+        <button id="ack-max-warning" type="button" class="secondary-button">Acknowledge</button>
+      </div>
+    </section>
+
+    <section id="game-cards" class="game-cards" aria-label="Arcade games">
+      <article class="game-card" data-game-card="chrome_dino">
+        <div class="game-card-art dino-art" data-game-figure="terrain" aria-hidden="true"></div>
+        <div class="game-card-copy">
+          <div class="game-card-top"><p class="eyebrow">Endless runner</p><span class="game-rate-pill">Free Play</span></div>
+          <h2><a href="/games/chrome-dino">Chrome Dino</a></h2>
+          <p>The offline dinosaur runner with a sensitivity slider, Classic, Fast and Ultra presets, and a day and night cycle.</p>
+          <div class="game-card-footer">
+            <a class="primary-button" href="/games/chrome-dino">Play Chrome Dino</a>
+          </div>
+        </div>
+      </article>
+      <article class="game-card" data-game-card="flappy_bird">
+        <div class="game-card-art flappy-art" data-game-figure="rail" aria-hidden="true"></div>
+        <div class="game-card-copy">
+          <div class="game-card-top"><p class="eyebrow">Precision flight</p><span class="game-rate-pill">Free Play</span></div>
+          <h2><a href="/games/flappy-bird">Flappy Bird</a></h2>
+          <p>Click, tap or press Space to flap through the pipes. A browser port of the Godot 4.4 project.</p>
+          <div class="game-card-footer">
+            <a class="primary-button" href="/games/flappy-bird">Play Flappy Bird</a>
+          </div>
+        </div>
+      </article>
+      <article class="game-card" data-game-card="snake">
+        <div class="game-card-art snake-art" data-game-figure="branches" aria-hidden="true"></div>
+        <div class="game-card-copy">
+          <div class="game-card-top"><p class="eyebrow">Arcade classic</p><span class="game-rate-pill">Free Play</span></div>
+          <h2><a href="/games/snake">Snake</a></h2>
+          <p>Grow your snake by eating food. Choose a desert, meadow or night theme, and pause any time with P.</p>
+          <div class="game-card-footer">
+            <a class="primary-button" href="/games/snake">Play Snake</a>
+          </div>
+        </div>
+      </article>
+      <article class="game-card" data-game-card="godot_snake">
+        <div class="game-card-art snake-art" data-game-figure="branches" aria-hidden="true"></div>
+        <div class="game-card-copy">
+          <div class="game-card-top"><p class="eyebrow">Arcade classic</p><span class="game-rate-pill">Free Play</span></div>
+          <h2><a href="/student/games/godot/snake/index.html">Godot Snake</a></h2>
+          <p>Classic snake built in Godot. Set the grid from Options, between 8 and 16 columns and rows.</p>
+          <div class="game-card-footer">
+            <a class="primary-button" href="/student/games/godot/snake/index.html">Play Godot Snake</a>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section id="wallet-history-section" class="games-panel" aria-label="Token wallet history" hidden>
+      <div class="games-panel-header">
+        <div>
+          <p class="eyebrow">Verified ledger</p>
+          <h2>Token activity</h2>
+        </div>
+        <button id="load-wallet-history" type="button" class="secondary-button">View token history</button>
+      </div>
+      <div id="wallet-history-list" class="wallet-history-list" hidden></div>
+    </section>
+
+    <p class="games-footnote">Scores are saved on this device only. Token balances come from the server.</p>
+  </main>
+
+  <script src="../shared/config.js"></script>
+  <script src="../shared/api.js"></script>
+  <script src="../shared/components.js?v=featured-nav-v1"></script>
+  <script src="../student/js/games/games-header.js?v=games-pages-v2"></script>
+  <script src="../student/js/games/game-figures.js?v=games-pages-v2"></script>
+  <script src="../student/js/games/arcade-wallet.js?v=games-pages-v2"></script>
+</body>
+</html>
