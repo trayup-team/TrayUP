@@ -9,13 +9,15 @@ from app.services.canteen_service import VALID_CANTEEN_IDS, get_public_canteens
 from app.services.collection_service import confirm_collection, preview_collection
 from app.services.errors import OrderError
 from app.services.kitchen_service import (
+    cancel_preparing_order,
     change_order_status,
     get_kitchen_queue,
     parse_queue_limit,
 )
 from app.services.order_serializer import serialize_order
+from app.services.order_service import payment_window_closed
 from app.services.time_utils import utcnow
-from app.models.order import Order, PaymentStatus
+from app.models.order import Order, OrderStatus, PaymentStatus
 from app.services.upi_payment_service import confirm_upi_payment, reject_upi_payment
 
 kitchen_bp = Blueprint("kitchen", __name__, url_prefix="/api/kitchen")
@@ -129,10 +131,21 @@ def confirm_collection_code():
 @roles_required(*KITCHEN_ACCESS)
 def pending_payment_confirmations():
     canteen_id = (request.args.get("canteen_id") or "").strip()
-    query = Order.query.filter_by(payment_status=PaymentStatus.AWAITING_CONFIRMATION)
+    query = Order.query.filter(
+        Order.order_status == OrderStatus.PENDING_PAYMENT,
+        Order.payment_status.in_([PaymentStatus.AWAITING_CONFIRMATION, PaymentStatus.PENDING]),
+    )
     if canteen_id in VALID_CANTEEN_IDS:
         query = query.filter(Order.canteen_id == canteen_id)
-    orders = query.order_by(Order.created_at, Order.id).all()
+    rows = query.order_by(Order.created_at.asc(), Order.id.asc()).all()
+    # Show orders where student explicitly tapped 'I Have Paid' first, followed by active non-expired
+    # UPI sessions so staff hearing a Soundbox payment can confirm immediately without waiting.
+    awaiting = [o for o in rows if o.payment_status == PaymentStatus.AWAITING_CONFIRMATION]
+    pending_active = [
+        o for o in rows
+        if o.payment_status == PaymentStatus.PENDING and not payment_window_closed(o)
+    ]
+    orders = awaiting + pending_active
     return success_response("Pending payment confirmations", {
         "orders": [serialize_order(order) for order in orders],
     })
@@ -172,3 +185,31 @@ def reject_payment(order_id):
     except OrderError as exc:
         return _order_error(exc)
     return success_response("Payment rejected", serialize_order(order))
+
+
+@kitchen_bp.post("/orders/<int:order_id>/cancel")
+@login_required
+@roles_required(*KITCHEN_ACCESS)
+def cancel_preparing_order_route(order_id):
+    payload = request.get_json(silent=True)
+    if payload is None:
+        payload = {}
+    if not isinstance(payload, dict):
+        return error_response("INVALID_JSON", "Request body must be a JSON object.", 400)
+
+    reason = payload.get("reason", "Cancelled by kitchen")
+    if not isinstance(reason, str) or not reason.strip() or len(reason.strip()) > 200:
+        return error_response(
+            "INVALID_REASON",
+            "'reason' must be text of 1 to 200 characters.",
+            400,
+        )
+
+    try:
+        order, refund_required = cancel_preparing_order(order_id, current_user.id, reason.strip())
+    except OrderError as exc:
+        return _order_error(exc)
+
+    data = serialize_order(order)
+    data["refund_required"] = refund_required
+    return success_response("Order cancelled", data)

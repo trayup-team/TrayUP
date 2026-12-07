@@ -16,7 +16,7 @@ from app.services.order_query_service import (
     parse_pagination,
 )
 from app.services.order_serializer import serialize_order, serialize_tracking
-from app.services.order_service import create_order
+from app.services.order_service import cancel_unconfirmed_order_by_student, create_order
 from app.services.upi_payment_service import start_upi_payment
 from app.services.upi_service import render_token_qr_svg
 
@@ -52,7 +52,7 @@ def create_order_route():
     if (
         payload.get("initiate_upi")
         and order.order_status == OrderStatus.PENDING_PAYMENT
-        and order.payment_status == PaymentStatus.PENDING
+        and order.payment_status in (PaymentStatus.PENDING, PaymentStatus.AWAITING_CONFIRMATION)
     ):
         try:
             data["upi_payment"] = start_upi_payment(
@@ -94,7 +94,7 @@ def list_my_orders():
     pagination = list_orders_for_student(current_user.id, page, per_page)
 
     return success_response("Orders retrieved", {
-        "orders": [serialize_order(order) for order in pagination.items],
+        "orders": [serialize_order(order, include_qr_svg=True) for order in pagination.items],
         "pagination": pagination_info(pagination),
     })
 
@@ -140,3 +140,22 @@ def get_collection_qr(order_id):
     # Keep the collection code out of browser and proxy caches.
     response.headers["Cache-Control"] = "no-store"
     return response, status
+
+
+@orders_bp.route("/<int:order_id>/cancel", methods=["POST"])
+@login_required
+@roles_required(UserRole.STUDENT)
+def cancel_my_unconfirmed_order(order_id):
+    payload = request.get_json(silent=True)
+    if payload is None:
+        payload = {}
+    if not isinstance(payload, dict):
+        return error_response("INVALID_JSON", "Request body must be a JSON object.", 400)
+    reason = payload.get("reason", "Cancelled by student before payment confirmation")
+    if not isinstance(reason, str) or not reason.strip():
+        reason = "Cancelled by student before payment confirmation"
+    try:
+        order = cancel_unconfirmed_order_by_student(order_id, current_user.id, reason.strip()[:200])
+    except OrderError as exc:
+        return _order_error(exc)
+    return success_response("Order cancelled", serialize_order(order, include_qr_svg=True))

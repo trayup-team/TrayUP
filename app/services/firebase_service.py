@@ -5,10 +5,13 @@ server-managed live mirror; browser clients must not write order/payment data.
 """
 from __future__ import annotations
 
+import json
 import os
 import threading
 import uuid
 from datetime import datetime, timezone
+
+from app.config import normalize_firebase_database_url
 
 try:
     import firebase_admin
@@ -31,30 +34,51 @@ def initialize_firebase(app):
         return
 
     if firebase_admin is None:
-        raise RuntimeError("Firebase is enabled but firebase-admin is not installed. Run pip install -r requirements.txt.")
+        app.extensions[_APP_EXTENSION_KEY] = None
+        app.logger.warning("FIREBASE_ENABLED=true but firebase-admin is not installed; continuing with SQL only.")
+        return
 
-    database_url = (app.config.get("FIREBASE_DATABASE_URL") or "").strip()
+    database_url = normalize_firebase_database_url(app.config.get("FIREBASE_DATABASE_URL") or "")
+    credential_json = (app.config.get("FIREBASE_SERVICE_ACCOUNT_JSON") or "").strip()
     credential_path = app.config.get("FIREBASE_SERVICE_ACCOUNT_PATH")
     if not database_url:
-        raise RuntimeError("FIREBASE_ENABLED=true requires FIREBASE_DATABASE_URL.")
-    if not credential_path or not os.path.isfile(credential_path):
-        raise RuntimeError(
-            "Firebase service-account JSON was not found. Set "
-            "FIREBASE_SERVICE_ACCOUNT_PATH to your local key file."
+        app.extensions[_APP_EXTENSION_KEY] = None
+        app.logger.warning("FIREBASE_ENABLED=true without FIREBASE_DATABASE_URL; continuing with SQL only.")
+        return
+
+    credential = None
+    if credential_json:
+        try:
+            credential = credentials.Certificate(json.loads(credential_json))
+        except Exception:
+            app.extensions[_APP_EXTENSION_KEY] = None
+            app.logger.exception("FIREBASE_SERVICE_ACCOUNT_JSON is invalid; continuing with SQL only.")
+            return
+    elif credential_path and os.path.isfile(credential_path):
+        credential = credentials.Certificate(credential_path)
+    else:
+        app.extensions[_APP_EXTENSION_KEY] = None
+        app.logger.warning(
+            "Firebase service-account credentials not found; continuing with SQL only."
         )
+        return
 
     app_name = "trayup-admin-sdk"
     try:
         firebase_app = firebase_admin.get_app(app_name)
     except ValueError:
-        credential = credentials.Certificate(credential_path)
-        firebase_app = firebase_admin.initialize_app(
-            credential,
-            {"databaseURL": database_url},
-            name=app_name,
-        )
+        try:
+            firebase_app = firebase_admin.initialize_app(
+                credential,
+                {"databaseURL": database_url},
+                name=app_name,
+            )
+        except Exception:
+            app.extensions[_APP_EXTENSION_KEY] = None
+            app.logger.exception("Failed to initialize Firebase Admin SDK; continuing with SQL only.")
+            return
     app.extensions[_APP_EXTENSION_KEY] = firebase_app
-    app.logger.info("Firebase Admin SDK initialized for TrayUP.")
+    app.logger.info("Firebase Admin SDK initialized for TrayUP (%s).", database_url)
 
 
 def firebase_is_enabled() -> bool:

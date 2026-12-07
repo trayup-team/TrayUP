@@ -7,6 +7,7 @@ from app.security.permissions import roles_required
 from app.responses import error_response, success_response
 from app.services.collection_service import build_receipt_token
 from app.services.errors import OrderError
+from app.services.order_service import expire_order, payment_window_closed
 from app.services.upi_payment_service import (
     available_payment_methods,
     check_phonepe_order_status,
@@ -101,19 +102,21 @@ def submit_upi_claim_route():
         order = submit_upi_claim(
             order_id,
             current_user.id,
-            payload.get("utr_number"),
             payment_app=payload.get("payment_app"),
         )
     except OrderError as exc:
         db.session.rollback()
         return _order_error(exc)
-    return success_response("Payment claim submitted", {
+    has_receipt = (
+        order.order_status != OrderStatus.CANCELLED
+        and order.payment_status == PaymentStatus.PAID
+    )
+    return success_response("Payment notification submitted", {
         "payment_status": order.payment_status,
         "order_status": order.order_status,
-        "utr_number": order.utr_number,
         "order_id": order.id,
         "order_number": order.order_number,
-        "receipt_token": build_receipt_token(order),
+        "receipt_token": build_receipt_token(order) if has_receipt else None,
     })
 
 
@@ -163,22 +166,26 @@ def payment_status_route(order_id):
         return error_response("ORDER_NOT_FOUND", "Order not found.", 404)
     if (
         order.order_status == OrderStatus.PENDING_PAYMENT
+        and order.payment_status == PaymentStatus.PENDING
+        and payment_window_closed(order)
+    ):
+        expire_order(order)
+        db.session.commit()
+    elif (
+        order.order_status == OrderStatus.PENDING_PAYMENT
         and order.payment_status in (PaymentStatus.PENDING, PaymentStatus.AWAITING_CONFIRMATION)
     ):
         order = check_phonepe_order_status(order)
     has_receipt = (
         order.order_status != OrderStatus.CANCELLED
-        and (
-            order.payment_status == PaymentStatus.PAID
-            or (order.payment_status == PaymentStatus.AWAITING_CONFIRMATION and bool(order.utr_number))
-        )
+        and order.payment_status == PaymentStatus.PAID
     )
     return success_response("Payment status retrieved", {
         "order_id": order.id,
         "order_number": order.order_number,
         "payment_status": order.payment_status,
         "order_status": order.order_status,
-        "utr_number": order.utr_number,
+        "amount_paise": order.total_paise,
         "receipt_token": build_receipt_token(order) if has_receipt else None,
     })
 

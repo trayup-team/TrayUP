@@ -430,8 +430,8 @@ def cancel_order(order_id, staff_user_id, reason):
         if not refund_required:
             restore_order_tokens(order, now)
 
-        # Paid and partly refunded orders keep their payment status. Only unpaid orders change.
-        if order.payment_status == PaymentStatus.PENDING:
+        # Paid and partly refunded orders keep their payment status. Only unpaid/unconfirmed orders change.
+        if order.payment_status in (PaymentStatus.PENDING, PaymentStatus.AWAITING_CONFIRMATION):
             order.payment_status = PaymentStatus.FAILED
 
         order.order_status = OrderStatus.CANCELLED
@@ -453,3 +453,18 @@ def cancel_order(order_id, staff_user_id, reason):
     except Exception:
         db.session.rollback()
         raise
+
+
+def cancel_unconfirmed_order_by_student(order_id, student_id, reason="Cancelled by student before payment confirmation"):
+    """Allow a student to cancel their own order only while payment is not yet confirmed."""
+    order = Order.query.filter_by(id=order_id, student_id=student_id).with_for_update().first()
+    if order is None:
+        raise OrderError("ORDER_NOT_FOUND", "Order not found.", 404)
+    if order.payment_status == PaymentStatus.PAID or order.order_status != OrderStatus.PENDING_PAYMENT:
+        raise OrderError(
+            "CANNOT_CANCEL_ORDER",
+            "Only orders whose payment is not yet confirmed can be cancelled.",
+            409,
+        )
+    updated_order, _ = cancel_order(order_id, student_id, reason)
+    return updated_order

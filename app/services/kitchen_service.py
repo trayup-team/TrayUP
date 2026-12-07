@@ -7,6 +7,7 @@ from app.services.canteen_service import VALID_CANTEEN_IDS
 from app.services.collection_service import issue_collection_token
 from app.services.errors import OrderError
 from app.services.firebase_service import sync_order_to_firebase
+from app.services.order_service import cancel_order
 
 KITCHEN_QUEUE_STATUSES = (
     OrderStatus.RECEIVED,
@@ -177,3 +178,17 @@ def change_order_status(order_id, new_status, staff_user_id):
     except Exception:
         db.session.rollback()
         raise
+
+
+def cancel_preparing_order(order_id, staff_user_id, reason="Cancelled by kitchen"):
+    """Cancel an order that is currently in 'preparing' status from the kitchen."""
+    order = Order.query.filter_by(id=order_id).with_for_update().first()
+    if order is None:
+        raise OrderError("ORDER_NOT_FOUND", "Order not found.", 404)
+    if order.order_status != OrderStatus.PREPARING:
+        raise OrderError(
+            "INVALID_TRANSITION",
+            "Only preparing orders can be cancelled from the kitchen.",
+            409,
+        )
+    return cancel_order(order_id, staff_user_id, reason)

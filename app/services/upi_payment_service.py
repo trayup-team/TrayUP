@@ -113,11 +113,18 @@ def start_upi_payment(order_id, student_id, return_url=None):
     order = Order.query.filter_by(id=order_id, student_id=student_id).with_for_update().first()
     if order is None:
         raise OrderError("ORDER_NOT_FOUND", "Order not found.", 404)
-    if order.order_status == OrderStatus.PENDING_PAYMENT and payment_window_closed(order):
+    if (
+        order.order_status == OrderStatus.PENDING_PAYMENT
+        and order.payment_status == PaymentStatus.PENDING
+        and payment_window_closed(order)
+    ):
         expire_order(order)
         db.session.commit()
         raise OrderError("ORDER_EXPIRED", "This order's payment window has expired. Place a new order.", 409)
-    if order.order_status != OrderStatus.PENDING_PAYMENT or order.payment_status != PaymentStatus.PENDING:
+    if order.order_status != OrderStatus.PENDING_PAYMENT or order.payment_status not in (
+        PaymentStatus.PENDING,
+        PaymentStatus.AWAITING_CONFIRMATION,
+    ):
         raise OrderError("ORDER_NOT_PAYABLE", "This order is not waiting for payment.", 409)
 
     if int(order.total_paise or 0) <= 0:
@@ -161,6 +168,8 @@ def start_upi_payment(order_id, student_id, return_url=None):
         **links,
         "order_id": order.id,
         "payment_id": payment.id,
+        "payment_status": order.payment_status,
+        "order_status": order.order_status,
         "canteen_id": settings["canteen_id"],
         "merchant_display_name": settings["merchant_display_name"],
         "upi_vpa": vpa,
@@ -183,22 +192,16 @@ def _normalize_payment_app(raw_app):
     return cleaned if cleaned in _ALLOWED_UPI_APPS else "upi"
 
 
-def submit_upi_claim(order_id, student_id, raw_utr, payment_app=None):
-    if not isinstance(raw_utr, str):
-        raise OrderError("INVALID_UTR", "Enter a valid 12-digit UTR number.", 400)
-    utr = _UTR_CLEANER.sub("", raw_utr.strip())
-    if not _UTR_PATTERN.fullmatch(utr):
-        raise OrderError("INVALID_UTR", "Enter a valid 12-digit UTR number.", 400)
-
+def submit_upi_claim(order_id, student_id, raw_utr=None, payment_app=None):
+    # Student-supplied UTR numbers are intentionally not accepted or stored because they can be
+    # fabricated. Payment is marked PAID only after kitchen/admin verification or a signed webhook.
+    _ = raw_utr
     order = Order.query.filter_by(id=order_id, student_id=student_id).with_for_update().first()
     if order is None:
         raise OrderError("ORDER_NOT_FOUND", "Order not found.", 404)
 
-    # Idempotent handling: if the order is already paid (e.g. webhook confirmed it) or the same
-    # UTR was already recorded for this exact order, return success cleanly without errors.
-    if order.payment_status == PaymentStatus.PAID:
-        return order
-    if order.payment_status == PaymentStatus.AWAITING_CONFIRMATION and order.utr_number == utr:
+    # Idempotent handling: if the order is already paid or awaiting confirmation, return cleanly.
+    if order.payment_status in (PaymentStatus.PAID, PaymentStatus.AWAITING_CONFIRMATION):
         return order
 
     if order.order_status == OrderStatus.PENDING_PAYMENT and payment_window_closed(order):
@@ -207,11 +210,6 @@ def submit_upi_claim(order_id, student_id, raw_utr, payment_app=None):
         raise OrderError("ORDER_EXPIRED", "This order's payment window has expired. Place a new order.", 409)
     if order.order_status != OrderStatus.PENDING_PAYMENT or order.payment_status != PaymentStatus.PENDING:
         raise OrderError("ORDER_NOT_PAYABLE", "This order is not waiting for payment.", 409)
-
-    if Order.query.filter(Order.utr_number == utr, Order.id != order.id).first() is not None:
-        raise OrderError("DUPLICATE_UTR", "That UTR number has already been submitted.", 409)
-    if Payment.query.filter(Payment.utr_number == utr, Payment.order_id != order.id).first() is not None:
-        raise OrderError("DUPLICATE_UTR", "That UTR number has already been submitted.", 409)
 
     payment = Payment.query.filter_by(order_id=order.id).order_by(Payment.created_at.desc()).first()
     if payment is None:
@@ -225,15 +223,10 @@ def submit_upi_claim(order_id, student_id, raw_utr, payment_app=None):
         )
         db.session.add(payment)
 
-    order.utr_number = utr
     order.payment_method = _normalize_payment_app(payment_app)
     order.payment_status = PaymentStatus.AWAITING_CONFIRMATION
-    payment.utr_number = utr
     try:
         db.session.commit()
-    except IntegrityError as exc:
-        db.session.rollback()
-        raise OrderError("DUPLICATE_UTR", "That UTR number has already been submitted.", 409) from exc
     except Exception:
         db.session.rollback()
         raise
@@ -247,15 +240,31 @@ def confirm_upi_payment(order_id, staff_id, notes=""):
     # Idempotent: if already paid (e.g. double-click or webhook already confirmed), succeed cleanly.
     if order.payment_status == PaymentStatus.PAID and order.order_status != OrderStatus.CANCELLED:
         return order
-    if order.payment_status != PaymentStatus.AWAITING_CONFIRMATION:
+    if order.order_status != OrderStatus.PENDING_PAYMENT or order.payment_status not in (
+        PaymentStatus.AWAITING_CONFIRMATION,
+        PaymentStatus.PENDING,
+    ):
         raise OrderError("PAYMENT_NOT_AWAITING_CONFIRMATION", "No UPI payment is awaiting confirmation.", 409)
     now = utcnow()
     commit_reservations(order.id)
     previous = order.order_status
     order.payment_status = PaymentStatus.PAID
     order.order_status = OrderStatus.RECEIVED
+    if not order.payment_method:
+        order.payment_method = "upi"
     payment = Payment.query.filter_by(order_id=order.id).order_by(Payment.created_at.desc()).first()
-    if payment is not None:
+    if payment is None:
+        payment = Payment(
+            order_id=order.id,
+            payment_provider="upi",
+            provider_order_id="upi_" + secrets.token_urlsafe(24),
+            amount_paise=order.total_paise,
+            currency="INR",
+            status=PaymentRecordStatus.PAID,
+            verified_at=now,
+        )
+        db.session.add(payment)
+    else:
         payment.status = PaymentRecordStatus.PAID
         payment.verified_at = now
     db.session.add(OrderStatusHistory(
@@ -275,7 +284,10 @@ def reject_upi_payment(order_id, staff_id, reason):
     order = Order.query.filter_by(id=order_id).with_for_update().first()
     if order is None:
         raise OrderError("ORDER_NOT_FOUND", "Order not found.", 404)
-    if order.payment_status != PaymentStatus.AWAITING_CONFIRMATION:
+    if order.order_status != OrderStatus.PENDING_PAYMENT or order.payment_status not in (
+        PaymentStatus.AWAITING_CONFIRMATION,
+        PaymentStatus.PENDING,
+    ):
         raise OrderError("PAYMENT_NOT_AWAITING_CONFIRMATION", "No UPI payment is awaiting confirmation.", 409)
     now = utcnow()
     previous = order.order_status

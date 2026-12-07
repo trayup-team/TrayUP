@@ -21,6 +21,12 @@ def roles_required(*allowed_roles):
             if not current_user.is_authenticated:
                 return error_response("AUTH_REQUIRED", "Please log in first.", 401)
             if current_user.role not in allowed_roles:
+                if tuple(allowed_roles) == ("STUDENT",) and getattr(current_user, "role", None) in ("ADMIN", "KITCHEN"):
+                    return error_response(
+                        "FORBIDDEN",
+                        "You are signed in with a Staff/Admin account in this browser. Sign out or open Student Sign-In to place or view student orders.",
+                        403,
+                    )
                 return error_response(
                     "FORBIDDEN",
                     "You do not have permission to do this.",

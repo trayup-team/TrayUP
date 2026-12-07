@@ -21,10 +21,17 @@ branch_labels = None
 depends_on = None
 
 
+def _clean(raw_val):
+    val = (raw_val or "").strip()
+    if len(val) >= 2 and val[0] == val[-1] and val[0] in {'"', "'"}:
+        val = val[1:-1].strip()
+    return val
+
+
 def upgrade():
-    admin_email = (os.getenv("ADMIN_EMAIL") or "").strip().lower()
-    admin_password = os.getenv("ADMIN_PASSWORD") or ""
-    admin_name = (os.getenv("ADMIN_NAME") or "TrayUP Admin").strip() or "TrayUP Admin"
+    admin_email = _clean(os.getenv("ADMIN_EMAIL")).lower()
+    admin_password = _clean(os.getenv("ADMIN_PASSWORD"))
+    admin_name = _clean(os.getenv("ADMIN_NAME") or "TrayUP Admin") or "TrayUP Admin"
 
     if not admin_email or not admin_password:
         return

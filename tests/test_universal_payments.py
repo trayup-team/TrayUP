@@ -159,46 +159,59 @@ def test_get_upi_qr_svg(app, student, menu, client):
 # Student Payment Claims & Cash Options
 # ==============================================================================
 
-def test_submit_upi_claim_with_valid_utr(app, student, menu, client):
+def test_submit_upi_claim_without_utr_does_not_store_fake_utr_or_issue_receipt_until_paid(app, student, menu, client):
     order = make_order(student, menu)
     client.post("/api/payments/upi/initiate", json={"order_id": order.id})
 
-    utr = "412345678901"
     response = client.post("/api/payments/upi/submit-claim", json={
         "order_id": order.id,
-        "utr_number": utr,
+        "utr_number": "123456789012",
+        "payment_app": "gpay",
     })
     assert response.status_code == 200
     data = response.get_json()["data"]
     assert data["payment_status"] == PaymentStatus.AWAITING_CONFIRMATION
-    assert data["utr_number"] == utr
+    assert data["receipt_token"] is None
+    assert "utr_number" not in data
 
     reloaded = db.session.get(Order, order.id)
     assert reloaded.payment_status == PaymentStatus.AWAITING_CONFIRMATION
-    assert reloaded.utr_number == utr
+    assert reloaded.utr_number is None
 
 
-def test_submit_upi_claim_rejects_duplicate_utr(app, student, menu, client):
+def test_submit_upi_claim_works_across_multiple_orders_without_utr(app, student, menu, client):
     order1 = make_order(student, menu)
     order2 = make_order(student, menu)
-    utr = "998877665544"
 
-    res1 = client.post("/api/payments/upi/submit-claim", json={"order_id": order1.id, "utr_number": utr})
+    res1 = client.post("/api/payments/upi/submit-claim", json={"order_id": order1.id})
     assert res1.status_code == 200
 
-    res2 = client.post("/api/payments/upi/submit-claim", json={"order_id": order2.id, "utr_number": utr})
-    assert res2.status_code == 409
-    assert res2.get_json()["error"]["code"] == "DUPLICATE_UTR"
+    res2 = client.post("/api/payments/upi/submit-claim", json={"order_id": order2.id})
+    assert res2.status_code == 200
+    assert res2.get_json()["data"]["payment_status"] == PaymentStatus.AWAITING_CONFIRMATION
 
 
-def test_submit_upi_claim_rejects_invalid_utr_format(app, student, menu, client):
+def test_kitchen_can_confirm_pending_upi_order_directly_without_student_claim(app, student, menu, client):
+    kitchen_user = make_user("chef_direct@test.com", UserRole.KITCHEN)
+    kitchen_client = login_as(app.test_client(), kitchen_user)
+
     order = make_order(student, menu)
-    response = client.post("/api/payments/upi/submit-claim", json={
-        "order_id": order.id,
-        "utr_number": "short",
-    })
-    assert response.status_code == 400
-    assert response.get_json()["error"]["code"] == "INVALID_UTR"
+    # Order appears in pending-confirmation queue immediately while pending
+    queue_resp = kitchen_client.get("/api/kitchen/orders/pending-confirmation")
+    assert queue_resp.status_code == 200
+    assert any(o["id"] == order.id for o in queue_resp.get_json()["data"]["orders"])
+
+    confirm_resp = kitchen_client.post(
+        f"/api/kitchen/orders/{order.id}/confirm-payment",
+        json={"notes": "Soundbox payment received directly"},
+    )
+    assert confirm_resp.status_code == 200
+    assert confirm_resp.get_json()["data"]["order"]["payment_status"] == PaymentStatus.PAID
+
+    status_resp = client.get(f"/api/payments/{order.id}/status")
+    assert status_resp.status_code == 200
+    assert status_resp.get_json()["data"]["payment_status"] == PaymentStatus.PAID
+    assert status_resp.get_json()["data"]["receipt_token"].startswith(f"RCPT-{order.id}-")
 
 
 # ==============================================================================
@@ -624,7 +637,10 @@ def test_build_upi_intent_uri_includes_return_url_and_android_intents():
     assert "tez://upi/pay?" in data["tez_uri"]
 
 
-def test_submit_upi_claim_is_idempotent_and_generates_receipt_qr_with_utr_amount_and_name(app, student, menu, client):
+def test_submit_upi_claim_is_idempotent_and_issues_receipt_qr_only_after_staff_confirms(app, student, menu, client):
+    kitchen_user = make_user("chef_verify@test.com", UserRole.KITCHEN)
+    kitchen_client = login_as(app.test_client(), kitchen_user)
+
     order, _ = create_order(
         student.id,
         [{"menu_item_id": menu["samosa"].id, "quantity": 2}],
@@ -632,37 +648,57 @@ def test_submit_upi_claim_is_idempotent_and_generates_receipt_qr_with_utr_amount
     order.customer_name = "Rohan Sharma"
     db.session.commit()
 
-    # Submit with spaces in UTR and payment_app='gpay'
     res1 = client.post("/api/payments/upi/submit-claim", json={
         "order_id": order.id,
-        "utr_number": "4123 4567 8901",
         "payment_app": "gpay",
     })
     assert res1.status_code == 200
     data1 = res1.get_json()["data"]
-    assert data1["utr_number"] == "412345678901"
     assert data1["payment_status"] == PaymentStatus.AWAITING_CONFIRMATION
-    assert data1["receipt_token"] and data1["receipt_token"].startswith(f"RCPT-{order.id}-")
+    assert data1["receipt_token"] is None
 
-    # Retrying the same UTR on the same order must succeed cleanly (no DUPLICATE_UTR error)
+    # Retrying submit-claim or re-initiating UPI after refresh on awaiting_confirmation succeeds cleanly
     res2 = client.post("/api/payments/upi/submit-claim", json={
         "order_id": order.id,
-        "utr_number": "412345678901",
         "payment_app": "gpay",
     })
     assert res2.status_code == 200
+    reinit = client.post("/api/payments/upi/initiate", json={"order_id": order.id})
+    assert reinit.status_code == 200
+    assert reinit.get_json()["data"]["payment_status"] == PaymentStatus.AWAITING_CONFIRMATION
 
-    # Fetching the order includes receipt QR SVG and JSON payload with UTR, amount, name, and items
+    # Before staff confirms, no pickup receipt QR is issued
+    pre_resp = client.get(f"/api/orders/{order.id}").get_json()["data"]
+    assert pre_resp["receipt_token"] is None
+    assert pre_resp.get("receipt_qr_svg") is None
+
+    # Staff confirms payment -> receipt QR SVG and JSON payload are immediately issued
+    confirm_resp = kitchen_client.post(f"/api/kitchen/orders/{order.id}/confirm-payment", json={"notes": "verified"})
+    assert confirm_resp.status_code == 200
+
     order_resp = client.get(f"/api/orders/{order.id}")
     assert order_resp.status_code == 200
     order_data = order_resp.get_json()["data"]
+    assert order_data["receipt_token"].startswith(f"RCPT-{order.id}-")
     assert order_data["receipt_qr_svg"] and "<svg" in order_data["receipt_qr_svg"]
     qr_payload = json.loads(order_data["receipt_qr_payload"])
-    assert qr_payload["utr_id"] == "412345678901"
+    assert "utr_id" not in qr_payload
     assert qr_payload["amount_paise"] == order.total_paise
     assert qr_payload["name"] == "Rohan Sharma"
     assert qr_payload["order_number"] == order.order_number
     assert len(qr_payload["items"]) == 1
+
+
+def test_env_quoted_database_url_and_firebase_console_url_normalize_cleanly():
+    from app.config import normalize_database_url, normalize_firebase_database_url
+
+    quoted_db = '"postgresql://user:pass@aws-0-ap-northeast-1.pooler.supabase.com:5432/postgres?sslmode=require"'
+    normalized_db = normalize_database_url(quoted_db, is_production=False)
+    assert normalized_db.startswith("postgresql+psycopg://user:pass@aws-0-ap-northeast-1.pooler.supabase.com:5432/postgres")
+    assert "sslmode=require" in normalized_db
+
+    console_fb = "https://console.firebase.google.com/project/trayup-b5fd4/database/trayup-b5fd4-default-rtdb/data/~2F"
+    assert normalize_firebase_database_url(console_fb) == "https://trayup-b5fd4-default-rtdb.firebaseio.com"
 
 
 def test_confirm_upi_payment_is_idempotent_and_scanner_accepts_json_receipt_qr(app, student, menu, client):

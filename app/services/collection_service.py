@@ -31,7 +31,7 @@ def _derive_token(order_id, nonce):
 
 
 def build_receipt_token(order):
-    """Derive a signed receipt QR token for an order with a submitted UTR or confirmed payment."""
+    """Derive a signed receipt QR token for an order with a confirmed payment."""
     if order is None or getattr(order, "id", None) is None:
         return None
     key = (current_app.config.get("SECRET_KEY") or "trayup-receipt-key").encode("utf-8")
@@ -41,7 +41,7 @@ def build_receipt_token(order):
 
 
 def build_receipt_qr_payload(order, receipt_token=None):
-    """Build a compact JSON payload for the receipt QR code containing UTR ID, amount paid, order details, and customer name."""
+    """Build a compact JSON payload for the receipt QR code containing amount paid, order details, and customer name."""
     if order is None or getattr(order, "id", None) is None:
         return None
     token = receipt_token or build_receipt_token(order)
@@ -57,7 +57,6 @@ def build_receipt_qr_payload(order, receipt_token=None):
         "token": token,
         "order_number": getattr(order, "order_number", "") or "",
         "name": getattr(order, "customer_name", None) or "Student",
-        "utr_id": getattr(order, "utr_number", None) or "",
         "amount_inr": f"{amount_paise / 100:.2f}",
         "amount_paise": amount_paise,
         "payment_status": getattr(order, "payment_status", "") or "",

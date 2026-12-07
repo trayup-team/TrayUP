@@ -29,7 +29,6 @@ except ImportError:
                 "token": token,
                 "order_number": getattr(order, "order_number", "") or "",
                 "name": getattr(order, "customer_name", None) or "Student",
-                "utr_id": getattr(order, "utr_number", None) or "",
                 "amount_inr": f"{amount_paise / 100:.2f}",
                 "amount_paise": amount_paise,
                 "payment_status": getattr(order, "payment_status", "") or "",
@@ -95,13 +94,8 @@ def _status_timestamps(order):
 def serialize_order(order, raw_token=None, include_qr_svg=False):
     pickup_slot, clean_instructions = extract_slot_and_instructions(order.instructions)
     timestamps = _status_timestamps(order)
-    is_paid = order.payment_status == PaymentStatus.PAID
-    has_utr_claim = (
-        order.payment_status == PaymentStatus.AWAITING_CONFIRMATION
-        and bool(getattr(order, "utr_number", None))
-    )
     can_issue_receipt = (
-        (is_paid or has_utr_claim)
+        order.payment_status == PaymentStatus.PAID
         and getattr(order, "order_status", None) != OrderStatus.CANCELLED
     )
     receipt_token = build_receipt_token(order) if can_issue_receipt else None
@@ -116,7 +110,6 @@ def serialize_order(order, raw_token=None, include_qr_svg=False):
         "order_status": order.order_status,
         "payment_status": order.payment_status,
         "payment_method": getattr(order, "payment_method", None),
-        "utr_number": getattr(order, "utr_number", None),
         "subtotal_paise": order.subtotal_paise,
         "discount_paise": order.discount_paise,
         "tax_paise": order.tax_paise,

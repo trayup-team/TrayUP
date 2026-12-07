@@ -11,7 +11,10 @@ if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
 
 from app import create_app
+from app.config import _strip_env_quotes
 from app.extensions import db
+from app.models.user import User, UserRole
+from app.security.account_rules import normalize_email
 
 logger = logging.getLogger(__name__)
 
@@ -63,4 +66,57 @@ def _run_startup_migrations(flask_app):
                     db.session.rollback()
 
 
+def _sync_env_admin(flask_app):
+    """Idempotently ensure ADMIN_EMAIL / ADMIN_PASSWORD from environment can sign in.
+
+    Runs only when both ADMIN_EMAIL and ADMIN_PASSWORD are provided in the environment
+    (outside tests and Flask CLI commands) so updating Render environment variables works
+    even after Alembic migrations have already run.
+    """
+    if flask_app.config.get("TESTING") or _running_under_flask_cli():
+        return
+    admin_email = normalize_email(_strip_env_quotes(os.getenv("ADMIN_EMAIL", "")))
+    admin_password = _strip_env_quotes(os.getenv("ADMIN_PASSWORD", ""))
+    admin_name = _strip_env_quotes(os.getenv("ADMIN_NAME", "TrayUP Admin")) or "TrayUP Admin"
+    if not admin_email or not admin_password:
+        return
+
+    with flask_app.app_context():
+        try:
+            user = User.query.filter(db.func.lower(User.email) == admin_email).first()
+            if user is None:
+                user = User(
+                    name=admin_name,
+                    email=admin_email,
+                    role=UserRole.ADMIN,
+                    is_active=True,
+                )
+                user.set_password(admin_password)
+                db.session.add(user)
+                db.session.commit()
+                logger.info("Bootstrapped administrator account from ADMIN_EMAIL environment variable.")
+                return
+
+            changed = False
+            if user.email != admin_email:
+                user.email = admin_email
+                changed = True
+            if user.role != UserRole.ADMIN:
+                user.role = UserRole.ADMIN
+                changed = True
+            if not user.is_active:
+                user.is_active = True
+                changed = True
+            if not user.check_password(admin_password):
+                user.set_password(admin_password)
+                changed = True
+            if changed:
+                db.session.commit()
+                logger.info("Synchronized administrator account from ADMIN_EMAIL environment variable.")
+        except Exception:
+            db.session.rollback()
+            logger.exception("Could not synchronize ADMIN_EMAIL account on startup.")
+
+
 _run_startup_migrations(app)
+_sync_env_admin(app)

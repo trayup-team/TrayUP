@@ -96,6 +96,7 @@ MATRIX = [
     ("GET", "/api/orders/<int:order_id>", STUDENT_ONLY),
     ("GET", "/api/orders/<int:order_id>/tracking", STUDENT_ONLY),
     ("GET", "/api/orders/<int:order_id>/collection-qr", STUDENT_ONLY),
+    ("POST", "/api/orders/<int:order_id>/cancel", STUDENT_ONLY),
     ("GET", "/api/payments/methods", STUDENT_ONLY),
     ("GET", "/api/payments/<int:order_id>/upi-qr.svg", STUDENT_ONLY),
     ("GET", "/api/payments/<int:order_id>/status", STUDENT_ONLY),
@@ -115,6 +116,7 @@ MATRIX = [
     ("GET", "/api/kitchen/orders/pending-confirmation", KITCHEN_AND_ADMIN),
     ("POST", "/api/kitchen/orders/<int:order_id>/confirm-payment", KITCHEN_AND_ADMIN),
     ("POST", "/api/kitchen/orders/<int:order_id>/reject-payment", KITCHEN_AND_ADMIN),
+    ("POST", "/api/kitchen/orders/<int:order_id>/cancel", KITCHEN_AND_ADMIN),
     # Admins only
     ("GET", "/api/admin/staff", ADMIN_ONLY),
     ("POST", "/api/admin/staff", ADMIN_ONLY),

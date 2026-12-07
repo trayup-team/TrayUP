@@ -1,4 +1,5 @@
 import os
+import re
 from datetime import timedelta
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
@@ -14,36 +15,68 @@ SUPABASE_TRANSACTION_POOLER_PORT = 6543
 STRONG_SSL_MODES = frozenset({"require", "verify-ca", "verify-full"})
 
 
+def _strip_env_quotes(raw_value):
+    """Strip accidental surrounding single or double quotes from pasted environment values."""
+    val = str(raw_value or "").strip()
+    if len(val) >= 2 and val[0] == val[-1] and val[0] in {'"', "'"}:
+        val = val[1:-1].strip()
+    return val
+
+
+_FIREBASE_CONSOLE_RE = re.compile(
+    r"^https?://console\.firebase\.google\.com/(?:u/\d+/)?project/[^/]+/database/([^/?#]+)",
+    re.IGNORECASE,
+)
+
+
+def normalize_firebase_database_url(raw_url):
+    """Normalize a Firebase RTDB URL, converting pasted Firebase Console URLs into RTDB endpoints."""
+    url = _strip_env_quotes(raw_url)
+    if not url:
+        return ""
+    match = _FIREBASE_CONSOLE_RE.match(url)
+    if match:
+        instance = match.group(1).strip()
+        return f"https://{instance}.firebaseio.com"
+    parts = urlsplit(url)
+    if parts.scheme in ("http", "https") and parts.netloc.endswith((".firebaseio.com", ".firebasedatabase.app")):
+        return f"https://{parts.netloc}"
+    return url.rstrip("/")
+
+
 def normalize_database_url(raw_url, is_production=False):
-    """Normalize DATABASE_URL for SQLAlchemy + psycopg and enforce SSL in production."""
-    url = str(raw_url or "").strip() or "sqlite:///canteen.db"
+    """Normalize DATABASE_URL for SQLAlchemy + psycopg and enforce SSL in production / Supabase."""
+    url = _strip_env_quotes(raw_url) or "sqlite:///canteen.db"
     if url.startswith("postgres://"):
         url = "postgresql://" + url[len("postgres://"):]
     if url.startswith("postgresql://"):
         url = "postgresql+psycopg://" + url[len("postgresql://"):]
 
-    if is_production and not url.startswith("sqlite:"):
+    if not url.startswith("sqlite:"):
         parts = urlsplit(url)
-        query_items = parse_qsl(parts.query, keep_blank_values=True)
-        query_map = dict(query_items)
-        if query_map.get("sslmode", "").lower() not in STRONG_SSL_MODES:
-            filtered = [(k, v) for k, v in query_items if k != "sslmode"]
-            filtered.append(("sslmode", "require"))
-            url = urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(filtered), parts.fragment))
+        needs_ssl = is_production or (".supabase." in (parts.hostname or "").lower())
+        if needs_ssl:
+            query_items = parse_qsl(parts.query, keep_blank_values=True)
+            query_map = dict(query_items)
+            if query_map.get("sslmode", "").lower() not in STRONG_SSL_MODES:
+                filtered = [(k, v) for k, v in query_items if k != "sslmode"]
+                filtered.append(("sslmode", "require"))
+                url = urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(filtered), parts.fragment))
     return url
 
 
 def build_engine_options(database_url, is_production=False):
     """Build SQLALCHEMY_ENGINE_OPTIONS tuned for Supabase Supavisor (6543 vs 5432)."""
-    url = str(database_url or "").strip()
+    url = _strip_env_quotes(database_url)
     if not url or url.startswith("sqlite:"):
         return {}
 
     parts = urlsplit(url)
     query_map = dict(parse_qsl(parts.query, keep_blank_values=True))
     connect_args = {}
+    needs_ssl = is_production or (".supabase." in (parts.hostname or "").lower())
 
-    if is_production and query_map.get("sslmode", "").lower() not in STRONG_SSL_MODES:
+    if needs_ssl and query_map.get("sslmode", "").lower() not in STRONG_SSL_MODES:
         connect_args["sslmode"] = "require"
     elif query_map.get("sslmode", "").lower() in STRONG_SSL_MODES:
         connect_args["sslmode"] = query_map["sslmode"].lower()
@@ -154,7 +187,7 @@ class Config:
 
     RATELIMIT_ENABLED = True
     # For production with multiple workers/instances, configure a shared Redis store.
-    RATELIMIT_STORAGE_URI = os.getenv("RATELIMIT_STORAGE_URI", "memory://")
+    RATELIMIT_STORAGE_URI = _strip_env_quotes(os.getenv("RATELIMIT_STORAGE_URI", "memory://")) or "memory://"
     # Off by default everywhere. Render sets RENDER=true on every service, so a default keyed to
     # that variable would silently allow process-local rate limits in production.
     RATELIMIT_ALLOW_MEMORY = os.getenv("RATELIMIT_ALLOW_MEMORY", "false").lower() == "true"
@@ -170,10 +203,10 @@ class Config:
     CANTEEN_UTC_OFFSET_MINUTES = int(os.getenv("CANTEEN_UTC_OFFSET_MINUTES", "330"))
     PICKUP_ITEM_LIMIT = _positive_int_env("PICKUP_ITEM_LIMIT", 10)
 
-    PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL") or os.getenv("RENDER_EXTERNAL_URL", "")
+    PUBLIC_BASE_URL = _strip_env_quotes(os.getenv("PUBLIC_BASE_URL") or os.getenv("RENDER_EXTERNAL_URL", ""))
     # Exact browser origin allowed to submit rewarded game actions. The frontend is hosted
     # separately (Vercel); never infer this from the Render API's PUBLIC_BASE_URL.
-    GAME_FRONTEND_ORIGIN = os.getenv("GAME_FRONTEND_ORIGIN", "").strip()
+    GAME_FRONTEND_ORIGIN = _strip_env_quotes(os.getenv("GAME_FRONTEND_ORIGIN", ""))
 
     RECOVERY_DELIVERY = os.getenv("RECOVERY_DELIVERY", "smtp")
     RECOVERY_CODE_MINUTES = _positive_int_env("RECOVERY_CODE_MINUTES", 5)
@@ -200,9 +233,10 @@ class Config:
     CANTEEN_2_UPI_VPA = os.getenv("CANTEEN_2_UPI_VPA", "")
 
     # Firebase project endpoint is deployment configuration, not source code.
-    FIREBASE_ENABLED = os.getenv("FIREBASE_ENABLED", "false").lower() == "true"
-    FIREBASE_DATABASE_URL = os.getenv("FIREBASE_DATABASE_URL", "").strip()
-    _firebase_service_account_path = os.getenv("FIREBASE_SERVICE_ACCOUNT_PATH", "serviceAccountKey.json")
+    FIREBASE_ENABLED = _strip_env_quotes(os.getenv("FIREBASE_ENABLED", "false")).lower() == "true"
+    FIREBASE_DATABASE_URL = normalize_firebase_database_url(os.getenv("FIREBASE_DATABASE_URL", ""))
+    FIREBASE_SERVICE_ACCOUNT_JSON = _strip_env_quotes(os.getenv("FIREBASE_SERVICE_ACCOUNT_JSON", ""))
+    _firebase_service_account_path = _strip_env_quotes(os.getenv("FIREBASE_SERVICE_ACCOUNT_PATH", "serviceAccountKey.json")) or "serviceAccountKey.json"
     if not os.path.isabs(_firebase_service_account_path):
         _firebase_service_account_path = os.path.join(BASE_DIR, _firebase_service_account_path)
     FIREBASE_SERVICE_ACCOUNT_PATH = os.path.abspath(_firebase_service_account_path)
