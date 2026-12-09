@@ -20,14 +20,24 @@ def _sanitize_return_url(return_url: Optional[str]) -> str:
     return cleaned
 
 
-def _android_upi_intent(query_string: str, package: Optional[str], fallback_url: str) -> str:
-    parts = ["scheme=upi"]
+def _android_upi_intent(
+    query_string: str,
+    package: Optional[str],
+    fallback_url: str,
+    scheme: str = "upi",
+    host_path: str = "pay",
+) -> str:
+    parts = [
+        f"scheme={scheme}",
+        "action=android.intent.action.VIEW",
+        "category=android.intent.category.BROWSABLE",
+    ]
     if package:
         parts.append(f"package={package}")
     if fallback_url:
         encoded_fallback = urllib.parse.quote(fallback_url, safe="")
         parts.append(f"S.browser_fallback_url={encoded_fallback}")
-    return f"intent://pay?{query_string}#Intent;{';'.join(parts)};end"
+    return f"intent://{host_path}?{query_string}#Intent;{';'.join(parts)};end"
 
 
 def build_upi_intent_uri(
@@ -68,21 +78,47 @@ def build_upi_intent_uri(
     standard_uri = f"upi://pay?{query_string}"
     phonepe_uri = f"phonepe://pay?{query_string}"
     gpay_uri = f"gpay://upi/pay?{query_string}"
+    tez_uri = f"tez://upi/pay?{query_string}"
     paytm_uri = f"paytmmp://pay?{query_string}"
     bhim_uri = f"bhim://pay?{query_string}"
 
     android_intents = {
-        "gpay": _android_upi_intent(query_string, "com.google.android.apps.nbu.paisa.user", safe_return_url),
-        "phonepe": _android_upi_intent(query_string, "com.phonepe.app", safe_return_url),
-        "paytm": _android_upi_intent(query_string, "net.one97.paytm", safe_return_url),
-        "bhim": _android_upi_intent(query_string, "in.org.npci.upiapp", safe_return_url),
-        "upi": _android_upi_intent(query_string, None, safe_return_url),
+        "gpay": _android_upi_intent(
+            query_string,
+            "com.google.android.apps.nbu.paisa.user",
+            safe_return_url,
+            scheme="tez",
+            host_path="upi/pay",
+        ),
+        "phonepe": _android_upi_intent(
+            query_string,
+            "com.phonepe.app",
+            safe_return_url,
+            scheme="phonepe",
+            host_path="pay",
+        ),
+        "paytm": _android_upi_intent(
+            query_string,
+            "net.one97.paytm",
+            safe_return_url,
+            scheme="paytmmp",
+            host_path="pay",
+        ),
+        "bhim": _android_upi_intent(
+            query_string,
+            "in.org.npci.upiapp",
+            safe_return_url,
+            scheme="bhim",
+            host_path="pay",
+        ),
+        "upi": _android_upi_intent(query_string, None, safe_return_url, scheme="upi", host_path="pay"),
     }
 
     return {
         "upi_uri": standard_uri,
         "phonepe_uri": phonepe_uri,
         "gpay_uri": gpay_uri,
+        "tez_uri": tez_uri,
         "paytm_uri": paytm_uri,
         "bhim_uri": bhim_uri,
         "android_intents": android_intents,
