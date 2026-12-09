@@ -2,7 +2,7 @@
 
 from app.extensions import db
 from app.models.canteen import CanteenSettings
-from app.models.menu_item import MenuItem
+from app.models.menu import MenuItem
 from app.models.user import User, UserRole
 from app.services.cache_service import clear_all_caches
 from app.services.geofence_service import (
