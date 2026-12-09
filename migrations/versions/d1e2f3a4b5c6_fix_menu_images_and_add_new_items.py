@@ -64,7 +64,7 @@ NEW_ITEMS = [
         "price_paise": 4000,
         "description": "Crisp grilled bread layered with fresh vegetables and chutney.",
         "image_url": "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Bread",
             "Tomato",
@@ -81,7 +81,7 @@ NEW_ITEMS = [
         "price_paise": 4000,
         "description": "Toasted sandwich stuffed with spiced mashed potato masala.",
         "image_url": "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Bread",
             "Potato",
@@ -98,7 +98,7 @@ NEW_ITEMS = [
         "price_paise": 4000,
         "description": "Golden toasted bread topped with melted cheese and seasoning.",
         "image_url": "https://images.unsplash.com/photo-1717398804885-a6c22b3e5c2f?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Bread",
             "Cheese",
@@ -114,7 +114,7 @@ NEW_ITEMS = [
         "price_paise": 4000,
         "description": "Crisp buttered toast layered with a seasoned single egg.",
         "image_url": "https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?auto=format&fit=crop&w=900&q=82",
-        "is_veg": false,
+        "is_veg": False,
         "ingredients": [
             "Bread",
             "Egg",
@@ -130,7 +130,7 @@ NEW_ITEMS = [
         "price_paise": 5000,
         "description": "Hearty toasted bread packed with a fluffy double-egg layer.",
         "image_url": "https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?auto=format&fit=crop&w=900&q=82",
-        "is_veg": false,
+        "is_veg": False,
         "ingredients": [
             "Bread",
             "Eggs",
@@ -146,7 +146,7 @@ NEW_ITEMS = [
         "price_paise": 5500,
         "description": "Toasted bread with seasoned egg and melted cheese.",
         "image_url": "https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?auto=format&fit=crop&w=900&q=82",
-        "is_veg": false,
+        "is_veg": False,
         "ingredients": [
             "Bread",
             "Egg",
@@ -162,7 +162,7 @@ NEW_ITEMS = [
         "price_paise": 6500,
         "description": "Loaded double-egg toast finished with rich melted cheese.",
         "image_url": "https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?auto=format&fit=crop&w=900&q=82",
-        "is_veg": false,
+        "is_veg": False,
         "ingredients": [
             "Bread",
             "Eggs",
@@ -178,7 +178,7 @@ NEW_ITEMS = [
         "price_paise": 7000,
         "description": "Savory spiced chicken and melted cheese on crisp toast.",
         "image_url": "https://images.unsplash.com/photo-1705131186176-1c7cdb830815?auto=format&fit=crop&w=900&q=82",
-        "is_veg": false,
+        "is_veg": False,
         "ingredients": [
             "Bread",
             "Chicken",
@@ -194,7 +194,7 @@ NEW_ITEMS = [
         "price_paise": 8000,
         "description": "Protein-packed toast with spiced chicken, egg, and melted cheese.",
         "image_url": "https://images.unsplash.com/photo-1705131186176-1c7cdb830815?auto=format&fit=crop&w=900&q=82",
-        "is_veg": false,
+        "is_veg": False,
         "ingredients": [
             "Bread",
             "Chicken",
@@ -210,7 +210,7 @@ NEW_ITEMS = [
         "price_paise": 7000,
         "description": "Spiced paneer and gooey melted cheese on golden toast.",
         "image_url": "https://images.unsplash.com/photo-1717398804885-a6c22b3e5c2f?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Bread",
             "Paneer",
@@ -226,7 +226,7 @@ NEW_ITEMS = [
         "price_paise": 5500,
         "description": "Warm grilled sandwich filled with rich melted cheese.",
         "image_url": "https://images.unsplash.com/photo-1717398804885-a6c22b3e5c2f?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Bread",
             "Cheese",
@@ -241,7 +241,7 @@ NEW_ITEMS = [
         "price_paise": 5000,
         "description": "Creamy sweet corn and herbs grilled between crisp bread slices.",
         "image_url": "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Bread",
             "Sweet corn",
@@ -257,7 +257,7 @@ NEW_ITEMS = [
         "price_paise": 5000,
         "description": "Zesty green chili and melted cheese grilled to a crisp.",
         "image_url": "https://images.unsplash.com/photo-1717398804885-a6c22b3e5c2f?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Bread",
             "Cheese",
@@ -273,7 +273,7 @@ NEW_ITEMS = [
         "price_paise": 5500,
         "description": "Soft toasted sandwich filled with seasoned egg and herbs.",
         "image_url": "https://images.unsplash.com/photo-1531664412848-9610afed156c?auto=format&fit=crop&w=900&q=82",
-        "is_veg": false,
+        "is_veg": False,
         "ingredients": [
             "Bread",
             "Egg",
@@ -289,7 +289,7 @@ NEW_ITEMS = [
         "price_paise": 7000,
         "description": "Grilled egg sandwich layered with melted cheese.",
         "image_url": "https://images.unsplash.com/photo-1531664412848-9610afed156c?auto=format&fit=crop&w=900&q=82",
-        "is_veg": false,
+        "is_veg": False,
         "ingredients": [
             "Bread",
             "Egg",
@@ -305,7 +305,7 @@ NEW_ITEMS = [
         "price_paise": 6000,
         "description": "Crispy vegetable patty with fresh veggies in grilled bread.",
         "image_url": "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Bread",
             "Vegetable patty",
@@ -321,7 +321,7 @@ NEW_ITEMS = [
         "price_paise": 7000,
         "description": "Golden chicken patty with lettuce and sauce in toasted bread.",
         "image_url": "https://images.unsplash.com/photo-1705131186176-1c7cdb830815?auto=format&fit=crop&w=900&q=82",
-        "is_veg": false,
+        "is_veg": False,
         "ingredients": [
             "Bread",
             "Chicken patty",
@@ -337,7 +337,7 @@ NEW_ITEMS = [
         "price_paise": 6500,
         "description": "Grilled sandwich stuffed with spiced paneer cubes and veggies.",
         "image_url": "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Bread",
             "Paneer",
@@ -353,7 +353,7 @@ NEW_ITEMS = [
         "price_paise": 8000,
         "description": "Seasoned paneer and extra melted cheese in a toasted sandwich.",
         "image_url": "https://images.unsplash.com/photo-1717398804885-a6c22b3e5c2f?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Bread",
             "Paneer",
@@ -369,7 +369,7 @@ NEW_ITEMS = [
         "price_paise": 7000,
         "description": "Triple-decker grilled club sandwich with fresh veggies and chutney.",
         "image_url": "https://images.unsplash.com/photo-1637226566009-17725cf82a59?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Bread",
             "Lettuce",
@@ -386,7 +386,7 @@ NEW_ITEMS = [
         "price_paise": 8500,
         "description": "Triple-decker grilled club sandwich layered with melted cheese.",
         "image_url": "https://images.unsplash.com/photo-1637226566009-17725cf82a59?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Bread",
             "Cheese",
@@ -403,7 +403,7 @@ NEW_ITEMS = [
         "price_paise": 9000,
         "description": "Triple-decker club sandwich stacked with spiced chicken and veggies.",
         "image_url": "https://images.unsplash.com/photo-1637226566009-17725cf82a59?auto=format&fit=crop&w=900&q=82",
-        "is_veg": false,
+        "is_veg": False,
         "ingredients": [
             "Bread",
             "Chicken",
@@ -419,7 +419,7 @@ NEW_ITEMS = [
         "price_paise": 6500,
         "description": "Tender seasoned chicken grilled between crisp buttered bread.",
         "image_url": "https://images.unsplash.com/photo-1705131186176-1c7cdb830815?auto=format&fit=crop&w=900&q=82",
-        "is_veg": false,
+        "is_veg": False,
         "ingredients": [
             "Bread",
             "Chicken",
@@ -435,7 +435,7 @@ NEW_ITEMS = [
         "price_paise": 8000,
         "description": "Spiced chicken and melted cheese grilled to golden perfection.",
         "image_url": "https://images.unsplash.com/photo-1705131186176-1c7cdb830815?auto=format&fit=crop&w=900&q=82",
-        "is_veg": false,
+        "is_veg": False,
         "ingredients": [
             "Bread",
             "Chicken",
@@ -451,7 +451,7 @@ NEW_ITEMS = [
         "price_paise": 6000,
         "description": "Street-style grilled sandwich packed with spiced veg noodles.",
         "image_url": "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Bread",
             "Noodles",
@@ -467,7 +467,7 @@ NEW_ITEMS = [
         "price_paise": 7000,
         "description": "Toasted sandwich stuffed with savory egg-tossed noodles.",
         "image_url": "https://images.unsplash.com/photo-1531664412848-9610afed156c?auto=format&fit=crop&w=900&q=82",
-        "is_veg": false,
+        "is_veg": False,
         "ingredients": [
             "Bread",
             "Noodles",
@@ -483,7 +483,7 @@ NEW_ITEMS = [
         "price_paise": 8000,
         "description": "Crispy grilled sandwich filled with spicy chicken noodles.",
         "image_url": "https://images.unsplash.com/photo-1705131186176-1c7cdb830815?auto=format&fit=crop&w=900&q=82",
-        "is_veg": false,
+        "is_veg": False,
         "ingredients": [
             "Bread",
             "Noodles",
@@ -499,7 +499,7 @@ NEW_ITEMS = [
         "price_paise": 4000,
         "description": "Classic masala Maggi noodles tossed with fresh vegetables.",
         "image_url": "https://images.unsplash.com/photo-1789990661731-878e7aa4a2ca?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Maggi noodles",
             "Masala seasoning",
@@ -515,7 +515,7 @@ NEW_ITEMS = [
         "price_paise": 7000,
         "description": "Generous double portion of hot vegetable masala Maggi.",
         "image_url": "https://images.unsplash.com/photo-1789990661731-878e7aa4a2ca?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Maggi noodles",
             "Masala seasoning",
@@ -530,7 +530,7 @@ NEW_ITEMS = [
         "price_paise": 5500,
         "description": "Steaming masala Maggi topped with creamy melted cheese.",
         "image_url": "https://images.unsplash.com/photo-1789999964582-b1c9b78c8488?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Maggi noodles",
             "Cheese",
@@ -545,7 +545,7 @@ NEW_ITEMS = [
         "price_paise": 5000,
         "description": "Hot masala Maggi cooked with juicy sweet corn kernels.",
         "image_url": "https://images.unsplash.com/photo-1789990661731-878e7aa4a2ca?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Maggi noodles",
             "Sweet corn",
@@ -560,7 +560,7 @@ NEW_ITEMS = [
         "price_paise": 6500,
         "description": "Creamy cheesy Maggi loaded with sweet corn.",
         "image_url": "https://images.unsplash.com/photo-1789999964582-b1c9b78c8488?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Maggi noodles",
             "Sweet corn",
@@ -575,7 +575,7 @@ NEW_ITEMS = [
         "price_paise": 5000,
         "description": "Masala Maggi stir-fried with crunchy green capsicum.",
         "image_url": "https://images.unsplash.com/photo-1789990661731-878e7aa4a2ca?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Maggi noodles",
             "Capsicum",
@@ -590,7 +590,7 @@ NEW_ITEMS = [
         "price_paise": 5000,
         "description": "Tangy masala Maggi cooked with fresh chopped tomatoes.",
         "image_url": "https://images.unsplash.com/photo-1585032226651-759b368d7246?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Maggi noodles",
             "Tomato",
@@ -605,7 +605,7 @@ NEW_ITEMS = [
         "price_paise": 5000,
         "description": "Savory masala Maggi tossed with saut\u00e9ed onions.",
         "image_url": "https://images.unsplash.com/photo-1585032226651-759b368d7246?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Maggi noodles",
             "Onion",
@@ -620,7 +620,7 @@ NEW_ITEMS = [
         "price_paise": 5500,
         "description": "Classic masala Maggi scrambled with seasoned egg.",
         "image_url": "https://images.unsplash.com/photo-1761125064946-91354a5c65ac?auto=format&fit=crop&w=900&q=82",
-        "is_veg": false,
+        "is_veg": False,
         "ingredients": [
             "Maggi noodles",
             "Egg",
@@ -635,7 +635,7 @@ NEW_ITEMS = [
         "price_paise": 7000,
         "description": "Scrambled egg Maggi finished with melted cheese.",
         "image_url": "https://images.unsplash.com/photo-1761125064946-91354a5c65ac?auto=format&fit=crop&w=900&q=82",
-        "is_veg": false,
+        "is_veg": False,
         "ingredients": [
             "Maggi noodles",
             "Egg",
@@ -650,7 +650,7 @@ NEW_ITEMS = [
         "price_paise": 7000,
         "description": "Masala Maggi cooked with egg and sweet corn.",
         "image_url": "https://images.unsplash.com/photo-1761125064946-91354a5c65ac?auto=format&fit=crop&w=900&q=82",
-        "is_veg": false,
+        "is_veg": False,
         "ingredients": [
             "Maggi noodles",
             "Egg",
@@ -665,7 +665,7 @@ NEW_ITEMS = [
         "price_paise": 6500,
         "description": "Spiced Maggi noodles tossed with soft paneer cubes.",
         "image_url": "https://images.unsplash.com/photo-1789990661731-878e7aa4a2ca?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Maggi noodles",
             "Paneer",
@@ -680,7 +680,7 @@ NEW_ITEMS = [
         "price_paise": 8000,
         "description": "Rich Maggi noodles with soft paneer and melted cheese.",
         "image_url": "https://images.unsplash.com/photo-1789999964582-b1c9b78c8488?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Maggi noodles",
             "Paneer",
@@ -695,7 +695,7 @@ NEW_ITEMS = [
         "price_paise": 6500,
         "description": "Flavorful masala Maggi cooked with tender spiced chicken.",
         "image_url": "https://images.unsplash.com/photo-1789999964582-b1c9b78c8488?auto=format&fit=crop&w=900&q=82",
-        "is_veg": false,
+        "is_veg": False,
         "ingredients": [
             "Maggi noodles",
             "Chicken",
@@ -710,7 +710,7 @@ NEW_ITEMS = [
         "price_paise": 8000,
         "description": "Spiced chicken Maggi topped with rich melted cheese.",
         "image_url": "https://images.unsplash.com/photo-1789999964582-b1c9b78c8488?auto=format&fit=crop&w=900&q=82",
-        "is_veg": false,
+        "is_veg": False,
         "ingredients": [
             "Maggi noodles",
             "Chicken",
@@ -725,7 +725,7 @@ NEW_ITEMS = [
         "price_paise": 8000,
         "description": "Hearty masala noodles loaded with tender chicken and egg.",
         "image_url": "https://images.unsplash.com/photo-1761125064946-91354a5c65ac?auto=format&fit=crop&w=900&q=82",
-        "is_veg": false,
+        "is_veg": False,
         "ingredients": [
             "Maggi noodles",
             "Chicken",
@@ -740,7 +740,7 @@ NEW_ITEMS = [
         "price_paise": 8500,
         "description": "House special veg Maggi with paneer, sweet corn, veggies, and cheese.",
         "image_url": "https://images.unsplash.com/photo-1789990661731-878e7aa4a2ca?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Maggi noodles",
             "Paneer",
@@ -756,7 +756,7 @@ NEW_ITEMS = [
         "price_paise": 10000,
         "description": "House special Maggi loaded with chicken, egg, cheese, and spices.",
         "image_url": "https://images.unsplash.com/photo-1761125064946-91354a5c65ac?auto=format&fit=crop&w=900&q=82",
-        "is_veg": false,
+        "is_veg": False,
         "ingredients": [
             "Maggi noodles",
             "Chicken",
@@ -772,7 +772,7 @@ NEW_ITEMS = [
         "price_paise": 5000,
         "description": "Soft griddled wrap stuffed with spiced vegetables and tangy sauces.",
         "image_url": "https://images.unsplash.com/photo-1653379557259-48a725b08460?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Flatbread",
             "Mixed vegetables",
@@ -788,7 +788,7 @@ NEW_ITEMS = [
         "price_paise": 5000,
         "description": "Warm wrap rolled with spiced potato filling and crunchy onions.",
         "image_url": "https://images.unsplash.com/photo-1653379557259-48a725b08460?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Flatbread",
             "Potato",
@@ -804,7 +804,7 @@ NEW_ITEMS = [
         "price_paise": 6000,
         "description": "Griddled egg-coated wrap filled with onions and tangy masala.",
         "image_url": "https://images.unsplash.com/photo-1666819615040-eff5e52c778a?auto=format&fit=crop&w=900&q=82",
-        "is_veg": false,
+        "is_veg": False,
         "ingredients": [
             "Flatbread",
             "Egg",
@@ -820,7 +820,7 @@ NEW_ITEMS = [
         "price_paise": 7000,
         "description": "Hearty double-egg wrap rolled with spiced onions and sauce.",
         "image_url": "https://images.unsplash.com/photo-1666819615040-eff5e52c778a?auto=format&fit=crop&w=900&q=82",
-        "is_veg": false,
+        "is_veg": False,
         "ingredients": [
             "Flatbread",
             "Eggs",
@@ -836,7 +836,7 @@ NEW_ITEMS = [
         "price_paise": 7000,
         "description": "Soft wrap filled with spiced paneer cubes, onions, and chutney.",
         "image_url": "https://images.unsplash.com/photo-1653379557259-48a725b08460?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Flatbread",
             "Paneer",
@@ -852,7 +852,7 @@ NEW_ITEMS = [
         "price_paise": 7000,
         "description": "Juicy spiced chicken rolled in a warm wrap with sauces.",
         "image_url": "https://images.unsplash.com/photo-1666819615040-eff5e52c778a?auto=format&fit=crop&w=900&q=82",
-        "is_veg": false,
+        "is_veg": False,
         "ingredients": [
             "Flatbread",
             "Chicken",
@@ -868,7 +868,7 @@ NEW_ITEMS = [
         "price_paise": 8000,
         "description": "Egg-lined wrap stuffed with seasoned chicken and tangy spices.",
         "image_url": "https://images.unsplash.com/photo-1666819615040-eff5e52c778a?auto=format&fit=crop&w=900&q=82",
-        "is_veg": false,
+        "is_veg": False,
         "ingredients": [
             "Flatbread",
             "Chicken",
@@ -884,7 +884,7 @@ NEW_ITEMS = [
         "price_paise": 9000,
         "description": "Loaded double-egg wrap packed with spiced chicken and sauces.",
         "image_url": "https://images.unsplash.com/photo-1666819615040-eff5e52c778a?auto=format&fit=crop&w=900&q=82",
-        "is_veg": false,
+        "is_veg": False,
         "ingredients": [
             "Flatbread",
             "Chicken",
@@ -900,7 +900,7 @@ NEW_ITEMS = [
         "price_paise": 1500,
         "description": "Hot aromatic Nescafe Sunrise filter-style instant coffee.",
         "image_url": "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Nescafe Sunrise coffee",
             "Milk",
@@ -915,7 +915,7 @@ NEW_ITEMS = [
         "price_paise": 1500,
         "description": "Warm comforting milk tea infused with fragrant cardamom.",
         "image_url": "https://images.unsplash.com/photo-1571934811356-5cc061b6821f?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Nestea cardamom tea",
             "Milk",
@@ -930,7 +930,7 @@ NEW_ITEMS = [
         "price_paise": 1500,
         "description": "Light, soothing hot black tea brightened with fresh lemon.",
         "image_url": "https://images.unsplash.com/photo-1606444006818-3e66c09f2724?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Tea",
             "Lemon",
@@ -945,7 +945,7 @@ NEW_ITEMS = [
         "price_paise": 4000,
         "description": "Chilled, zesty Nestea iced lemon tea served over ice.",
         "image_url": "https://images.unsplash.com/photo-1681974913878-1c446bac7cf5?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Nestea iced lemon tea",
             "Cold water",
@@ -960,7 +960,7 @@ NEW_ITEMS = [
         "price_paise": 6000,
         "description": "Thick, frothy chilled frappe cold coffee blended smooth.",
         "image_url": "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Coffee",
             "Milk",
@@ -975,7 +975,7 @@ NEW_ITEMS = [
         "price_paise": 7000,
         "description": "Crispy golden potato fries lightly tossed with salt.",
         "image_url": "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Potato",
             "Cooking oil",
@@ -989,7 +989,7 @@ NEW_ITEMS = [
         "price_paise": 4000,
         "description": "Fluffy pan-cooked egg omelette with onion, chili, and herbs.",
         "image_url": "https://images.unsplash.com/photo-1563690449029-d6e1b8d6003d?auto=format&fit=crop&w=900&q=82",
-        "is_veg": false,
+        "is_veg": False,
         "ingredients": [
             "Eggs",
             "Onion",
@@ -1005,7 +1005,7 @@ NEW_ITEMS = [
         "price_paise": 5000,
         "description": "Spiced egg omelette folded with golden buttered toast.",
         "image_url": "https://images.unsplash.com/photo-1788462612950-b4a7163d1d25?auto=format&fit=crop&w=900&q=82",
-        "is_veg": false,
+        "is_veg": False,
         "ingredients": [
             "Eggs",
             "Bread",
@@ -1021,7 +1021,7 @@ NEW_ITEMS = [
         "price_paise": 6500,
         "description": "Buttered bread omelette filled with gooey melted cheese.",
         "image_url": "https://images.unsplash.com/photo-1788462612950-b4a7163d1d25?auto=format&fit=crop&w=900&q=82",
-        "is_veg": false,
+        "is_veg": False,
         "ingredients": [
             "Eggs",
             "Bread",
@@ -1037,7 +1037,7 @@ NEW_ITEMS = [
         "price_paise": 6500,
         "description": "Savory fluffy omelette stuffed with spiced chicken pieces.",
         "image_url": "https://images.unsplash.com/photo-1563690449029-d6e1b8d6003d?auto=format&fit=crop&w=900&q=82",
-        "is_veg": false,
+        "is_veg": False,
         "ingredients": [
             "Eggs",
             "Chicken",
@@ -1053,7 +1053,7 @@ NEW_ITEMS = [
         "price_paise": 7500,
         "description": "Toasted bread omelette loaded with seasoned chicken.",
         "image_url": "https://images.unsplash.com/photo-1788462612950-b4a7163d1d25?auto=format&fit=crop&w=900&q=82",
-        "is_veg": false,
+        "is_veg": False,
         "ingredients": [
             "Eggs",
             "Bread",
@@ -1069,7 +1069,7 @@ NEW_ITEMS = [
         "price_paise": 7000,
         "description": "Crispy golden bite-sized vegetable nuggets served hot.",
         "image_url": "https://images.unsplash.com/photo-1776429970081-7b8d52506608?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Mixed vegetables",
             "Potato",
@@ -1085,7 +1085,7 @@ NEW_ITEMS = [
         "price_paise": 7000,
         "description": "Crispy spiced vegetable patty with fresh toppings in a toasted bun.",
         "image_url": "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Burger bun",
             "Vegetable patty",
@@ -1101,7 +1101,7 @@ NEW_ITEMS = [
         "price_paise": 8000,
         "description": "Juicy crispy chicken patty with lettuce and creamy mayo in a bun.",
         "image_url": "https://images.unsplash.com/photo-1481070555726-e2fe8357725c?auto=format&fit=crop&w=900&q=82",
-        "is_veg": false,
+        "is_veg": False,
         "ingredients": [
             "Burger bun",
             "Chicken patty",
@@ -1117,7 +1117,7 @@ NEW_ITEMS = [
         "price_paise": 4000,
         "description": "Crisp puris topped with spiced potato, chutneys, and sev.",
         "image_url": "https://images.unsplash.com/photo-1781243680771-1fea4521e196?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Puri",
             "Potato",
@@ -1133,7 +1133,7 @@ NEW_ITEMS = [
         "price_paise": 4000,
         "description": "Crunchy puffed rice tossed with vegetables, sev, and tangy chutneys.",
         "image_url": "https://images.unsplash.com/photo-1586357507341-3fbe59f2a5d9?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Puffed rice",
             "Sev",
@@ -1149,7 +1149,7 @@ NEW_ITEMS = [
         "price_paise": 3500,
         "description": "Crisp hollow puris stuffed with potato and tangy spiced mint water.",
         "image_url": "https://images.unsplash.com/photo-1781243680771-1fea4521e196?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Puri",
             "Potato",
@@ -1165,7 +1165,7 @@ NEW_ITEMS = [
         "price_paise": 4000,
         "description": "Flat crisp puris loaded with potato, onions, chutneys, and fine sev.",
         "image_url": "https://images.unsplash.com/photo-1781243680771-1fea4521e196?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Flat puri",
             "Potato",
@@ -1181,7 +1181,7 @@ NEW_ITEMS = [
         "price_paise": 4000,
         "description": "Stuffed puris topped with chilled sweet yogurt, chutneys, and sev.",
         "image_url": "https://images.unsplash.com/photo-1781243680771-1fea4521e196?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Puri",
             "Curd",
@@ -1197,7 +1197,7 @@ NEW_ITEMS = [
         "price_paise": 4000,
         "description": "Crushed hot samosa topped with chickpea curry, curd, and chutneys.",
         "image_url": "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Samosa",
             "Chickpeas",
@@ -1213,7 +1213,7 @@ NEW_ITEMS = [
         "price_paise": 4000,
         "description": "Flaky kachori topped with spiced gravy, chutneys, and crunchy sev.",
         "image_url": "https://images.unsplash.com/photo-1750767396956-da1796f33ad1?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Kachori",
             "Potato",
@@ -1229,7 +1229,7 @@ NEW_ITEMS = [
         "price_paise": 4000,
         "description": "Crisp kachori drenched in chilled yogurt, spices, and sweet chutney.",
         "image_url": "https://images.unsplash.com/photo-1750767396956-da1796f33ad1?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Kachori",
             "Curd",
@@ -1245,7 +1245,7 @@ NEW_ITEMS = [
         "price_paise": 4000,
         "description": "Warm samosa topped with creamy chilled curd and tangy chutneys.",
         "image_url": "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Samosa",
             "Curd",
@@ -1261,7 +1261,7 @@ NEW_ITEMS = [
         "price_paise": 4000,
         "description": "Crushed puris soaked in hot spiced green peas gravy with onions and sev.",
         "image_url": "https://images.unsplash.com/photo-1760263051323-fcd7da7040b0?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Puri",
             "Green peas gravy",
@@ -1277,7 +1277,7 @@ NEW_ITEMS = [
         "price_paise": 4000,
         "description": "Crunchy roasted peanuts tossed with onion, tomato, lemon, and chaat masala.",
         "image_url": "https://images.unsplash.com/photo-1586357507341-3fbe59f2a5d9?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Roasted peanuts",
             "Onion",
@@ -1293,7 +1293,7 @@ NEW_ITEMS = [
         "price_paise": 2000,
         "description": "Crisp, flaky golden kachori served with chutney.",
         "image_url": "https://images.unsplash.com/photo-1750767396956-da1796f33ad1?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Flour",
             "Spiced lentil filling",
@@ -1308,7 +1308,7 @@ NEW_ITEMS = [
         "price_paise": 2000,
         "description": "Hot, crispy spiced potato samosa served with chutney.",
         "image_url": "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Flour",
             "Potato",
@@ -1324,7 +1324,7 @@ NEW_ITEMS = [
         "price_paise": 4500,
         "description": "Loaded house special bhel puri with extra chutneys, peanuts, and sev.",
         "image_url": "https://images.unsplash.com/photo-1586357507341-3fbe59f2a5d9?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Puffed rice",
             "Sev",
@@ -1340,7 +1340,7 @@ NEW_ITEMS = [
         "price_paise": 4500,
         "description": "Tangy bhel puri mixed with juicy sweet corn and chaat spices.",
         "image_url": "https://images.unsplash.com/photo-1586357507341-3fbe59f2a5d9?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Puffed rice",
             "Sweet corn",
@@ -1356,7 +1356,7 @@ NEW_ITEMS = [
         "price_paise": 4500,
         "description": "Crisp papdi layered with spiced potato, chutneys, and masala.",
         "image_url": "https://images.unsplash.com/photo-1760263051323-fcd7da7040b0?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Papdi",
             "Potato",
@@ -1372,7 +1372,7 @@ NEW_ITEMS = [
         "price_paise": 4500,
         "description": "Flavorful street-style medley of crisp chaat, chutneys, and spices.",
         "image_url": "https://images.unsplash.com/photo-1760263051323-fcd7da7040b0?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Papdi",
             "Puffed rice",
@@ -1388,7 +1388,7 @@ NEW_ITEMS = [
         "price_paise": 4500,
         "description": "Zesty puffed rice tossed with mustard oil, peanuts, onion, and spices.",
         "image_url": "https://images.unsplash.com/photo-1586357507341-3fbe59f2a5d9?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Puffed rice",
             "Peanuts",
@@ -1404,7 +1404,7 @@ NEW_ITEMS = [
         "price_paise": 4000,
         "description": "Crispy spiced potato tikki topped with curd, chutneys, and sev.",
         "image_url": "https://images.unsplash.com/photo-1750767396956-da1796f33ad1?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Potato tikki",
             "Curd",
@@ -1420,7 +1420,7 @@ NEW_ITEMS = [
         "price_paise": 4000,
         "description": "Crunchy papdi topped with chilled curd, potato, and tangy chutneys.",
         "image_url": "https://images.unsplash.com/photo-1781243680771-1fea4521e196?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Papdi",
             "Curd",
@@ -1436,7 +1436,7 @@ NEW_ITEMS = [
         "price_paise": 2000,
         "description": "Quick mini portion of classic samosa chaat with chutneys.",
         "image_url": "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Samosa",
             "Chutney",
@@ -1451,7 +1451,7 @@ NEW_ITEMS = [
         "price_paise": 2000,
         "description": "Quick mini portion of crisp kachori chaat with chutneys.",
         "image_url": "https://images.unsplash.com/photo-1750767396956-da1796f33ad1?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Kachori",
             "Chutney",
@@ -1466,7 +1466,7 @@ NEW_ITEMS = [
         "price_paise": 4000,
         "description": "Soft griddled wrap stuffed with spiced mixed vegetables and sauces.",
         "image_url": "https://images.unsplash.com/photo-1653379557259-48a725b08460?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Flatbread",
             "Mixed vegetables",
@@ -1482,7 +1482,7 @@ NEW_ITEMS = [
         "price_paise": 5500,
         "description": "Spiced vegetable roll layered with creamy melted cheese.",
         "image_url": "https://images.unsplash.com/photo-1653379557259-48a725b08460?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Flatbread",
             "Vegetables",
@@ -1498,7 +1498,7 @@ NEW_ITEMS = [
         "price_paise": 6000,
         "description": "Flaky roll layered with a double-egg omelette, onions, and spices.",
         "image_url": "https://images.unsplash.com/photo-1666819615040-eff5e52c778a?auto=format&fit=crop&w=900&q=82",
-        "is_veg": false,
+        "is_veg": False,
         "ingredients": [
             "Flatbread",
             "2 Eggs",
@@ -1514,7 +1514,7 @@ NEW_ITEMS = [
         "price_paise": 6000,
         "description": "Griddled wrap filled with seasoned paneer cubes and crunchy onions.",
         "image_url": "https://images.unsplash.com/photo-1653379557259-48a725b08460?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Flatbread",
             "Paneer",
@@ -1530,7 +1530,7 @@ NEW_ITEMS = [
         "price_paise": 6000,
         "description": "Warm roll stuffed with saut\u00e9ed spiced mushrooms and veggies.",
         "image_url": "https://images.unsplash.com/photo-1653379557259-48a725b08460?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Flatbread",
             "Mushroom",
@@ -1546,7 +1546,7 @@ NEW_ITEMS = [
         "price_paise": 6500,
         "description": "Juicy spiced chicken rolled in soft flatbread with onions and chutney.",
         "image_url": "https://images.unsplash.com/photo-1666819615040-eff5e52c778a?auto=format&fit=crop&w=900&q=82",
-        "is_veg": false,
+        "is_veg": False,
         "ingredients": [
             "Flatbread",
             "Chicken",
@@ -1562,7 +1562,7 @@ NEW_ITEMS = [
         "price_paise": 7000,
         "description": "Egg-lined wrap stuffed with seasoned paneer and tangy sauces.",
         "image_url": "https://images.unsplash.com/photo-1666819615040-eff5e52c778a?auto=format&fit=crop&w=900&q=82",
-        "is_veg": false,
+        "is_veg": False,
         "ingredients": [
             "Flatbread",
             "Egg",
@@ -1578,7 +1578,7 @@ NEW_ITEMS = [
         "price_paise": 7000,
         "description": "Egg-coated flatbread packed with tender spiced chicken and onions.",
         "image_url": "https://images.unsplash.com/photo-1666819615040-eff5e52c778a?auto=format&fit=crop&w=900&q=82",
-        "is_veg": false,
+        "is_veg": False,
         "ingredients": [
             "Flatbread",
             "Egg",
@@ -1594,7 +1594,7 @@ NEW_ITEMS = [
         "price_paise": 7000,
         "description": "Rich egg wrap filled with spiced paneer and melted cheese.",
         "image_url": "https://images.unsplash.com/photo-1666819615040-eff5e52c778a?auto=format&fit=crop&w=900&q=82",
-        "is_veg": false,
+        "is_veg": False,
         "ingredients": [
             "Flatbread",
             "Egg",
@@ -1610,7 +1610,7 @@ NEW_ITEMS = [
         "price_paise": 7500,
         "description": "Soft roll loaded with spiced paneer and generous melted cheese.",
         "image_url": "https://images.unsplash.com/photo-1653379557259-48a725b08460?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Flatbread",
             "Paneer",
@@ -1626,7 +1626,7 @@ NEW_ITEMS = [
         "price_paise": 8000,
         "description": "Hearty spiced chicken roll finished with melted cheese.",
         "image_url": "https://images.unsplash.com/photo-1666819615040-eff5e52c778a?auto=format&fit=crop&w=900&q=82",
-        "is_veg": false,
+        "is_veg": False,
         "ingredients": [
             "Flatbread",
             "Chicken",
@@ -1642,7 +1642,7 @@ NEW_ITEMS = [
         "price_paise": 2500,
         "description": "Hot two-egg pan-cooked omelette seasoned with onion and pepper.",
         "image_url": "https://images.unsplash.com/photo-1563690449029-d6e1b8d6003d?auto=format&fit=crop&w=900&q=82",
-        "is_veg": false,
+        "is_veg": False,
         "ingredients": [
             "2 Eggs",
             "Onion",
@@ -1658,7 +1658,7 @@ NEW_ITEMS = [
         "price_paise": 2500,
         "description": "Two freshly boiled eggs served with pepper and salt.",
         "image_url": "https://images.unsplash.com/photo-1557965983-5b9fc9ab9014?auto=format&fit=crop&w=900&q=82",
-        "is_veg": false,
+        "is_veg": False,
         "ingredients": [
             "2 Eggs",
             "Black pepper",
@@ -1672,7 +1672,7 @@ NEW_ITEMS = [
         "price_paise": 2000,
         "description": "Chilled, refreshing spiced buttermilk (chaas).",
         "image_url": "https://images.unsplash.com/photo-1650265929240-fbf163e0d003?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Yogurt",
             "Water",
@@ -1688,7 +1688,7 @@ NEW_ITEMS = [
         "price_paise": 3000,
         "description": "Two warm, soft milk-solid dumplings soaked in cardamom sugar syrup.",
         "image_url": "https://images.unsplash.com/photo-1666190092159-3171cf0fbb12?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Khoya",
             "Sugar syrup",
@@ -1703,7 +1703,7 @@ NEW_ITEMS = [
         "price_paise": 3500,
         "description": "Classic soft bread layered with creamy butter and sweet fruit jam.",
         "image_url": "https://images.unsplash.com/photo-1717398804885-a6c22b3e5c2f?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Bread",
             "Butter",
@@ -1717,7 +1717,7 @@ NEW_ITEMS = [
         "price_paise": 4000,
         "description": "Fresh vegetable sandwich with cucumber, tomato, onion, and chutney.",
         "image_url": "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Bread",
             "Cucumber",
@@ -1733,7 +1733,7 @@ NEW_ITEMS = [
         "price_paise": 4500,
         "description": "Simple, soft sandwich filled with sliced cheese and butter.",
         "image_url": "https://images.unsplash.com/photo-1717398804885-a6c22b3e5c2f?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Bread",
             "Cheese",
@@ -1748,7 +1748,7 @@ NEW_ITEMS = [
         "price_paise": 4500,
         "description": "Creamy spinach and sweet corn grilled between crisp bread slices.",
         "image_url": "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Bread",
             "Spinach",
@@ -1764,7 +1764,7 @@ NEW_ITEMS = [
         "price_paise": 5000,
         "description": "Smoky spiced paneer tikka grilled in crisp buttered bread.",
         "image_url": "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Bread",
             "Paneer tikka",
@@ -1780,7 +1780,7 @@ NEW_ITEMS = [
         "price_paise": 5000,
         "description": "Savory saut\u00e9ed mushrooms and herbs in grilled bread.",
         "image_url": "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Bread",
             "Mushroom",
@@ -1796,7 +1796,7 @@ NEW_ITEMS = [
         "price_paise": 5000,
         "description": "Toasted vegetable sandwich topped with melted cheese.",
         "image_url": "https://images.unsplash.com/photo-1717398804885-a6c22b3e5c2f?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Bread",
             "Mixed vegetables",
@@ -1812,7 +1812,7 @@ NEW_ITEMS = [
         "price_paise": 5500,
         "description": "Crisp grilled veg sandwich loaded with extra melted cheese.",
         "image_url": "https://images.unsplash.com/photo-1717398804885-a6c22b3e5c2f?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Bread",
             "Vegetables",
@@ -1828,7 +1828,7 @@ NEW_ITEMS = [
         "price_paise": 4000,
         "description": "Sweet and crisp grilled sandwich filled with fresh diced fruits.",
         "image_url": "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Bread",
             "Seasonal fruits",
@@ -1843,7 +1843,7 @@ NEW_ITEMS = [
         "price_paise": 5500,
         "description": "Grilled sandwich stuffed with spiced paneer and gooey cheese.",
         "image_url": "https://images.unsplash.com/photo-1717398804885-a6c22b3e5c2f?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Bread",
             "Paneer",
@@ -1859,7 +1859,7 @@ NEW_ITEMS = [
         "price_paise": 4500,
         "description": "Golden-brown grilled cheese sandwich with melty center.",
         "image_url": "https://images.unsplash.com/photo-1717398804885-a6c22b3e5c2f?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Bread",
             "Cheese",
@@ -1874,7 +1874,7 @@ NEW_ITEMS = [
         "price_paise": 4500,
         "description": "Spiced potato masala and melted cheese grilled to a crunch.",
         "image_url": "https://images.unsplash.com/photo-1717398804885-a6c22b3e5c2f?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Bread",
             "Potato masala",
@@ -1890,7 +1890,7 @@ NEW_ITEMS = [
         "price_paise": 5000,
         "description": "Sweet corn and melted cheese grilled between golden bread slices.",
         "image_url": "https://images.unsplash.com/photo-1717398804885-a6c22b3e5c2f?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Bread",
             "Sweet corn",
@@ -1906,7 +1906,7 @@ NEW_ITEMS = [
         "price_paise": 5000,
         "description": "Grilled sandwich filled with seasoned egg and crisp onions.",
         "image_url": "https://images.unsplash.com/photo-1531664412848-9610afed156c?auto=format&fit=crop&w=900&q=82",
-        "is_veg": false,
+        "is_veg": False,
         "ingredients": [
             "Bread",
             "Egg",
@@ -1922,7 +1922,7 @@ NEW_ITEMS = [
         "price_paise": 5000,
         "description": "Fluffy masala omelette folded inside warm toasted bread.",
         "image_url": "https://images.unsplash.com/photo-1531664412848-9610afed156c?auto=format&fit=crop&w=900&q=82",
-        "is_veg": false,
+        "is_veg": False,
         "ingredients": [
             "Bread",
             "Egg omelette",
@@ -1937,7 +1937,7 @@ NEW_ITEMS = [
         "price_paise": 6500,
         "description": "Grilled sandwich packed with tender seasoned chicken and mayo.",
         "image_url": "https://images.unsplash.com/photo-1705131186176-1c7cdb830815?auto=format&fit=crop&w=900&q=82",
-        "is_veg": false,
+        "is_veg": False,
         "ingredients": [
             "Bread",
             "Chicken",
@@ -1953,7 +1953,7 @@ NEW_ITEMS = [
         "price_paise": 6500,
         "description": "Spiced chicken and melted cheese grilled until golden crisp.",
         "image_url": "https://images.unsplash.com/photo-1705131186176-1c7cdb830815?auto=format&fit=crop&w=900&q=82",
-        "is_veg": false,
+        "is_veg": False,
         "ingredients": [
             "Bread",
             "Chicken",
@@ -1969,7 +1969,7 @@ NEW_ITEMS = [
         "price_paise": 4000,
         "description": "Hot masala Maggie noodles cooked with fresh vegetables.",
         "image_url": "https://images.unsplash.com/photo-1789990661731-878e7aa4a2ca?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Maggie noodles",
             "Masala",
@@ -1983,7 +1983,7 @@ NEW_ITEMS = [
         "price_paise": 5000,
         "description": "Classic masala Maggie loaded with juicy sweet corn.",
         "image_url": "https://images.unsplash.com/photo-1789990661731-878e7aa4a2ca?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Maggie noodles",
             "Sweet corn",
@@ -1997,7 +1997,7 @@ NEW_ITEMS = [
         "price_paise": 5000,
         "description": "Steaming masala Maggie tossed with scrambled egg.",
         "image_url": "https://images.unsplash.com/photo-1761125064946-91354a5c65ac?auto=format&fit=crop&w=900&q=82",
-        "is_veg": false,
+        "is_veg": False,
         "ingredients": [
             "Maggie noodles",
             "Egg",
@@ -2011,7 +2011,7 @@ NEW_ITEMS = [
         "price_paise": 6500,
         "description": "Creamy, rich masala Maggie finished with melted cheese.",
         "image_url": "https://images.unsplash.com/photo-1789999964582-b1c9b78c8488?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Maggie noodles",
             "Cheese",
@@ -2026,7 +2026,7 @@ NEW_ITEMS = [
         "price_paise": 6500,
         "description": "Spiced Maggie noodles topped with soft paneer cubes.",
         "image_url": "https://images.unsplash.com/photo-1789990661731-878e7aa4a2ca?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Maggie noodles",
             "Paneer",
@@ -2040,7 +2040,7 @@ NEW_ITEMS = [
         "price_paise": 4000,
         "description": "Classic hot canteen-style masala Maggie noodles.",
         "image_url": "https://images.unsplash.com/photo-1789990661731-878e7aa4a2ca?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Maggie noodles",
             "Masala seasoning"
@@ -2053,7 +2053,7 @@ NEW_ITEMS = [
         "price_paise": 7000,
         "description": "Flavorful masala Maggie cooked with spiced chicken pieces.",
         "image_url": "https://images.unsplash.com/photo-1789999964582-b1c9b78c8488?auto=format&fit=crop&w=900&q=82",
-        "is_veg": false,
+        "is_veg": False,
         "ingredients": [
             "Maggie noodles",
             "Chicken",
@@ -2067,7 +2067,7 @@ NEW_ITEMS = [
         "price_paise": 6500,
         "description": "Scrambled egg Maggie topped with rich melted cheese.",
         "image_url": "https://images.unsplash.com/photo-1761125064946-91354a5c65ac?auto=format&fit=crop&w=900&q=82",
-        "is_veg": false,
+        "is_veg": False,
         "ingredients": [
             "Maggie noodles",
             "Egg",
@@ -2082,7 +2082,7 @@ NEW_ITEMS = [
         "price_paise": 5500,
         "description": "Penne pasta tossed in tangy creamy sauce with fresh vegetables.",
         "image_url": "https://images.unsplash.com/photo-1781332147533-aefdfe14dc2c?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Penne pasta",
             "Vegetables",
@@ -2097,7 +2097,7 @@ NEW_ITEMS = [
         "price_paise": 6000,
         "description": "Creamy penne pasta loaded with sweet corn and Italian herbs.",
         "image_url": "https://images.unsplash.com/photo-1781332144863-62a26093b4bd?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Penne pasta",
             "Sweet corn",
@@ -2112,7 +2112,7 @@ NEW_ITEMS = [
         "price_paise": 6000,
         "description": "Savory spiced pasta tossed with scrambled egg and veggies.",
         "image_url": "https://images.unsplash.com/photo-1781332144863-62a26093b4bd?auto=format&fit=crop&w=900&q=82",
-        "is_veg": false,
+        "is_veg": False,
         "ingredients": [
             "Penne pasta",
             "Egg",
@@ -2127,7 +2127,7 @@ NEW_ITEMS = [
         "price_paise": 7000,
         "description": "Rich, indulgent penne pasta coated in creamy melted cheese.",
         "image_url": "https://images.unsplash.com/photo-1781332147533-aefdfe14dc2c?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Penne pasta",
             "Cheese",
@@ -2142,7 +2142,7 @@ NEW_ITEMS = [
         "price_paise": 7000,
         "description": "Creamy spiced pasta tossed with soft paneer cubes and herbs.",
         "image_url": "https://images.unsplash.com/photo-1781332147533-aefdfe14dc2c?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Penne pasta",
             "Paneer",
@@ -2157,7 +2157,7 @@ NEW_ITEMS = [
         "price_paise": 8500,
         "description": "Hearty penne pasta cooked with tender chicken in creamy sauce.",
         "image_url": "https://images.unsplash.com/photo-1781332144863-62a26093b4bd?auto=format&fit=crop&w=900&q=82",
-        "is_veg": false,
+        "is_veg": False,
         "ingredients": [
             "Penne pasta",
             "Chicken",
@@ -2172,7 +2172,7 @@ NEW_ITEMS = [
         "price_paise": 4000,
         "description": "Creamy chilled banana blend lightly sweetened and served cold.",
         "image_url": "https://images.unsplash.com/photo-1707219811295-0f283760668b?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Banana",
             "Milk",
@@ -2187,7 +2187,7 @@ NEW_ITEMS = [
         "price_paise": 4000,
         "description": "Energizing cold blend of rich coffee and ripe banana.",
         "image_url": "https://images.unsplash.com/photo-1707219811295-0f283760668b?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Coffee",
             "Banana",
@@ -2202,7 +2202,7 @@ NEW_ITEMS = [
         "price_paise": 4000,
         "description": "Smooth caf\u00e9-style coffee and banana chillers treat.",
         "image_url": "https://images.unsplash.com/photo-1707219811295-0f283760668b?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Coffee",
             "Banana",
@@ -2218,7 +2218,7 @@ NEW_ITEMS = [
         "price_paise": 4000,
         "description": "Refreshing chilled crush combining crisp apple and sweet litchi.",
         "image_url": "https://images.unsplash.com/photo-1683166263544-e754e85c3e7c?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Apple",
             "Litchi",
@@ -2233,7 +2233,7 @@ NEW_ITEMS = [
         "price_paise": 4000,
         "description": "Smooth chilled apple delight drink served fresh.",
         "image_url": "https://images.unsplash.com/photo-1600271886742-f049cd451bba?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Apple",
             "Milk",
@@ -2248,7 +2248,7 @@ NEW_ITEMS = [
         "price_paise": 4000,
         "description": "Fruity chilled blend of crisp apple and tangy berries.",
         "image_url": "https://images.unsplash.com/photo-1579954115563-e72bf1381629?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Apple",
             "Berries",
@@ -2263,7 +2263,7 @@ NEW_ITEMS = [
         "price_paise": 4000,
         "description": "Nutrient-rich fruit and milk energy blend for campus breaks.",
         "image_url": "https://images.unsplash.com/photo-1707219811295-0f283760668b?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Banana",
             "Mixed fruits",
@@ -2278,7 +2278,7 @@ NEW_ITEMS = [
         "price_paise": 4000,
         "description": "Vibrant chilled mixed-fruit crush packed with natural flavors.",
         "image_url": "https://images.unsplash.com/photo-1683166263544-e754e85c3e7c?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Mixed fruits",
             "Ice",
@@ -2292,7 +2292,7 @@ NEW_ITEMS = [
         "price_paise": 4000,
         "description": "Sweet papaya and juicy strawberry blended into a cool crush.",
         "image_url": "https://images.unsplash.com/photo-1579954115563-e72bf1381629?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Papaya",
             "Strawberry",
@@ -2307,7 +2307,7 @@ NEW_ITEMS = [
         "price_paise": 4000,
         "description": "Chilled sweetened flavoured milk served cold.",
         "image_url": "https://images.unsplash.com/photo-1650265929240-fbf163e0d003?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Milk",
             "Natural flavouring",
@@ -2321,7 +2321,7 @@ NEW_ITEMS = [
         "price_paise": 5000,
         "description": "Chilled creamy vanilla custard loaded with fresh diced fruits.",
         "image_url": "https://images.unsplash.com/photo-1493770348161-369560ae357d?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Custard",
             "Apple",
@@ -2337,7 +2337,7 @@ NEW_ITEMS = [
         "price_paise": 4000,
         "description": "Freshly pressed chilled apple juice.",
         "image_url": "https://images.unsplash.com/photo-1600271886742-f049cd451bba?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Apple",
             "Ice"
@@ -2350,7 +2350,7 @@ NEW_ITEMS = [
         "price_paise": 3500,
         "description": "Freshly squeezed sweet lime (mosambi) juice.",
         "image_url": "https://images.unsplash.com/photo-1600271886742-f049cd451bba?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Sweet lime",
             "Salt",
@@ -2364,7 +2364,7 @@ NEW_ITEMS = [
         "price_paise": 3500,
         "description": "Freshly squeezed tangy orange juice served chilled.",
         "image_url": "https://images.unsplash.com/photo-1600271886742-f049cd451bba?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Orange",
             "Ice"
@@ -2377,7 +2377,7 @@ NEW_ITEMS = [
         "price_paise": 3500,
         "description": "Refreshing blend of freshly pressed seasonal fruits.",
         "image_url": "https://images.unsplash.com/photo-1600271886742-f049cd451bba?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Seasonal fruits",
             "Ice"
@@ -2390,7 +2390,7 @@ NEW_ITEMS = [
         "price_paise": 3500,
         "description": "Sweet and tangy freshly extracted pineapple juice.",
         "image_url": "https://images.unsplash.com/photo-1600271886742-f049cd451bba?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Pineapple",
             "Ice"
@@ -2403,7 +2403,7 @@ NEW_ITEMS = [
         "price_paise": 3500,
         "description": "Cooling freshly blended watermelon juice served chilled.",
         "image_url": "https://images.unsplash.com/photo-1683166263544-e754e85c3e7c?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Watermelon",
             "Mint",
@@ -2417,7 +2417,7 @@ NEW_ITEMS = [
         "price_paise": 3500,
         "description": "Naturally sweet, smooth chilled muskmelon juice.",
         "image_url": "https://images.unsplash.com/photo-1623065422902-30a2d299bbe4?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Muskmelon",
             "Ice"
@@ -2430,7 +2430,7 @@ NEW_ITEMS = [
         "price_paise": 3500,
         "description": "Thick, nourishing freshly blended ripe papaya juice.",
         "image_url": "https://images.unsplash.com/photo-1623065422902-30a2d299bbe4?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Papaya",
             "Ice"
@@ -2443,7 +2443,7 @@ NEW_ITEMS = [
         "price_paise": 3500,
         "description": "Creamy, naturally sweet sapota (chikku) drink.",
         "image_url": "https://images.unsplash.com/photo-1707219811295-0f283760668b?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Chikku",
             "Milk",
@@ -2457,7 +2457,7 @@ NEW_ITEMS = [
         "price_paise": 3500,
         "description": "Freshly pressed sweet and tart grape juice.",
         "image_url": "https://images.unsplash.com/photo-1683166263544-e754e85c3e7c?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Grapes",
             "Ice"
@@ -2470,7 +2470,7 @@ NEW_ITEMS = [
         "price_paise": 4000,
         "description": "Freshly pressed ruby-red pomegranate (anar) juice.",
         "image_url": "https://images.unsplash.com/photo-1683166263544-e754e85c3e7c?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Pomegranate",
             "Ice"
@@ -2483,7 +2483,7 @@ NEW_ITEMS = [
         "price_paise": 3500,
         "description": "Zesty cooler with fresh lemon, ginger, and crushed mint.",
         "image_url": "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Lemon",
             "Ginger",
@@ -2499,7 +2499,7 @@ NEW_ITEMS = [
         "price_paise": 3500,
         "description": "Freshly pressed sweet and crisp carrot juice.",
         "image_url": "https://images.unsplash.com/photo-1600271886742-f049cd451bba?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Carrot",
             "Ice"
@@ -2512,7 +2512,7 @@ NEW_ITEMS = [
         "price_paise": 3500,
         "description": "Wholesome freshly pressed carrot and beetroot juice.",
         "image_url": "https://images.unsplash.com/photo-1683166263544-e754e85c3e7c?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Carrot",
             "Beetroot",
@@ -2526,7 +2526,7 @@ NEW_ITEMS = [
         "price_paise": 3500,
         "description": "Refreshing savory-fresh blend of tomato, mint, and carrot.",
         "image_url": "https://images.unsplash.com/photo-1683166263544-e754e85c3e7c?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Tomato",
             "Mint",
@@ -2541,7 +2541,7 @@ NEW_ITEMS = [
         "price_paise": 2500,
         "description": "Classic chilled fresh lime juice, sweet or salted.",
         "image_url": "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Lemon",
             "Water",
@@ -2556,7 +2556,7 @@ NEW_ITEMS = [
         "price_paise": 2000,
         "description": "Cooling spiced buttermilk served chilled.",
         "image_url": "https://images.unsplash.com/photo-1650265929240-fbf163e0d003?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Yogurt",
             "Water",
@@ -2571,7 +2571,7 @@ NEW_ITEMS = [
         "price_paise": 4500,
         "description": "Freshly cut assorted seasonal fruits served in a bowl.",
         "image_url": "https://images.unsplash.com/photo-1493770348161-369560ae357d?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Apple",
             "Papaya",
@@ -2587,7 +2587,7 @@ NEW_ITEMS = [
         "price_paise": 4500,
         "description": "Chilled fruit custard topped with fresh diced seasonal fruits.",
         "image_url": "https://images.unsplash.com/photo-1493770348161-369560ae357d?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Custard",
             "Seasonal fruits"
@@ -2600,7 +2600,7 @@ NEW_ITEMS = [
         "price_paise": 5000,
         "description": "Lush chilled blend of ripe mango and fragrant litchi.",
         "image_url": "https://images.unsplash.com/photo-1623065422902-30a2d299bbe4?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Mango",
             "Litchi",
@@ -2614,7 +2614,7 @@ NEW_ITEMS = [
         "price_paise": 4500,
         "description": "Freshly cut juicy pineapple cubes served chilled.",
         "image_url": "https://images.unsplash.com/photo-1506395308321-904a71783d60?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Pineapple",
             "Chaat masala"
@@ -2627,7 +2627,7 @@ NEW_ITEMS = [
         "price_paise": 4500,
         "description": "Chilled, sweet diced watermelon bowl.",
         "image_url": "https://images.unsplash.com/photo-1506395308321-904a71783d60?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Watermelon"
         ]
@@ -2639,7 +2639,7 @@ NEW_ITEMS = [
         "price_paise": 4500,
         "description": "Freshly diced ripe papaya served in a bowl.",
         "image_url": "https://images.unsplash.com/photo-1506395308321-904a71783d60?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Papaya"
         ]
@@ -2651,7 +2651,7 @@ NEW_ITEMS = [
         "price_paise": 4000,
         "description": "Thick, creamy ripe mango milkshake served chilled.",
         "image_url": "https://images.unsplash.com/photo-1623065422902-30a2d299bbe4?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Mango",
             "Milk",
@@ -2666,7 +2666,7 @@ NEW_ITEMS = [
         "price_paise": 4000,
         "description": "Smooth, nourishing ripe papaya milkshake.",
         "image_url": "https://images.unsplash.com/photo-1623065422902-30a2d299bbe4?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Papaya",
             "Milk",
@@ -2681,7 +2681,7 @@ NEW_ITEMS = [
         "price_paise": 3500,
         "description": "Chilled whisked yogurt lassi, available sweet or salted.",
         "image_url": "https://images.unsplash.com/photo-1650265929240-fbf163e0d003?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Yogurt",
             "Water",
@@ -2695,7 +2695,7 @@ NEW_ITEMS = [
         "price_paise": 4000,
         "description": "Creamy chilled milkshake blended with sweet strawberries.",
         "image_url": "https://images.unsplash.com/photo-1579954115563-e72bf1381629?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Strawberries",
             "Milk",
@@ -2710,7 +2710,7 @@ NEW_ITEMS = [
         "price_paise": 4000,
         "description": "Cool, creamy muskmelon milkshake.",
         "image_url": "https://images.unsplash.com/photo-1623065422902-30a2d299bbe4?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Muskmelon",
             "Milk",
@@ -2725,7 +2725,7 @@ NEW_ITEMS = [
         "price_paise": 5000,
         "description": "Rich, thick chilled chocolate milkshake.",
         "image_url": "https://images.unsplash.com/photo-1541658016709-82535e94bc69?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Cocoa",
             "Milk",
@@ -2740,7 +2740,7 @@ NEW_ITEMS = [
         "price_paise": 1200,
         "description": "Hot, light black tea refreshed with a squeeze of lemon.",
         "image_url": "https://images.unsplash.com/photo-1606444006818-3e66c09f2724?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Tea",
             "Lemon",
@@ -2755,7 +2755,7 @@ NEW_ITEMS = [
         "price_paise": 1200,
         "description": "Crisp, freshly brewed hot black tea.",
         "image_url": "https://images.unsplash.com/photo-1793564480875-bcf3e7cd6697?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Tea leaves",
             "Water",
@@ -2769,7 +2769,7 @@ NEW_ITEMS = [
         "price_paise": 1500,
         "description": "Hot, freshly brewed canteen coffee.",
         "image_url": "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=900&q=82",
-        "is_veg": true,
+        "is_veg": True,
         "ingredients": [
             "Coffee",
             "Milk",

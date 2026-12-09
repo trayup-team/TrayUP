@@ -2,7 +2,7 @@
 
 from app.extensions import db
 from app.models.canteen import CanteenSettings
-from app.models.menu import MenuItem
+from app.models.menu_item import MenuItem
 from app.models.user import User, UserRole
 from app.services.cache_service import clear_all_caches
 from app.services.geofence_service import (
@@ -142,7 +142,7 @@ def test_geofence_verify_and_order_enforcement(app):
     )
     student = User(name="Geo Student", email="geo-student@test.com", role=UserRole.STUDENT, is_active=True)
     student.set_password("StrongPass123!")
-    item = MenuItem(name="Masala Dosa", price_paise=6000, is_available=True)
+    item = MenuItem(name="Masala Dosa", category="Breakfast", price_paise=6000, is_available=True)
     db.session.add_all([settings, student, item])
     db.session.commit()
     clear_all_caches()
