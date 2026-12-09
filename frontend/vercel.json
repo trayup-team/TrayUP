@@ -96,6 +96,11 @@
       "source": "/scanner",
       "destination": "/kitchen/scanner.html",
       "statusCode": 307
+    },
+    {
+      "source": "/games/hopy",
+      "destination": "/games/hopy/",
+      "statusCode": 307
     }
   ],
   "rewrites": [
@@ -122,6 +127,14 @@
     {
       "source": "/games/snake",
       "destination": "/student/games/snake.html"
+    },
+    {
+      "source": "/games/hopy/",
+      "destination": "/student/games/godot/hopy/index.html"
+    },
+    {
+      "source": "/games/hopy/:path*",
+      "destination": "/student/games/godot/hopy/:path*"
     }
   ]
 }

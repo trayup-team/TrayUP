@@ -1,5 +1,5 @@
 (function () {
-  const categories = ["All", "Breakfast", "Lunch", "Snacks", "Drinks", "Featured"];
+  const categories = ["All", "Breakfast", "Lunch", "Snacks", "Drinks", "Sandwiches", "Culinary Range", "Frankie", "Hot Favourites", "Cold Refreshers", "Omelette & Quick Eats", "Burger", "Finer Juice and Chats", "Rolls", "Grill Sandwich", "Maggie", "Pasta", "Fun With Fruits", "Fresh Fruit Juice", "Shakes", "Tea & Coffee", "Featured"];
 
   const header = document.getElementById("app-header");
   const grid = document.getElementById("food-grid");
@@ -114,7 +114,7 @@
     catalog.forEach((item) => {
       const cid = String(item.canteenId || "canteen_1");
       if (!map.has(cid)) {
-        map.set(cid, item.canteenName || (cid === "canteen_2" ? "Secondary Canteen" : "Main Canteen"));
+        map.set(cid, item.canteenName || (cid === "canteen_2" ? "TrayUP Canteen 2" : "TrayUP Canteen 1"));
       }
     });
     const entries = Array.from(map.entries());
@@ -596,6 +596,17 @@
 
   document.getElementById("canteen-filter")?.addEventListener("change", (event) => {
     activeCanteen = event.target.value || "all";
+    if (activeCanteen !== "all" && activeCategory !== "All" && activeCategory !== "Featured") {
+      const hasInCanteen = catalog.some(
+        (item) => (item.canteenId || "canteen_1") === activeCanteen && item.category === activeCategory
+      );
+      if (!hasInCanteen) {
+        activeCategory = "All";
+        document.querySelectorAll(".category-nav a").forEach((link) =>
+          link.classList.toggle("active", link.dataset.navCategory === "All")
+        );
+      }
+    }
     renderCategoryRail();
     renderHero();
     renderCatalog();
@@ -705,16 +716,38 @@
     link.addEventListener("click", showAllMenu)
   );
 
+  let lastSuggestedId = null;
+  let suggestedHistory = [];
+
   document.getElementById("surprise-me").addEventListener("click", () => {
-    const visibleIds = new Set(Array.from(grid.querySelectorAll(".food-card"), (card) => Number(card.dataset.id)));
-    const options = catalog.filter((item) => item.isAvailable && visibleIds.has(item.id));
+    const visibleIds = new Set(Array.from(grid.querySelectorAll(".food-card"), (card) => String(card.dataset.id)));
+    const visibleAvailable = catalog.filter((item) => item.isAvailable && visibleIds.has(String(item.id)));
     const result = document.getElementById("roulette-result");
-    if (!options.length) {
+    if (!visibleAvailable.length) {
       result.innerHTML = '<div class="roulette-placeholder"><span>!</span></div><p>No available dishes match those filters. Clear filters and try again.</p>';
       result.classList.add("is-revealed");
       return;
     }
-    const item = options[Math.floor(Math.random() * options.length)];
+
+    let pool = visibleAvailable;
+    if (pool.length === 1 && String(pool[0].id) === lastSuggestedId) {
+      const allAvailable = catalog.filter((item) => item.isAvailable);
+      if (allAvailable.length > 1) {
+        pool = allAvailable;
+      }
+    }
+
+    let fresh = pool.filter((item) => !suggestedHistory.includes(String(item.id)));
+    if (!fresh.length) {
+      suggestedHistory = [];
+      fresh = pool.filter((item) => String(item.id) !== lastSuggestedId);
+      if (!fresh.length) fresh = pool;
+    }
+
+    const item = fresh[Math.floor(Math.random() * fresh.length)];
+    lastSuggestedId = String(item.id);
+    suggestedHistory.push(lastSuggestedId);
+
     result.innerHTML = `
       <a class="roulette-dish" href="./student/product.html?id=${encodeURIComponent(item.id)}">
         ${item.image ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}">` : ""}
@@ -800,11 +833,16 @@
       if (!Array.isArray(liveItems)) {
         throw new Error("The canteen returned an invalid menu response.");
       }
+      const demoProducts = window.trayDemoData?.products || [];
+      const demoByKey = new Map(
+        demoProducts.map((item) => [`${String(item.name || "").toLowerCase()}::${String(item.category || "").toLowerCase()}`, item])
+      );
       const demoByName = new Map(
-        (window.trayDemoData?.products || []).map((item) => [String(item.name || "").toLowerCase(), item])
+        demoProducts.map((item) => [String(item.name || "").toLowerCase(), item])
       );
       catalog = liveItems.map((live, index) => {
-        const enrichment = demoByName.get(String(live.name || "").toLowerCase()) || {};
+        const key = `${String(live.name || "").toLowerCase()}::${String(live.category || "").toLowerCase()}`;
+        const enrichment = demoByKey.get(key) || demoByName.get(String(live.name || "").toLowerCase()) || {};
         return {
           ...enrichment,
           ...live,
@@ -821,9 +859,17 @@
           isFeatured: Boolean(live.isFeatured ?? enrichment.isFeatured ?? enrichment.isPopular ?? (index < 6))
         };
       });
-      if (catalog.length && !catalog.some((item) => item.isFeatured && item.isAvailable)) {
-        catalog.slice(0, 6).forEach((item) => { if (item.isAvailable) item.isFeatured = true; });
-      }
+      const canteenGroups = new Map();
+      catalog.forEach((item) => {
+        const cid = item.canteenId || "canteen_1";
+        if (!canteenGroups.has(cid)) canteenGroups.set(cid, []);
+        canteenGroups.get(cid).push(item);
+      });
+      canteenGroups.forEach((items) => {
+        if (items.length && !items.some((item) => item.isFeatured && item.isAvailable)) {
+          items.filter((item) => item.isAvailable).slice(0, 6).forEach((item) => { item.isFeatured = true; });
+        }
+      });
       saveCatalogSnapshot(catalog);
       catalogLoading = false;
       catalogError = "";

@@ -45,6 +45,62 @@ def clean_games():
     return redirect(url_for("frontend.games_page"))
 
 
+@frontend_bp.route("/games/chrome-dino", methods=["GET"])
+def game_chrome_dino():
+    return send_from_directory(FRONTEND_DIR, "student/games/chrome-dino.html")
+
+
+@frontend_bp.route("/games/flappy-bird", methods=["GET"])
+def game_flappy_bird():
+    return send_from_directory(FRONTEND_DIR, "student/games/flappy-bird.html")
+
+
+@frontend_bp.route("/games/snake", methods=["GET"])
+def game_snake():
+    return send_from_directory(FRONTEND_DIR, "student/games/snake.html")
+
+
+@frontend_bp.route("/games/hopy", methods=["GET"])
+def game_hopy_redirect():
+    return redirect("/games/hopy/", code=307)
+
+
+@frontend_bp.route("/games/hopy/", methods=["GET"])
+def game_hopy_index():
+    return send_from_directory(os.path.join(FRONTEND_DIR, "student", "games", "godot", "hopy"), "index.html")
+
+
+@frontend_bp.route("/games/hopy/<path:filename>", methods=["GET"])
+def game_hopy_asset(filename):
+    return send_from_directory(os.path.join(FRONTEND_DIR, "student", "games", "godot", "hopy"), filename)
+
+
+
+@frontend_bp.route("/student/<path:filename>", methods=["GET"])
+def serve_student_asset(filename):
+    return send_from_directory(os.path.join(FRONTEND_DIR, "student"), filename)
+
+
+@frontend_bp.route("/css/<path:filename>", methods=["GET"])
+def serve_css_asset(filename):
+    return send_from_directory(os.path.join(FRONTEND_DIR, "css"), filename)
+
+
+@frontend_bp.route("/shared/<path:filename>", methods=["GET"])
+def serve_shared_asset(filename):
+    return send_from_directory(os.path.join(FRONTEND_DIR, "shared"), filename)
+
+
+@frontend_bp.route("/assets/<path:filename>", methods=["GET"])
+def serve_media_asset(filename):
+    return send_from_directory(os.path.join(FRONTEND_DIR, "assets"), filename)
+
+
+@frontend_bp.route("/vendor/<path:filename>", methods=["GET"])
+def serve_vendor_asset(filename):
+    return send_from_directory(os.path.join(FRONTEND_DIR, "vendor"), filename)
+
+
 @frontend_bp.route("/orders", methods=["GET"])
 def clean_orders():
     return redirect(url_for("frontend.serve_frontend", filename="student/tracking.html"))

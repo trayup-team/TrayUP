@@ -84,6 +84,11 @@
     if (callerSignal?.aborted) throw requestAbortError();
 
     const headers = { "Accept": "application/json", ...(extraHeaders || {}) };
+    const geoCoords = window.trayGeofence?.getCoords?.();
+    if (geoCoords && Number.isFinite(geoCoords.lat) && Number.isFinite(geoCoords.lng)) {
+      if (headers["X-User-Lat"] === undefined) headers["X-User-Lat"] = String(geoCoords.lat);
+      if (headers["X-User-Lng"] === undefined) headers["X-User-Lng"] = String(geoCoords.lng);
+    }
     const options = { method, credentials: "include", headers };
     if (body !== undefined) {
       headers["Content-Type"] = "application/json";
@@ -122,6 +127,12 @@
       error.status = response.status;
       error.code = data?.error?.code || (isGatewayStatus(response.status) ? "SERVER_UNAVAILABLE" : undefined);
       error.data = data;
+      if (
+        response.status === 403 &&
+        (error.code === "LOCATION_REQUIRED" || error.code === "OUTSIDE_GEOFENCE" || error.code === "INVALID_LOCATION")
+      ) {
+        window.trayGeofence?.forceReverify?.(error.message);
+      }
       throw error;
     }
     return data;

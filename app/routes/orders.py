@@ -1,4 +1,4 @@
-from flask import Blueprint, current_app, request
+from flask import Blueprint, current_app, request, session
 from flask_login import current_user, login_required
 
 from app.extensions import db, limiter
@@ -8,6 +8,7 @@ from app.security.permissions import roles_required
 from app.responses import error_response, success_response
 from app.services.collection_service import as_utc, get_student_collection_qr
 from app.services.errors import OrderError
+from app.services.geofence_service import enforce_order_geofence
 from app.services.order_details import parse_customer_details
 from app.services.order_query_service import (
     get_order_for_student,
@@ -35,6 +36,11 @@ def create_order_route():
     payload = request.get_json(silent=True)
     if not isinstance(payload, dict):
         return error_response("INVALID_JSON", "Request body must be a JSON object.", 400)
+
+    geofence_ok, geofence_err = enforce_order_geofence(payload, request.headers, session)
+    if not geofence_ok:
+        code, message, status = geofence_err
+        return error_response(code, message, status)
 
     try:
         customer = parse_customer_details(payload)

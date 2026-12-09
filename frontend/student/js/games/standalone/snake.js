@@ -1,4 +1,3 @@
-
 (() => {
 "use strict";
 
@@ -33,13 +32,19 @@ const TYPES = {
   cobra:  { name: "Cobra",  desc: "Hooded · faster", width: 0.96, speed: 1.12, hood: true },
   viper:  { name: "Viper",  desc: "Slim · fastest",  width: 0.68, speed: 1.18, hood: false }
 };
-const settings = { bg: "meadow", skin: "emerald", type: "garter" };
+const CONTROLS = {
+  swipe:   { name: "Instant Swipe", desc: "Zero-delay swipe anywhere", icon: "swipe" },
+  follow:  { name: "Free Finger",   desc: "Steer toward your finger",  icon: "follow" },
+  buttons: { name: "Touch Buttons", desc: "On-screen D-pad buttons",   icon: "buttons" }
+};
+const settings = { bg: "meadow", skin: "emerald", type: "garter", control: "swipe" };
 let best = 0;
 try {
   const s = JSON.parse(localStorage.getItem("snake.settings") || "null");
   if (s && BACKGROUNDS[s.bg]) settings.bg = s.bg;
   if (s && SKINS[s.skin]) settings.skin = s.skin;
   if (s && TYPES[s.type]) settings.type = s.type;
+  if (s && CONTROLS[s.control]) settings.control = s.control;
   best = +(localStorage.getItem("snake.best") || 0) || 0;
 } catch (e) { /* storage unavailable */ }
 function saveSettings() {
@@ -162,11 +167,11 @@ let cols = MIN_COLS;
 let cell = 38, cellTarget = 38, boardX = 0, boardY = 0;
 let sizeCur = 1, sizeTarget = 1;
 let body = [], prev = [], dir = { x: 1, y: 0 }, queue = [];
-let apple = null, balls = [], pendingGrow = 0;
+let apple = null, balls = [], obstacles = [], obstacleStage = 0, pendingGrow = 0;
 let score = 0, apples = 0, acc = 0, interval = BASE_INTERVAL;
 let time = 0, overT = 0, flash = 0, shake = 0;
 let tailGrowT = 1;                  // 0..1 grow-in progress of the newest tail segment
-let reason = "", swipe = null;
+let reason = "", swipe = null, activeFinger = null, activeDpad = null;
 let whiteT = 6, blackT = 10, banner = 0, bannerText = "";
 const parts = Array.from({ length: MAX_PARTICLES }, () => ({ alive: false, x: 0, y: 0, vx: 0, vy: 0, life: 0, max: 1, size: 3, rgb: "255,255,255" }));
 let pIdx = 0;
@@ -211,6 +216,7 @@ function occupiedKeys() {
   const s = new Set();
   for (const b of body) s.add(b.y * cols + b.x);
   for (const b of balls) s.add(b.y * cols + b.x);
+  for (const o of obstacles) s.add(o.y * cols + o.x);
   return s;
 }
 
@@ -240,6 +246,53 @@ function spawnBall(kind) {
   balls.push({ x: c.x, y: c.y, kind, life: kind === "white" ? WHITE_LIFE : BLACK_LIFE, max: kind === "white" ? WHITE_LIFE : BLACK_LIFE });
 }
 
+function spawnObstacles(count) {
+  const occ = occupiedKeys();
+  if (apple) occ.add(apple.y * cols + apple.x);
+  const h = body[0];
+  const dangerLine = new Set();
+  for (let step = 1; step <= 4; step++) {
+    const fx = h.x + dir.x * step, fy = h.y + dir.y * step;
+    if (fx >= 0 && fx < cols && fy >= 0 && fy < ROWS) dangerLine.add(fy * cols + fx);
+  }
+  const candidates = [];
+  for (let i = 0; i < cols * ROWS; i++) {
+    if (occ.has(i) || dangerLine.has(i)) continue;
+    const x = i % cols, y = Math.floor(i / cols);
+    if (Math.abs(x - h.x) + Math.abs(y - h.y) < 3) continue;
+    candidates.push({ x, y });
+  }
+  let added = 0;
+  for (let k = 0; k < count && candidates.length > 0; k++) {
+    const spread = candidates.filter(c => obstacles.every(o => Math.abs(c.x - o.x) + Math.abs(c.y - o.y) >= 4));
+    const pool = spread.length ? spread : candidates;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    obstacles.push({ x: pick.x, y: pick.y, born: time });
+    burst(px(pick.x), py(pick.y), "255,140,70", 16, 180, 2.8);
+    const rm = candidates.findIndex(c => c.x === pick.x && c.y === pick.y);
+    if (rm >= 0) candidates.splice(rm, 1);
+    added++;
+  }
+  return added;
+}
+
+function checkObstacleMilestones() {
+  if (score >= 50 && obstacleStage < 1) {
+    obstacleStage = 1;
+    spawnObstacles(3);
+    shake = Math.max(shake, 6);
+    banner = 2.6;
+    bannerText = "OBSTACLES APPEARED  ·  WATCH OUT!";
+  }
+  if (score >= 150 && obstacleStage < 2) {
+    obstacleStage = 2;
+    spawnObstacles(3);
+    shake = Math.max(shake, 8);
+    banner = 2.8;
+    bannerText = `MORE OBSTACLES  ·  ${obstacles.length} HAZARDS!`;
+  }
+}
+
 function reset() {
   cols = MIN_COLS;
   cell = cellTarget = 38;
@@ -250,7 +303,10 @@ function reset() {
   prev = body.map(p => ({ x: p.x, y: p.y }));
   dir = { x: 1, y: 0 };
   queue = [];
+  swipe = null; activeFinger = null; activeDpad = null;
   balls = [];
+  obstacles = [];
+  obstacleStage = 0;
   pendingGrow = 0;
   score = 0; apples = 0; acc = 0; interval = BASE_INTERVAL;
   overT = 0; flash = 0; shake = 0; reason = ""; tailGrowT = 1;
@@ -273,16 +329,27 @@ function die(why) {
   }
   const h = body[0];
   burst(px(h.x), py(h.y), "255,120,120", 22, 220, 3);
+  if (window.TrayUpGameOver) {
+    window.TrayUpGameOver.show({
+      game: "snake",
+      score,
+      best,
+      subtitle: why,
+      onPlayAgain: () => { reset(); state = "play"; }
+    });
+  }
 }
 
 // One logical step
 function tick() {
   prev = body.map(p => ({ x: p.x, y: p.y }));
+  if (settings.control === "follow" && activeFinger && !queue.length) steerTowardFinger(activeFinger);
   if (queue.length) dir = queue.shift();
   const h = body[0];
   const nh = { x: h.x + dir.x, y: h.y + dir.y };
 
   if (nh.x < 0 || nh.x >= cols || nh.y < 0 || nh.y >= ROWS) { die("You hit the wall"); return; }
+  if (obstacles.some(o => o.x === nh.x && o.y === nh.y)) { die("You hit an obstacle"); return; }
 
   const eat = !!apple && nh.x === apple.x && nh.y === apple.y;
   const bi = balls.findIndex(b => b.x === nh.x && b.y === nh.y);
@@ -312,6 +379,7 @@ function tick() {
       banner = 2.4;
       bannerText = `BOARD GROWS  ·  ${cols} COLUMNS`;
     }
+    checkObstacleMilestones();
     if (!spawnApple()) { die("You filled the board!"); return; }
   }
 
@@ -322,6 +390,7 @@ function tick() {
     score += 30;
     popup(px(nh.x), py(nh.y) - 14, "+30 GROW", "235,245,255");
     burst(px(nh.x), py(nh.y), "255,255,255", 24, 240, 3);
+    checkObstacleMilestones();
   }
 
   if (pendingGrow > 0) {
@@ -695,9 +764,15 @@ function drawHUD() {
 function veil(a) { ctx.fillStyle = `rgba(4,10,8,${a})`; ctx.fillRect(0, 0, W, H); }
 
 const TABS = [
-  { key: "bg",   label: "Background", x: 200, y: 132, w: 176, h: 38 },
-  { key: "skin", label: "Skin",       x: 392, y: 132, w: 176, h: 38 },
-  { key: "type", label: "Snake type", x: 584, y: 132, w: 176, h: 38 }
+  { key: "bg",      label: "Background", x: 196, y: 132, w: 134, h: 38 },
+  { key: "skin",    label: "Skin",       x: 340, y: 132, w: 134, h: 38 },
+  { key: "type",    label: "Snake type", x: 484, y: 132, w: 134, h: 38 },
+  { key: "control", label: "Controls",   x: 628, y: 132, w: 134, h: 38 }
+];
+const CONTROL_CARDS = [
+  { key: "swipe",   x: 200, y: 200, w: 176, h: 180 },
+  { key: "follow",  x: 392, y: 200, w: 176, h: 180 },
+  { key: "buttons", x: 584, y: 200, w: 176, h: 180 }
 ];
 let settingsTab = "bg";
 const BG_CARDS = [
@@ -720,7 +795,10 @@ const TYPE_CARDS = [
 const CLOSE_BTN = { x: 380, y: 418, w: 200, h: 46 };
 
 function cardsForTab() {
-  return settingsTab === "bg" ? BG_CARDS : settingsTab === "skin" ? SKIN_CARDS : TYPE_CARDS;
+  if (settingsTab === "bg") return BG_CARDS;
+  if (settingsTab === "skin") return SKIN_CARDS;
+  if (settingsTab === "type") return TYPE_CARDS;
+  return CONTROL_CARDS;
 }
 
 function drawCardFrame(c, sel, accent) {
@@ -768,13 +846,44 @@ function drawSettings() {
       miniSnake(c.x + c.w / 2, c.y + 84, 100, 22, skin, false);
       text(skin.name, c.x + c.w / 2, c.y + c.h - 22, 17, "#ffffff");
     }
-  } else {
+  } else if (settingsTab === "type") {
     for (const c of TYPE_CARDS) {
       const type = TYPES[c.key];
       drawCardFrame(c, settings.type === c.key, "#9cffb8");
       miniSnake(c.x + c.w / 2, c.y + 84, 100, 22 * type.width, SKINS[settings.skin], type.hood);
       text(type.name, c.x + c.w / 2, c.y + c.h - 40, 17, "#ffffff");
       text(type.desc, c.x + c.w / 2, c.y + c.h - 18, 12, "rgba(200,240,215,0.85)", "center", "500");
+    }
+  } else {
+    for (const c of CONTROL_CARDS) {
+      const ctrl = CONTROLS[c.key];
+      const sel = settings.control === c.key;
+      drawCardFrame(c, sel, "#78ffb0");
+      const cx = c.x + c.w / 2, cy = c.y + 68;
+      ctx.save();
+      ctx.strokeStyle = sel ? "#78ffb0" : "rgba(255,255,255,0.72)";
+      ctx.fillStyle = sel ? "rgba(120,255,176,0.18)" : "rgba(255,255,255,0.08)";
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      if (ctrl.icon === "swipe") {
+        for (const [ax, ay] of [[0, -24], [0, 24], [-24, 0], [24, 0]]) {
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + ax, cy + ay); ctx.stroke();
+        }
+        ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      } else if (ctrl.icon === "follow") {
+        ctx.beginPath(); ctx.arc(cx, cy, 24, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx, cy, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx, cy, 3.5, 0, Math.PI * 2); ctx.fillStyle = "#ffffff"; ctx.fill();
+      } else {
+        const s = 16;
+        for (const [bx, by] of [[0, -18], [0, 18], [-18, 0], [18, 0]]) {
+          rr(cx + bx - s / 2, cy + by - s / 2, s, s, 4); ctx.fill(); ctx.stroke();
+        }
+      }
+      ctx.restore();
+      text(ctrl.name, cx, c.y + c.h - 42, 16, "#ffffff");
+      text(ctrl.desc, cx, c.y + c.h - 20, 11.5, "rgba(255,255,255,0.72)", "center", "600");
     }
   }
 
@@ -800,7 +909,7 @@ function drawOverlay() {
     veil(0.5);
     bigText("PAUSED", W / 2, H / 2, 64, "#ffffff", "255,255,255");
     text("Press P or click to resume", W / 2, H / 2 + 52, 20, "#cfeedb");
-  } else if (state === "over") {
+  } else if (state === "over" && !(window.TrayUpGameOver && window.TrayUpGameOver.isOpen())) {
     veil(0.55);
     bigText("GAME OVER", W / 2, H / 2 - 60, 72, "#ff8a8a", "255,90,90");
     text(reason, W / 2, H / 2, 22, "#ffffff");
@@ -819,12 +928,119 @@ function drawOverlay() {
   }
 }
 
+function drawObstacles() {
+  if (!obstacles.length) return;
+  const palette = settings.bg === "desert"
+    ? { top: "#b5693c", mid: "#7c3f1d", edge: "#421e0b", glow: "rgba(255,155,70,0.45)", mark: "#ffd9a8" }
+    : settings.bg === "night"
+      ? { top: "#53346b", mid: "#2b163d", edge: "#ff477e", glow: "rgba(255,71,126,0.5)", mark: "#ff8fb1" }
+      : { top: "#6f7b77", mid: "#444e4b", edge: "#202725", glow: "rgba(255,110,70,0.4)", mark: "#ffb49a" };
+
+  for (const o of obstacles) {
+    const age = Math.min(1, Math.max(0, (time - o.born) / 0.35));
+    const s = easeOutBack(age);
+    const cx = px(o.x), cy = py(o.y);
+    const size = cell * 0.82 * s;
+    const half = size / 2;
+    const rad = Math.max(4, size * 0.22);
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    const pulse = 0.55 + 0.45 * Math.sin(time * 5 + o.x * 1.7 + o.y);
+    ctx.fillStyle = palette.glow;
+    ctx.globalAlpha = 0.25 + pulse * 0.25;
+    ctx.beginPath();
+    ctx.arc(0, 0, half * 1.15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    ctx.fillStyle = "rgba(0,0,0,0.35)";
+    rrect(-half, -half + 3, size, size, rad);
+    ctx.fill();
+
+    const grad = ctx.createLinearGradient(-half, -half, half, half);
+    grad.addColorStop(0, palette.top);
+    grad.addColorStop(1, palette.mid);
+    ctx.fillStyle = grad;
+    rrect(-half, -half, size, size, rad);
+    ctx.fill();
+
+    ctx.strokeStyle = palette.edge;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.strokeStyle = palette.mark;
+    ctx.lineWidth = Math.max(2, size * 0.1);
+    ctx.lineCap = "round";
+    const m = half * 0.42;
+    ctx.beginPath();
+    ctx.moveTo(-m, -m); ctx.lineTo(m, m);
+    ctx.moveTo(m, -m); ctx.lineTo(-m, m);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+
+// On-screen D-pad (only shown when Controls = "Touch Buttons")
+const DPAD = [
+  { key: "up",    dx: 0,  dy: -1, label: "▲", x: W - 150, y: H - 196, w: 62, h: 58 },
+  { key: "down",  dx: 0,  dy:  1, label: "▼", x: W - 150, y: H - 72,  w: 62, h: 58 },
+  { key: "left",  dx: -1, dy:  0, label: "◀", x: W - 216, y: H - 134, w: 62, h: 58 },
+  { key: "right", dx:  1, dy:  0, label: "▶", x: W - 84,  y: H - 134, w: 62, h: 58 }
+];
+
+function drawTouchControls() {
+  if (state !== "play") return;
+  if (settings.control === "buttons") {
+    for (const b of DPAD) {
+      const pressed = activeDpad === b.key;
+      ctx.save();
+      rr(b.x, b.y, b.w, b.h, 14);
+      ctx.fillStyle = pressed ? "rgba(120,255,176,0.42)" : "rgba(8,18,12,0.52)";
+      ctx.fill();
+      ctx.strokeStyle = pressed ? "#78ffb0" : "rgba(255,255,255,0.32)";
+      ctx.lineWidth = pressed ? 2.5 : 1.5;
+      ctx.stroke();
+      text(b.label, b.x + b.w / 2, b.y + b.h / 2 + 1, 22, pressed ? "#ffffff" : "rgba(255,255,255,0.88)");
+      ctx.restore();
+    }
+  } else if (settings.control === "follow" && activeFinger) {
+    ctx.save();
+    ctx.strokeStyle = "rgba(120,255,176,0.55)";
+    ctx.fillStyle = "rgba(120,255,176,0.14)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(activeFinger.x, activeFinger.y, 20, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function steerTowardFinger(p) {
+  if (!body.length) return;
+  const hx = px(body[0].x), hy = py(body[0].y);
+  const dx = p.x - hx, dy = p.y - hy;
+  if (Math.hypot(dx, dy) < cell * 0.45) return;
+  if (Math.abs(dx) > Math.abs(dy)) {
+    const nx = dx > 0 ? 1 : -1;
+    if (nx !== -dir.x) turn(nx, 0);
+    else if (Math.abs(dy) > cell * 0.35) turn(0, dy > 0 ? 1 : -1);
+  } else {
+    const ny = dy > 0 ? 1 : -1;
+    if (ny !== -dir.y) turn(0, ny);
+    else if (Math.abs(dx) > cell * 0.35) turn(dx > 0 ? 1 : -1, 0);
+  }
+}
+
 function render() {
   ctx.setTransform(baseSX, 0, 0, baseSY, 0, 0);
   ctx.drawImage(field(settings.bg), 0, 0, W, H);
   ctx.save();
   if (shake > 0) ctx.translate((Math.random() - 0.5) * shake * 2, (Math.random() - 0.5) * shake * 2);
   drawBoard();
+  drawObstacles();
   if (apple) drawApple();
   for (const b of balls) drawBall(b);
   const t = Math.min(1, acc / interval);
@@ -839,6 +1055,7 @@ function render() {
     ctx.fillRect(0, 0, W, H);
   }
   drawHUD();
+  drawTouchControls();
   drawOverlay();
   if (state === "settings") drawSettings();
 }
@@ -876,39 +1093,89 @@ function toView(e) {
 }
 const inRect = (p, r) => p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
 
+const SWIPE_THRESHOLD = 11; // ultra-sensitive zero-delay threshold in view coords (~4-6px on phone)
+
+canvas.addEventListener("touchmove", e => { e.preventDefault(); }, { passive: false });
+
 canvas.addEventListener("pointerdown", e => {
-  if (e.button !== 0) return;
+  if (e.pointerType === "mouse" && e.button !== 0) return;
+  e.preventDefault();
   const p = toView(e);
+
   if (state === "settings") {
     for (const t of TABS) if (inRect(p, t)) { settingsTab = t.key; return; }
     for (const c of cardsForTab()) {
       if (!inRect(p, c)) continue;
       if (settingsTab === "bg") settings.bg = c.key;
       else if (settingsTab === "skin") settings.skin = c.key;
-      else settings.type = c.key;
+      else if (settingsTab === "type") settings.type = c.key;
+      else settings.control = c.key;
       saveSettings();
       return;
     }
     if (inRect(p, CLOSE_BTN)) closeSettings();
     return;
   }
-  if (p.x >= W - 56 && p.y <= HUD_H && (state === "title" || state === "play" || state === "pause" || state === "over")) {
+
+  // Generous top-right tap target for Settings gear on mobile
+  if (p.x >= W - 64 && p.y <= HUD_H + 14 && (state === "title" || state === "play" || state === "pause" || state === "over")) {
     openSettings();
     return;
   }
+
+  if (state !== "play") {
+    action();
+    return;
+  }
+
+  if (canvas.setPointerCapture) {
+    try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+  }
+
+  if (settings.control === "buttons") {
+    for (const b of DPAD) {
+      if (inRect(p, b)) {
+        activeDpad = b.key;
+        turn(b.dx, b.dy);
+        return;
+      }
+    }
+  } else if (settings.control === "follow") {
+    activeFinger = p;
+    steerTowardFinger(p);
+    return;
+  }
+
   swipe = p;
-  if (state !== "play") action();
 });
-canvas.addEventListener("pointerup", e => {
-  if (!swipe || state !== "play") { swipe = null; return; }
+
+canvas.addEventListener("pointermove", e => {
+  if (state !== "play") return;
   const p = toView(e);
+
+  if (settings.control === "follow" && activeFinger) {
+    activeFinger = p;
+    steerTowardFinger(p);
+    return;
+  }
+
+  if (!swipe) return;
   const dx = p.x - swipe.x, dy = p.y - swipe.y;
-  swipe = null;
-  if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE_THRESHOLD) return;
+
+  // Fire turn IMMEDIATELY on move (zero lift-up delay) and re-anchor for chained turns
   if (Math.abs(dx) > Math.abs(dy)) turn(dx > 0 ? 1 : -1, 0);
   else turn(0, dy > 0 ? 1 : -1);
+  swipe = p;
 });
-canvas.addEventListener("pointercancel", () => { swipe = null; });
+
+function clearTouch() {
+  swipe = null;
+  activeFinger = null;
+  activeDpad = null;
+}
+canvas.addEventListener("pointerup", clearTouch);
+canvas.addEventListener("pointercancel", clearTouch);
 
 // ---------- sizing & loop ----------
 function resize() {
@@ -987,3 +1254,4 @@ reset();
 state = "title";
 requestAnimationFrame(frame);
 })();
+

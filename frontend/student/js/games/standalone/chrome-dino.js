@@ -55,6 +55,11 @@
       ensureAudio();
       playBeep(180, 0.12, 'sawtooth', 0.08, 0);
       playBeep(120, 0.18, 'square', 0.07, 0.08);
+    },
+    snap() {
+      ensureAudio();
+      playBeep(320, 0.045, 'sawtooth', 0.055, 0);
+      playBeep(640, 0.055, 'square', 0.045, 0.035);
     }
   };
 
@@ -329,6 +334,63 @@
     }
   }
 
+  function drawSpriteTransformed(matrix, x, y, scale, color, flipX, flipY) {
+    ctx.fillStyle = color;
+    const rows = matrix.length;
+    const cols = matrix[0].length;
+    const rx = Math.round(x);
+    const ry = Math.round(y);
+    for (let r = 0; r < rows; r++) {
+      const row = matrix[r];
+      const dr = flipY ? (rows - 1 - r) : r;
+      for (let c = 0; c < cols; c++) {
+        if (row[c] === '#') {
+          const dc = flipX ? (cols - 1 - c) : c;
+          ctx.fillRect(rx + dc * scale, ry + dr * scale, scale, scale);
+        }
+      }
+    }
+  }
+
+  function drawSnappingCactus(matrix, x, y, scale, color, openAmount) {
+    if (openAmount <= 0.02) {
+      drawSprite(matrix, x, y, scale, color);
+      return;
+    }
+    const rows = matrix.length;
+    const cols = matrix[0].length;
+    const mid = cols / 2;
+    const rx = Math.round(x);
+    const ry = Math.round(y);
+    const maxShift = openAmount * 4.5;
+
+    // Split upper 72% of cactus outward like snapping jaws, keeping base rooted
+    ctx.fillStyle = color;
+    for (let r = 0; r < rows; r++) {
+      const row = matrix[r];
+      const hinge = Math.max(0, 1 - (r / (rows * 0.78)));
+      const shift = Math.round(maxShift * hinge);
+      for (let c = 0; c < cols; c++) {
+        if (row[c] === '#') {
+          const dx = c < mid ? -shift : shift;
+          ctx.fillRect(rx + c * scale + dx, ry + r * scale, scale, scale);
+        }
+      }
+    }
+
+    // Inner spiky chomping teeth visible while open
+    if (openAmount > 0.25) {
+      ctx.fillStyle = isNight ? '#ff6b6b' : '#d9480f';
+      const centerX = rx + Math.round(mid * scale);
+      const toothW = Math.max(2, Math.round(openAmount * 3));
+      for (let r = 2; r < Math.floor(rows * 0.58); r += 3) {
+        const ty = ry + r * scale;
+        ctx.fillRect(centerX - toothW - 1, ty, toothW, scale);
+        ctx.fillRect(centerX + 1, ty + scale, toothW, scale);
+      }
+    }
+  }
+
   // ---------------------------------------------------------------------------
   // Sensitivity Configuration (Saved to localStorage)
   // ---------------------------------------------------------------------------
@@ -441,6 +503,10 @@
   // Obstacles
   let obstacles = [];
   let nextObstacleGap = 240;
+  const CACTUS_SNAP_MS = 1000;          // 1 second open & close duration
+  let snapWaveRemaining = 0;            // cacti left to snap after each 100-pt mark >= 1000
+  let eventBannerText = '';
+  let eventBannerTimer = 0;
 
   // Dino object
   const dino = {
@@ -539,6 +605,9 @@
     milestoneFlashTimer = 0;
     obstacles = [];
     nextObstacleGap = 260;
+    snapWaveRemaining = 0;
+    eventBannerText = '';
+    eventBannerTimer = 0;
     setNight(false);
   }
 
@@ -643,9 +712,23 @@
   // ---------------------------------------------------------------------------
   function spawnObstacle() {
     const canPtero = score >= 400;
+    const canHangingDino = score >= 1200 && score <= 2000;
     const roll = Math.random();
 
-    if (canPtero && roll < 0.24) {
+    if (canHangingDino && roll < 0.30) {
+      // Upside-down hanging dino from ceiling (1200..2000 score) — must crouch to pass safely!
+      obstacles.push({
+        type: 'hangingDino',
+        x: W + 24,
+        y: 56,          // hangs from ceiling vine; head reaches y=96 (standing top=89 hits, duck top=105 clears!)
+        w: 40,
+        h: 40,
+        speedOffset: 0,
+        frame: 0,
+        animTimer: 0,
+        swayPhase: Math.random() * Math.PI * 2
+      });
+    } else if (canPtero && roll < (canHangingDino ? 0.46 : 0.24)) {
       // Pterodactyl at 3 authentic heights: low (jump), mid (duck or jump), high (run/duck under)
       const heights = [GROUND_Y - 30, GROUND_Y - 52, GROUND_Y - 76];
       const y = heights[Math.floor(Math.random() * heights.length)];
@@ -665,6 +748,8 @@
       const count = 1 + Math.floor(Math.random() * maxCount);
       const unitW = isLarge ? 24 : 16;
       const unitH = isLarge ? 48 : 34;
+      const isSnapper = score >= 1000 && snapWaveRemaining > 0;
+      if (isSnapper) snapWaveRemaining--;
       obstacles.push({
         type: isLarge ? 'cactusLarge' : 'cactusSmall',
         count,
@@ -673,11 +758,16 @@
         w: unitW * count - (count - 1) * 2,
         h: unitH,
         unitW,
-        speedOffset: 0
+        speedOffset: 0,
+        snapper: isSnapper,
+        snapTriggered: false,
+        snapTriggerX: 340 + Math.random() * 170,
+        snapTimer: 0,
+        openAmount: 0
       });
     }
 
-    const minGap = Math.max(175, speed * 26);
+    const minGap = Math.max(185, speed * 27);
     nextObstacleGap = minGap + Math.random() * (minGap * 0.75);
   }
 
@@ -704,9 +794,16 @@
         { x: o.x + 10, y: o.y + 8, w: 26, h: 14 }
       ];
     }
-    // Cactus inset for fair pixel collisions
+    if (o.type === 'hangingDino') {
+      // Extends from ceiling down to y=98: hits standing/jumping dino (top=89), clears ducking dino (top=105)
+      return [
+        { x: o.x + 6, y: 0, w: 28, h: 98 }
+      ];
+    }
+    // Cactus inset (widens slightly while snapped open)
+    const extra = o.openAmount ? Math.round(o.openAmount * 4) : 0;
     return [
-      { x: o.x + 4, y: o.y + 4, w: o.w - 8, h: o.h - 6 }
+      { x: o.x + 4 - extra, y: o.y + 4, w: o.w - 8 + extra * 2, h: o.h - 6 }
     ];
   }
 
@@ -763,10 +860,36 @@
       milestoneDisplayScore = lastMilestone * 100;
       milestoneFlashTimer = 1500;
       SFX.score();
+
+      // Every 100 points from 1000+: trigger sudden cactus open/close wave (1 second)
+      if (milestoneDisplayScore >= 1000) {
+        snapWaveRemaining = 3;
+        let triggeredNow = false;
+        for (let i = 0; i < obstacles.length; i++) {
+          const o = obstacles[i];
+          if ((o.type === 'cactusSmall' || o.type === 'cactusLarge') && o.x > dino.x + 30) {
+            o.snapper = true;
+            o.snapTriggered = true;
+            o.snapTimer = 0;
+            triggeredNow = true;
+          }
+        }
+        if (triggeredNow) SFX.snap();
+        if (milestoneDisplayScore === 1200) {
+          eventBannerText = 'WATCH UP! CROUCH UNDER HANGING DINOS (1200-2000)';
+          eventBannerTimer = 2600;
+        } else if (milestoneDisplayScore === 1000) {
+          eventBannerText = 'SNAP CACTI ACTIVATED!';
+          eventBannerTimer = 2000;
+        }
+      }
     }
 
     if (milestoneFlashTimer > 0) {
       milestoneFlashTimer -= dtMs;
+    }
+    if (eventBannerTimer > 0) {
+      eventBannerTimer = Math.max(0, eventBannerTimer - dtMs);
     }
 
     // Day/Night cycle every 700 points
@@ -850,6 +973,29 @@
           o.frame = 1 - o.frame;
           o.animTimer = 0;
         }
+      } else if (o.type === 'hangingDino') {
+        o.animTimer += dtMs;
+        o.swayPhase += dtMs * 0.006;
+        if (o.animTimer >= 150) {
+          o.frame = 1 - o.frame;
+          o.animTimer = 0;
+        }
+      } else if (o.snapper) {
+        if (!o.snapTriggered && o.x <= o.snapTriggerX) {
+          o.snapTriggered = true;
+          o.snapTimer = 0;
+          SFX.snap();
+        }
+        if (o.snapTriggered && o.snapTimer < CACTUS_SNAP_MS) {
+          o.snapTimer += dtMs;
+          const p = Math.min(1, o.snapTimer / CACTUS_SNAP_MS);
+          // Snap open fast (0..0.18), stay open (0.18..0.80), snap shut (0.80..1.0)
+          if (p < 0.18) o.openAmount = p / 0.18;
+          else if (p < 0.80) o.openAmount = 1;
+          else o.openAmount = Math.max(0, 1 - (p - 0.80) / 0.20);
+        } else {
+          o.openAmount = 0;
+        }
       }
       if (o.x + o.w < -40) {
         obstacles.splice(i, 1);
@@ -869,6 +1015,17 @@
       if (score > highScore) {
         highScore = score;
         try { localStorage.setItem('dino_hi_score', String(highScore)); } catch (_) {}
+      }
+      if (window.TrayUpGameOver) {
+        window.TrayUpGameOver.show({
+          game: 'dino',
+          score,
+          best: highScore,
+          onPlayAgain: () => {
+            resetGame();
+            executeJump(performance.now());
+          }
+        });
       }
     }
   }
@@ -918,12 +1075,36 @@
       const o = obstacles[i];
       if (o.type === 'ptero') {
         drawSprite(o.frame === 0 ? SPRITES.ptero1 : SPRITES.ptero2, o.x, o.y, 2, fg);
+      } else if (o.type === 'hangingDino') {
+        const swayX = Math.round(Math.sin(o.swayPhase) * 2);
+        const hx = Math.round(o.x) + swayX;
+        const hy = o.y;
+        // Ceiling vine/rope holding the upside-down dino's feet
+        ctx.fillStyle = muted;
+        ctx.fillRect(hx + 22, 0, 2, hy + 6);
+        ctx.fillRect(hx + 16, 0, 2, hy + 4);
+        // Upside-down T-Rex facing left toward player
+        const hMat = o.frame === 0 ? SPRITES.dinoRun1 : SPRITES.dinoRun2;
+        drawSpriteTransformed(hMat, hx, hy, 2, fg, true, true);
+        // Subtle crouch cue chevron underneath
+        ctx.fillStyle = isNight ? '#ffd166' : '#d9480f';
+        ctx.fillRect(hx + 18, hy + 42, 4, 2);
       } else {
         const mat = o.type === 'cactusLarge' ? SPRITES.cactusLarge : SPRITES.cactusSmall;
         for (let c = 0; c < o.count; c++) {
-          drawSprite(mat, o.x + c * (o.unitW - 2), o.y, 2, fg);
+          drawSnappingCactus(mat, o.x + c * (o.unitW - 2), o.y, 2, fg, o.openAmount || 0);
         }
       }
+    }
+
+    if (eventBannerTimer > 0 && eventBannerText) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, eventBannerTimer / 500);
+      ctx.font = 'bold 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = isNight ? '#ffd166' : '#c92a2a';
+      ctx.fillText(eventBannerText, W / 2, 22);
+      ctx.restore();
     }
 
     // Dino
@@ -963,7 +1144,7 @@
     }
 
     // Game Over Overlay
-    if (gameState === STATE.GAMEOVER) {
+    if (gameState === STATE.GAMEOVER && !(window.TrayUpGameOver && window.TrayUpGameOver.isOpen())) {
       ctx.fillStyle = fg;
       ctx.textAlign = 'center';
       ctx.font = 'bold 16px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
@@ -973,6 +1154,7 @@
   }
 
   // ---------------------------------------------------------------------------
+
   // RAF Loop
   // ---------------------------------------------------------------------------
   let lastTime = performance.now();

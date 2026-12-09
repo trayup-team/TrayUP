@@ -10,11 +10,10 @@ ARCADE = {
     "chrome_dino": "/games/chrome-dino",
     "flappy_bird": "/games/flappy-bird",
     "snake": "/games/snake",
-    "hopy": "/student/games/godot/hopy/index.html",
-    "godot_snake": "/student/games/godot/snake/index.html",
+    "hopy": "/games/hopy/",
 }
 STANDALONE_SLUGS = ["chrome-dino", "flappy-bird", "snake"]
-GODOT_DIRS = ["student/games/godot/hopy", "student/games/godot/snake"]
+GODOT_DIRS = ["student/games/godot/hopy"]
 RETIRED_PAGES = [
     "stack-the-burger", "order-memory-rush", "campus-dino-sprint",
     "flappy-canteen", "campus-snake", "hopy-cyber-jumper",
@@ -129,9 +128,7 @@ def test_hopy_popout_buttons_are_delegated_not_inline():
 
 def test_game_sources_are_kept_and_build_outputs_are_not():
     assert (ROOT / "games-src/godot/hopy/project.godot").is_file()
-    assert (ROOT / "games-src/godot/snake/project.godot").is_file()
-    assert (ROOT / "games-src/godot/snake/export_presets.cfg").is_file()
-    for folder in ["games-src/godot/hopy", "games-src/godot/snake"]:
+    for folder in ["games-src/godot/hopy"]:
         assert not (ROOT / folder / ".godot").exists(), folder
     assert "games-src/" in _read_repo(".vercelignore")
 

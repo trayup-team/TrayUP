@@ -1,11 +1,16 @@
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify, request, session
 from flask_wtf.csrf import generate_csrf
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
-from app.extensions import db
+from app.extensions import db, limiter
 from app.responses import error_response, success_response
-from app.services.canteen_service import get_status
+from app.services.canteen_service import get_geofence_settings, get_status
+from app.services.geofence_service import (
+    clear_verified_session,
+    store_verified_session,
+    verify_coordinates,
+)
 from app.services.pickup_service import pickup_status
 from app.services.pickup_slot_service import list_pickup_slots
 from app.services.menu_service import (
@@ -60,6 +65,55 @@ def menu_item(item_id):
 @public_bp.get("/canteen/status")
 def canteen_status():
     return jsonify(get_status()), 200
+
+
+@public_bp.get("/canteen/geofence")
+def canteen_geofence():
+    response = jsonify(get_geofence_settings())
+    response.headers["Cache-Control"] = "no-store"
+    return response, 200
+
+
+@public_bp.post("/canteen/geofence/verify")
+@limiter.limit("30 per minute")
+def verify_canteen_geofence():
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        return error_response("INVALID_JSON", "Request body must be a JSON object.", 400)
+
+    cfg = get_geofence_settings()
+    if not cfg["enabled"]:
+        return success_response("Campus location check is currently disabled.", {
+            "allowed": True,
+            "enabled": False,
+            "name": cfg["name"],
+            "radius_m": cfg["radius_m"],
+        })
+
+    try:
+        result = verify_coordinates(payload.get("lat"), payload.get("lng"), cfg=cfg)
+    except ValueError as exc:
+        clear_verified_session(session)
+        return error_response("INVALID_LOCATION", str(exc), 400)
+
+    if not result["allowed"]:
+        clear_verified_session(session)
+        dist = int(round(result["distance_m"]))
+        return (
+            jsonify({
+                "success": False,
+                "message": (
+                    f"Access is restricted to {result['name']} (within {result['radius_m']}m). "
+                    f"You appear to be about {dist}m away."
+                ),
+                "error": {"code": "OUTSIDE_GEOFENCE"},
+                "data": result,
+            }),
+            403,
+        )
+
+    store_verified_session(session, cfg, result["lat"], result["lng"], result["distance_m"])
+    return success_response("Location confirmed inside campus.", result)
 
 
 @public_bp.get("/canteen/pickup-slots")

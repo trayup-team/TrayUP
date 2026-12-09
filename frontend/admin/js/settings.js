@@ -11,6 +11,7 @@
   let formErrors = {};
   let paymentErrors = {};
   let secondCanteenErrors = {};
+  let geofenceErrors = {};
   let statusErrors = {};
   let accountErrors = {};
   let notice = null;
@@ -84,6 +85,59 @@
     ]);
   }
 
+  function geofenceForm() {
+    const enabledSelect = ui.el("select", { name: "geofence_enabled" }, [
+      ui.el("option", { value: "false", text: "Off (Anyone can access and order)" }),
+      ui.el("option", { value: "true", text: "On (Only students inside campus zone)" })
+    ]);
+    enabledSelect.value = settings.geofence_enabled ? "true" : "false";
+
+    const latVal = settings.geofence_lat !== undefined && settings.geofence_lat !== null ? String(settings.geofence_lat) : "13.11805";
+    const lngVal = settings.geofence_lng !== undefined && settings.geofence_lng !== null ? String(settings.geofence_lng) : "77.66155";
+    const radiusVal = settings.geofence_radius_m !== undefined && settings.geofence_radius_m !== null ? String(settings.geofence_radius_m) : "200";
+
+    return ui.el("form", { id: "geofence-form", class: "card", style: "padding:18px;margin-top:18px;max-width:720px" }, [
+      ui.el("h2", { style: "font-size:18px;margin:0 0 8px", text: "Campus location lock (Geofence)" }),
+      ui.el("p", {
+        class: "ui-muted",
+        text: "When turned ON, students must confirm their GPS location inside the campus zone to access the student website and place orders. Admin and kitchen dashboards are never locked."
+      }),
+      ui.el("div", { class: "ui-form" }, [
+        makeField(geofenceErrors, "Campus location lock", enabledSelect, "geofence_enabled"),
+        makeField(
+          geofenceErrors,
+          "Building / campus name",
+          ui.el("input", { name: "geofence_name", required: true, maxlength: 120, value: settings.geofence_name || "CMR University SOET Building" }),
+          "geofence_name"
+        ),
+        makeField(
+          geofenceErrors,
+          "Center latitude",
+          ui.el("input", { name: "geofence_lat", type: "number", step: "0.000001", min: "-90", max: "90", required: true, value: latVal }),
+          "geofence_lat"
+        ),
+        makeField(
+          geofenceErrors,
+          "Center longitude",
+          ui.el("input", { name: "geofence_lng", type: "number", step: "0.000001", min: "-180", max: "180", required: true, value: lngVal }),
+          "geofence_lng"
+        ),
+        makeField(
+          geofenceErrors,
+          "Allowed radius (meters)",
+          ui.el("input", { name: "geofence_radius_m", type: "number", step: "10", min: "30", max: "5000", required: true, value: radiusVal }),
+          "geofence_radius_m",
+          "Recommended: 150-250m to cover indoor GPS drift inside CMR SOET."
+        )
+      ]),
+      geofenceErrors.body ? ui.el("div", { class: "ui-error", style: "margin-top:8px", text: geofenceErrors.body }) : null,
+      ui.el("div", { class: "ui-row-actions", style: "margin-top:14px;display:flex;flex-wrap:wrap;gap:10px" }, [
+        ui.el("button", { class: "btn btn-primary", type: "submit", text: "Save location lock" }),
+        ui.el("button", { class: "btn btn-secondary", id: "geofence-use-gps", type: "button", text: "Use my current GPS location" })
+      ])
+    ]);
+  }
+
   function statusCard() {
     const open = settings.is_accepting_orders;
     const message = ui.el("input", { name: "closed_message", maxlength: 200, value: settings.closed_message || "", placeholder: "Shown to students when ordering is closed, e.g. Closed for exams" });
@@ -127,6 +181,7 @@
       detailsForm(),
       paymentForm(),
       secondCanteenForm(),
+      geofenceForm(),
       statusCard(),
       account ? accountCard() : null
     );
@@ -219,6 +274,31 @@
     }
   }
 
+  async function saveGeofence(form) {
+    geofenceErrors = {};
+    const data = new FormData(form);
+    const enabled = String(data.get("geofence_enabled") || "false") === "true";
+    const name = String(data.get("geofence_name") || "").trim();
+    const lat = Number(data.get("geofence_lat"));
+    const lng = Number(data.get("geofence_lng"));
+    const radius = parseInt(String(data.get("geofence_radius_m") || ""), 10);
+    try {
+      const response = await trayApi.patch("/admin/canteen/settings", {
+        geofence_enabled: enabled,
+        geofence_name: name,
+        geofence_lat: lat,
+        geofence_lng: lng,
+        geofence_radius_m: radius
+      });
+      settings = unwrapSettings(response);
+      say(enabled ? "Campus location lock turned ON." : "Campus location lock turned OFF.", "ok");
+    } catch (error) {
+      geofenceErrors = ui.fieldErrors(error);
+      if (!Object.keys(geofenceErrors).length) geofenceErrors = { body: ui.describeError(error).text };
+      render();
+    }
+  }
+
   async function saveStatus(form, submitter) {
     statusErrors = {};
     const wantOpen = submitter.value === "true";
@@ -242,6 +322,7 @@
     if (event.target.id === "details-form") saveDetails(event.target);
     else if (event.target.id === "payment-form") savePayment(event.target);
     else if (event.target.id === "second-canteen-form") saveSecondCanteen(event.target);
+    else if (event.target.id === "geofence-form") saveGeofence(event.target);
     else if (event.target.id === "status-form") saveStatus(event.target, event.submitter || event.target.querySelector("button[type=submit]"));
     else if (event.target.id === "email-form") saveAccountChange(event.target, "/account/email", "Email address changed.");
     else if (event.target.id === "password-form") saveAccountChange(event.target, "/account/password", "Password changed.");
@@ -263,6 +344,47 @@
   }
 
   root.addEventListener("click", async (event) => {
+    if (event.target.id === "geofence-use-gps") {
+      if (!navigator.geolocation) {
+        geofenceErrors = { body: "This browser does not support GPS geolocation." };
+        render();
+        return;
+      }
+      const btn = event.target;
+      const origText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Reading GPS...";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const form = document.getElementById("geofence-form");
+          const nextLat = Number(pos.coords.latitude.toFixed(6));
+          const nextLng = Number(pos.coords.longitude.toFixed(6));
+          if (form) {
+            const fd = new FormData(form);
+            settings = {
+              ...settings,
+              geofence_enabled: String(fd.get("geofence_enabled") || "false") === "true",
+              geofence_name: String(fd.get("geofence_name") || settings.geofence_name || "").trim() || settings.geofence_name,
+              geofence_radius_m: parseInt(String(fd.get("geofence_radius_m") || settings.geofence_radius_m || 200), 10) || 200,
+              geofence_lat: nextLat,
+              geofence_lng: nextLng
+            };
+          } else {
+            settings = { ...settings, geofence_lat: nextLat, geofence_lng: nextLng };
+          }
+          geofenceErrors = {};
+          say("Current GPS coordinates filled in. Click Save location lock to apply.", "ok");
+        },
+        () => {
+          btn.disabled = false;
+          btn.textContent = origText;
+          geofenceErrors = { body: "Could not read GPS location. Allow location permission and retry." };
+          render();
+        },
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+      );
+      return;
+    }
     if (event.target.id !== "revoke-sessions") return;
     event.target.disabled = true;
     try {

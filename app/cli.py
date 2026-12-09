@@ -229,6 +229,15 @@ def seed_menu_command():
     with open(SEED_MENU_PATH, encoding="utf-8") as handle:
         entries = json.load(handle)
 
+    categories = {}
+    for entry in entries:
+        category_name = str(entry.get("category") or "").strip()
+        if category_name and category_name not in categories:
+            category = MenuCategory.query.filter_by(name=category_name).first()
+            if category is None:
+                category = create_category({"name": category_name})
+            categories[category_name] = category
+
     for index, entry in enumerate(entries, start=1):
         try:
             validate_menu_payload(entry)
@@ -236,15 +245,6 @@ def seed_menu_command():
             raise click.ClickException(
                 f"Seed entry {index} ({entry.get('name')!r}) is invalid: {exc.errors}"
             )
-
-    categories = {}
-    for entry in entries:
-        category_name = entry["category"]
-        if category_name not in categories:
-            category = MenuCategory.query.filter_by(name=category_name).first()
-            if category is None:
-                category = create_category({"name": category_name})
-            categories[category_name] = category
     for entry in entries:
         create_menu_item(entry)
     click.echo(f"Loaded {len(entries)} menu items.")

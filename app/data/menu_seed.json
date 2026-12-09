@@ -19,7 +19,8 @@
       "Cook the potato masala with onion, mustard seeds and turmeric until the potatoes are soft and well seasoned.",
       "Pour a ladle of fermented batter onto a hot, lightly oiled griddle and spread it into a thin circle.",
       "Cook until crisp and golden, spoon the potato filling into the center, fold and serve warm."
-    ]
+    ],
+    "canteen_id": "canteen_2"
   },
   {
     "name": "Idli Sambar",
@@ -41,14 +42,15 @@
       "Blend soaked rice and urad dal into a smooth batter, mix and leave it to ferment until light and airy.",
       "Pour the batter into greased idli molds and steam until the cakes are fluffy and cooked through.",
       "Simmer cooked lentils with vegetables, tamarind and spices to make sambar, then serve it hot with the idlis."
-    ]
+    ],
+    "canteen_id": "canteen_2"
   },
   {
     "name": "Poori Bhaji",
     "description": "Fluffy pooris served with potato bhaji.",
     "category": "Breakfast",
     "price_paise": 5500,
-    "image_url": "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=900&q=82",
+    "image_url": "https://images.unsplash.com/photo-1789990642068-0840cf55e1cf?auto=format&fit=crop&w=900&q=82",
     "is_veg": true,
     "is_available": true,
     "ingredients": [
@@ -63,7 +65,8 @@
       "Knead wheat flour with water into a smooth dough, divide it into balls and roll each into a small round.",
       "Cook potatoes with onion and turmeric until tender, then lightly mash and season to make the bhaji.",
       "Fry each dough round until it puffs and turns golden, and serve immediately with the warm potato bhaji."
-    ]
+    ],
+    "canteen_id": "canteen_2"
   },
   {
     "name": "Vegetable Upma",
@@ -85,14 +88,15 @@
       "Dry-roast the semolina in a pan until fragrant, then set it aside.",
       "Temper mustard seeds and curry leaves, add chopped vegetables and cook until they begin to soften.",
       "Stir in hot water and the semolina gradually; cook, stirring, until fluffy and serve warm."
-    ]
+    ],
+    "canteen_id": "canteen_2"
   },
   {
     "name": "Paneer Paratha",
     "description": "Whole-wheat paratha stuffed with seasoned paneer.",
     "category": "Breakfast",
     "price_paise": 7000,
-    "image_url": "https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?auto=format&fit=crop&w=900&q=82",
+    "image_url": "https://images.unsplash.com/photo-1788538397295-41114c76044d?auto=format&fit=crop&w=900&q=82",
     "is_veg": true,
     "is_available": true,
     "ingredients": [
@@ -107,7 +111,8 @@
       "Mix crumbled paneer with green chili, coriander and garam masala for the filling.",
       "Place the filling inside a small round of whole-wheat dough, seal it and roll gently into a paratha.",
       "Toast on a hot griddle with ghee, turning until both sides are golden and the center is hot."
-    ]
+    ],
+    "canteen_id": "canteen_2"
   },
   {
     "name": "Plain Dosa",
@@ -129,14 +134,15 @@
       "Blend soaked rice and urad dal into a smooth batter, season lightly and leave it to ferment.",
       "Spread a ladle of batter thinly over a lightly oiled hot griddle.",
       "Cook until the edges are crisp and golden, then fold and serve hot."
-    ]
+    ],
+    "canteen_id": "canteen_2"
   },
   {
     "name": "Onion Uttapam",
     "description": "Soft savory pancake topped with onions.",
     "category": "Breakfast",
     "price_paise": 5500,
-    "image_url": "https://images.unsplash.com/photo-1511690743698-d9d85f2fbf38?auto=format&fit=crop&w=900&q=82",
+    "image_url": "https://images.unsplash.com/photo-1680359873724-8062c6806704?auto=format&fit=crop&w=900&q=82",
     "is_veg": true,
     "is_available": true,
     "ingredients": [
@@ -151,14 +157,15 @@
       "Spoon fermented batter onto a warm, lightly oiled griddle and shape it into a thick round.",
       "Scatter onion, green chili and coriander over the top, pressing them gently into the batter.",
       "Cook covered on low heat until set, flip briefly to brown the other side, then serve."
-    ]
+    ],
+    "canteen_id": "canteen_2"
   },
   {
     "name": "Pongal",
     "description": "Comforting rice and moong dal porridge.",
     "category": "Breakfast",
     "price_paise": 5000,
-    "image_url": "https://images.unsplash.com/photo-1517673400267-0251440c45dc?auto=format&fit=crop&w=900&q=82",
+    "image_url": "https://images.unsplash.com/photo-1630383249896-424e482df921?auto=format&fit=crop&w=900&q=82",
     "is_veg": true,
     "is_available": true,
     "ingredients": [
@@ -173,7 +180,8 @@
       "Rinse the rice and moong dal, then simmer them together with water until very soft.",
       "Warm ghee in a small pan and toast cumin and black pepper until fragrant.",
       "Stir the tempering into the rice and dal, adjust the consistency and serve hot."
-    ]
+    ],
+    "canteen_id": "canteen_2"
   },
   {
     "name": "Aloo Paratha",
@@ -195,7 +203,8 @@
       "Mash cooked potatoes with cumin and coriander to make a smooth, evenly seasoned filling.",
       "Enclose a portion of filling in whole-wheat dough, seal it and roll carefully into a flat round.",
       "Cook on a hot griddle with ghee, turning until both sides are golden and the filling is hot."
-    ]
+    ],
+    "canteen_id": "canteen_2"
   },
   {
     "name": "Bread Omelette",
@@ -217,14 +226,15 @@
       "Whisk eggs with chopped onion, green chili and seasoning until combined.",
       "Pour into a buttered pan and cook until the omelette is nearly set; place bread against it so it picks up the egg.",
       "Fold or layer the bread with the omelette and toast in butter until golden and cooked through."
-    ]
+    ],
+    "canteen_id": "canteen_2"
   },
   {
     "name": "South Indian Veg Thali",
     "description": "Rice, sambar, vegetables, rasam and curd.",
     "category": "Lunch",
     "price_paise": 12000,
-    "image_url": "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=900&q=82",
+    "image_url": "https://images.unsplash.com/photo-1789993496277-33397db03554?auto=format&fit=crop&w=900&q=82",
     "is_veg": true,
     "is_available": true,
     "ingredients": [
@@ -239,7 +249,8 @@
       "Cook rice until tender and prepare the sambar and rasam in separate pots.",
       "Cook the seasonal vegetables with their own seasoning and keep the curd chilled.",
       "Arrange rice, lentils, vegetables, rasam and curd together on a plate and serve warm."
-    ]
+    ],
+    "canteen_id": "canteen_2"
   },
   {
     "name": "Chicken Biryani",
@@ -261,7 +272,8 @@
       "Marinate chicken with yogurt, ginger, garlic and spices; rinse and par-cook basmati rice with whole spices.",
       "Layer the chicken and rice in a heavy pot, adding aromatics between the layers, then cover tightly.",
       "Cook over low heat until the chicken is fully cooked and the rice is tender; rest briefly before serving."
-    ]
+    ],
+    "canteen_id": "canteen_2"
   },
   {
     "name": "Paneer Butter Masala",
@@ -283,7 +295,8 @@
       "Cook tomatoes with onion and spices until soft, then blend into a smooth gravy.",
       "Simmer the gravy with butter and a little water, then add paneer and cook gently until heated through.",
       "Stir in cream, adjust the seasoning and serve the curry hot."
-    ]
+    ],
+    "canteen_id": "canteen_2"
   },
   {
     "name": "Veg Pulao",
@@ -305,7 +318,8 @@
       "Rinse basmati rice and chop the carrot and green peas; drain the rice well.",
       "Sauté whole spices and vegetables in ghee, then stir in the rice until lightly coated.",
       "Add water and salt, cover and cook on low heat until fluffy; rest before serving."
-    ]
+    ],
+    "canteen_id": "canteen_2"
   },
   {
     "name": "Dal Tadka Rice",
@@ -327,7 +341,8 @@
       "Rinse toor dal and simmer it with water until completely soft, then lightly mash.",
       "Prepare a hot tempering with ghee, cumin and spices, and pour it over the cooked dal.",
       "Stir, adjust the consistency and seasoning, and serve with freshly steamed rice."
-    ]
+    ],
+    "canteen_id": "canteen_2"
   },
   {
     "name": "Egg Fried Rice",
@@ -349,7 +364,8 @@
       "Use cooled cooked rice and separate the grains; beat the egg and chop the vegetables.",
       "Scramble the egg in a hot wok, add carrot and spring onion, and stir-fry briefly.",
       "Add rice and soy sauce, toss over high heat until hot throughout, and serve."
-    ]
+    ],
+    "canteen_id": "canteen_2"
   },
   {
     "name": "Chicken Fried Rice",
@@ -371,7 +387,8 @@
       "Cut the chicken into small pieces and stir-fry until fully cooked; set it aside.",
       "Cook carrot and spring onion quickly in a hot wok, then add cooled cooked rice.",
       "Return the chicken, season with soy sauce and toss until everything is hot throughout."
-    ]
+    ],
+    "canteen_id": "canteen_2"
   },
   {
     "name": "Veg Noodles",
@@ -393,7 +410,8 @@
       "Boil the noodles until just tender, drain and toss with a little oil to keep them separate.",
       "Stir-fry cabbage, carrot and bell pepper with garlic in a very hot wok.",
       "Add noodles and soy sauce, toss until heated through and serve while springy."
-    ]
+    ],
+    "canteen_id": "canteen_2"
   },
   {
     "name": "Chole Bhature",
@@ -415,14 +433,15 @@
       "Soak chickpeas, then pressure-cook or simmer them until tender.",
       "Cook tomato with onion and chole masala, add the chickpeas and simmer until the curry thickens.",
       "Roll bhature dough into rounds and fry until puffed; serve hot with the chickpea curry."
-    ]
+    ],
+    "canteen_id": "canteen_2"
   },
   {
     "name": "Rajma Rice",
     "description": "Homestyle kidney beans curry with steamed rice.",
     "category": "Lunch",
     "price_paise": 10000,
-    "image_url": "https://images.unsplash.com/photo-1600891964599-f61ba0e24092?auto=format&fit=crop&w=900&q=82",
+    "image_url": "https://images.unsplash.com/photo-1651959635591-570c7a56929e?auto=format&fit=crop&w=900&q=82",
     "is_veg": true,
     "is_available": true,
     "ingredients": [
@@ -437,14 +456,15 @@
       "Soak kidney beans and cook them until soft, then drain while keeping a little cooking liquid.",
       "Cook onion and tomato with garam masala, add the beans and simmer until the gravy thickens.",
       "Adjust seasoning and serve the rajma hot with steamed rice."
-    ]
+    ],
+    "canteen_id": "canteen_2"
   },
   {
     "name": "Roti Combo",
     "description": "Fresh rotis with seasonal curry and salad.",
     "category": "Lunch",
     "price_paise": 11000,
-    "image_url": "https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=900&q=82",
+    "image_url": "https://images.unsplash.com/photo-1789994405563-b372d9a270c2?auto=format&fit=crop&w=900&q=82",
     "is_veg": true,
     "is_available": true,
     "ingredients": [
@@ -459,7 +479,8 @@
       "Knead whole-wheat flour with water into a soft dough and let it rest briefly.",
       "Divide and roll the dough into thin rounds, then cook each on a hot griddle until lightly browned.",
       "Serve the fresh rotis with seasonal curry and salad."
-    ]
+    ],
+    "canteen_id": "canteen_2"
   },
   {
     "name": "Samosa (2 pcs)",
@@ -481,7 +502,8 @@
       "Cook potato and green peas with cumin and spices, then cool the filling completely.",
       "Shape pastry around a portion of filling into a sealed triangle.",
       "Fry in hot oil until crisp and golden, drain and serve warm."
-    ]
+    ],
+    "canteen_id": "canteen_2"
   },
   {
     "name": "Pav Bhaji",
@@ -513,14 +535,15 @@
       "Add chopped tomatoes, pav bhaji masala and salt. Cook, stirring, until the tomatoes soften and the spices smell aromatic.",
       "Mix in the mashed vegetables with a splash of water. Mash and simmer for 8–10 minutes, stirring until the bhaji is thick and evenly combined; adjust the seasoning.",
       "Finish with butter, chopped coriander and lemon juice. Split and butter-toast the pav until golden, then serve hot with the bhaji and lemon wedges."
-    ]
+    ],
+    "canteen_id": "canteen_2"
   },
   {
     "name": "Veg Spring Rolls",
     "description": "Crunchy rolls filled with seasoned vegetables.",
     "category": "Snacks",
     "price_paise": 6500,
-    "image_url": "https://images.unsplash.com/photo-1541745537411-b8046dc6d66c?auto=format&fit=crop&w=900&q=82",
+    "image_url": "https://images.unsplash.com/photo-1515022376298-7333f33e704b?auto=format&fit=crop&w=900&q=82",
     "is_veg": true,
     "is_available": true,
     "ingredients": [
@@ -535,14 +558,15 @@
       "Shred cabbage, carrot and bell pepper, then stir-fry with soy sauce until tender-crisp; let the filling cool.",
       "Place filling on a wrapper, fold in the sides and roll tightly, sealing the edge with a little water.",
       "Fry the rolls until crisp and golden, drain and serve hot."
-    ]
+    ],
+    "canteen_id": "canteen_2"
   },
   {
     "name": "Pani Puri",
     "description": "Crisp puris with potato and tangy spiced water.",
     "category": "Snacks",
     "price_paise": 4000,
-    "image_url": "https://images.unsplash.com/photo-1529042410759-befb1204b468?auto=format&fit=crop&w=900&q=82",
+    "image_url": "https://images.unsplash.com/photo-1781243680771-1fea4521e196?auto=format&fit=crop&w=900&q=82",
     "is_veg": true,
     "is_available": true,
     "ingredients": [
@@ -557,7 +581,8 @@
       "Season cooked potato and chickpeas, then crack a small opening in the top of each puri.",
       "Fill each puri with the potato mixture and a little mint and tamarind chutney.",
       "Pour in chilled spiced water just before serving and eat immediately while crisp."
-    ]
+    ],
+    "canteen_id": "canteen_2"
   },
   {
     "name": "French Fries",
@@ -577,7 +602,8 @@
       "Cut potatoes into even sticks, rinse away excess starch and dry them thoroughly.",
       "Fry the potatoes until tender, allow them to cool briefly, then fry again until crisp and golden.",
       "Drain and season with salt while hot; serve immediately."
-    ]
+    ],
+    "canteen_id": "canteen_2"
   },
   {
     "name": "Veg Sandwich",
@@ -599,7 +625,8 @@
       "Spread green chutney on the bread and layer with sliced tomato, cucumber and onion.",
       "Close the sandwich and toast or grill it until the bread is crisp and the filling is warm.",
       "Cut into portions and serve while hot."
-    ]
+    ],
+    "canteen_id": "canteen_2"
   },
   {
     "name": "Cheese Burger",
@@ -621,7 +648,8 @@
       "Cook the vegetable patty on a hot griddle until crisp outside and hot in the middle.",
       "Toast the burger bun, then layer the patty with cheese, lettuce and tomato.",
       "Add sauces as desired, close the bun and serve immediately."
-    ]
+    ],
+    "canteen_id": "canteen_2"
   },
   {
     "name": "Chicken Burger",
@@ -643,7 +671,8 @@
       "Cook the chicken patty on a hot griddle or in an oven until fully cooked through.",
       "Toast the bun and layer it with lettuce, the chicken patty, cheese and mayonnaise.",
       "Close the burger and serve hot with the chosen sides."
-    ]
+    ],
+    "canteen_id": "canteen_2"
   },
   {
     "name": "Veg Momos",
@@ -665,7 +694,8 @@
       "Finely chop cabbage, carrot, onion and garlic, then season and mix the vegetables.",
       "Add a small portion of filling to each dough wrapper, pleat the edges and seal securely.",
       "Steam until the wrappers are tender and the filling is hot; serve with chutney."
-    ]
+    ],
+    "canteen_id": "canteen_2"
   },
   {
     "name": "Chicken Momos",
@@ -687,14 +717,15 @@
       "Mix chicken with chopped onion, ginger, garlic and seasoning until evenly combined.",
       "Place a small portion on each dough wrapper, pleat the edges and seal the dumplings.",
       "Steam until the chicken filling is fully cooked and serve hot with chutney."
-    ]
+    ],
+    "canteen_id": "canteen_2"
   },
   {
     "name": "Onion Pakoda",
     "description": "Crispy onion fritters with gram flour coating.",
     "category": "Snacks",
     "price_paise": 4000,
-    "image_url": "https://images.unsplash.com/photo-1574484284002-952d92456975?auto=format&fit=crop&w=900&q=82",
+    "image_url": "https://images.unsplash.com/photo-1765360024331-25b63e85272e?auto=format&fit=crop&w=900&q=82",
     "is_veg": true,
     "is_available": true,
     "ingredients": [
@@ -709,7 +740,8 @@
       "Mix gram flour with carom seeds, chili powder and enough water to make a light batter.",
       "Coat the sliced onion, separate it into small clusters and carefully drop them into hot oil.",
       "Fry until crisp and golden, drain well and serve hot."
-    ]
+    ],
+    "canteen_id": "canteen_2"
   },
   {
     "name": "Bread Pizza",
@@ -731,7 +763,8 @@
       "Spread tomato sauce over the bread and add chopped bell pepper, cheese and oregano.",
       "Toast in a covered pan or oven until the bread is crisp and the cheese has melted.",
       "Cut into pieces and serve hot."
-    ]
+    ],
+    "canteen_id": "canteen_2"
   },
   {
     "name": "Cold Coffee",
@@ -753,7 +786,8 @@
       "Brew or dissolve the coffee, then cool it before blending.",
       "Blend coffee with chilled milk, sugar and ice until smooth and foamy.",
       "Pour into a cold glass and serve immediately."
-    ]
+    ],
+    "canteen_id": "canteen_2"
   },
   {
     "name": "Mango Juice",
@@ -774,7 +808,8 @@
       "Peel and chop ripe mango, removing the stone.",
       "Blend the mango with cold water until smooth, adding sugar only if needed.",
       "Add a little lime juice, chill briefly and serve."
-    ]
+    ],
+    "canteen_id": "canteen_2"
   },
   {
     "name": "Masala Chai",
@@ -796,7 +831,8 @@
       "Simmer tea leaves with crushed ginger and cardamom in water.",
       "Add milk and sugar, bring the chai briefly to a boil and stir.",
       "Strain into cups and serve hot."
-    ]
+    ],
+    "canteen_id": "canteen_2"
   },
   {
     "name": "Fresh Lime Soda",
@@ -818,7 +854,8 @@
       "Squeeze fresh lime juice into a glass and stir in sugar or salt to taste.",
       "Add chilled sparkling soda and ice, then stir gently to retain the fizz.",
       "Serve immediately with a lime slice if desired."
-    ]
+    ],
+    "canteen_id": "canteen_2"
   },
   {
     "name": "Strawberry Milkshake",
@@ -839,14 +876,15 @@
       "Wash, hull and slice the strawberries.",
       "Blend the fruit with chilled milk, sugar and ice until creamy and smooth.",
       "Pour into a chilled glass and serve immediately."
-    ]
+    ],
+    "canteen_id": "canteen_2"
   },
   {
     "name": "Sweet Lassi",
     "description": "Chilled sweetened yogurt drink.",
     "category": "Drinks",
     "price_paise": 4500,
-    "image_url": "https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=900&q=82",
+    "image_url": "https://images.unsplash.com/photo-1650265929240-fbf163e0d003?auto=format&fit=crop&w=900&q=82",
     "is_veg": true,
     "is_available": true,
     "ingredients": [
@@ -860,14 +898,15 @@
       "Whisk the yogurt until smooth and loosen it with cold water.",
       "Blend in sugar and cardamom until lightly frothy.",
       "Chill and serve cold."
-    ]
+    ],
+    "canteen_id": "canteen_2"
   },
   {
     "name": "Buttermilk",
     "description": "Cooling spiced chaas with fresh herbs.",
     "category": "Drinks",
     "price_paise": 2500,
-    "image_url": "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=900&q=82",
+    "image_url": "https://images.unsplash.com/photo-1650265929240-fbf163e0d003?auto=format&fit=crop&w=900&q=82",
     "is_veg": true,
     "is_available": true,
     "ingredients": [
@@ -882,7 +921,8 @@
       "Whisk yogurt with cold water until smooth and pourable.",
       "Stir in salt, roasted cumin and chopped mint.",
       "Chill briefly and serve as a refreshing accompaniment."
-    ]
+    ],
+    "canteen_id": "canteen_2"
   },
   {
     "name": "Oreo Milkshake",
@@ -902,7 +942,8 @@
       "Break the chocolate sandwich cookies into pieces.",
       "Blend the cookies with chilled milk and vanilla ice cream until thick and creamy.",
       "Pour into a cold glass and serve immediately."
-    ]
+    ],
+    "canteen_id": "canteen_2"
   },
   {
     "name": "Chocolate Milkshake",
@@ -923,7 +964,8 @@
       "Whisk cocoa and sugar with a small splash of milk until smooth.",
       "Add the remaining cold milk and chocolate ice cream, then blend until creamy.",
       "Pour into a chilled glass and serve immediately."
-    ]
+    ],
+    "canteen_id": "canteen_2"
   },
   {
     "name": "Water Bottle",
@@ -941,14 +983,15 @@
       "Check that the bottle is sealed and the packaging is intact.",
       "Chill the bottle until cold.",
       "Serve unopened until ready to drink."
-    ]
+    ],
+    "canteen_id": "canteen_2"
   },
   {
     "name": "Tissue",
     "description": "Pack of clean paper tissues.",
     "category": "Snacks",
     "price_paise": 100,
-    "image_url": "https://images.unsplash.com/photo-1583947215259-38e31be8751f?auto=format&fit=crop&w=900&q=82",
+    "image_url": "https://images.unsplash.com/photo-1651569243678-25970e297b0e?auto=format&fit=crop&w=900&q=82",
     "is_veg": true,
     "is_available": true,
     "ingredients": [
@@ -958,6 +1001,3973 @@
     "recipe_steps": [
       "Check that the pack is sealed and clean.",
       "Serve alongside the meal."
-    ]
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Veg Sandwich Grilled",
+    "description": "Crisp grilled bread layered with fresh vegetables and chutney.",
+    "category": "Sandwiches",
+    "price_paise": 4000,
+    "image_url": "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Bread",
+      "Tomato",
+      "Cucumber",
+      "Onion",
+      "Green chutney",
+      "Butter"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Crisp grilled bread layered with fresh vegetables and chutney.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (bread, tomato, cucumber, onion).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Aloo Masala Sandwich",
+    "description": "Toasted sandwich stuffed with spiced mashed potato masala.",
+    "category": "Sandwiches",
+    "price_paise": 4000,
+    "image_url": "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Bread",
+      "Potato",
+      "Onion",
+      "Green chutney",
+      "Spices",
+      "Butter"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Toasted sandwich stuffed with spiced mashed potato masala.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (bread, potato, onion, green chutney).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Cheese Toast",
+    "description": "Golden toasted bread topped with melted cheese and seasoning.",
+    "category": "Sandwiches",
+    "price_paise": 4000,
+    "image_url": "https://images.unsplash.com/photo-1717398804885-a6c22b3e5c2f?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Bread",
+      "Cheese",
+      "Butter",
+      "Black pepper",
+      "Herbs"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Golden toasted bread topped with melted cheese and seasoning.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (bread, cheese, butter, black pepper).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Single Egg Toast",
+    "description": "Crisp buttered toast layered with a seasoned single egg.",
+    "category": "Sandwiches",
+    "price_paise": 4000,
+    "image_url": "https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?auto=format&fit=crop&w=900&q=82",
+    "is_veg": false,
+    "is_available": true,
+    "ingredients": [
+      "Bread",
+      "Egg",
+      "Onion",
+      "Butter",
+      "Spices"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Crisp buttered toast layered with a seasoned single egg.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (bread, egg, onion, butter).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Double Egg Toast",
+    "description": "Hearty toasted bread packed with a fluffy double-egg layer.",
+    "category": "Sandwiches",
+    "price_paise": 5000,
+    "image_url": "https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?auto=format&fit=crop&w=900&q=82",
+    "is_veg": false,
+    "is_available": true,
+    "ingredients": [
+      "Bread",
+      "Eggs",
+      "Onion",
+      "Green chili",
+      "Butter"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Hearty toasted bread packed with a fluffy double-egg layer.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (bread, eggs, onion, green chili).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Single Egg Cheese Toast",
+    "description": "Toasted bread with seasoned egg and melted cheese.",
+    "category": "Sandwiches",
+    "price_paise": 5500,
+    "image_url": "https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?auto=format&fit=crop&w=900&q=82",
+    "is_veg": false,
+    "is_available": true,
+    "ingredients": [
+      "Bread",
+      "Egg",
+      "Cheese",
+      "Butter",
+      "Spices"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Toasted bread with seasoned egg and melted cheese.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (bread, egg, cheese, butter).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Double Egg Cheese Toast",
+    "description": "Loaded double-egg toast finished with rich melted cheese.",
+    "category": "Sandwiches",
+    "price_paise": 6500,
+    "image_url": "https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?auto=format&fit=crop&w=900&q=82",
+    "is_veg": false,
+    "is_available": true,
+    "ingredients": [
+      "Bread",
+      "Eggs",
+      "Cheese",
+      "Butter",
+      "Spices"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Loaded double-egg toast finished with rich melted cheese.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (bread, eggs, cheese, butter).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Chicken Cheese Toast",
+    "description": "Savory spiced chicken and melted cheese on crisp toast.",
+    "category": "Sandwiches",
+    "price_paise": 7000,
+    "image_url": "https://images.unsplash.com/photo-1705131186176-1c7cdb830815?auto=format&fit=crop&w=900&q=82",
+    "is_veg": false,
+    "is_available": true,
+    "ingredients": [
+      "Bread",
+      "Chicken",
+      "Cheese",
+      "Butter",
+      "Spices"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Savory spiced chicken and melted cheese on crisp toast.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (bread, chicken, cheese, butter).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Chicken Egg Cheese Toast",
+    "description": "Protein-packed toast with spiced chicken, egg, and melted cheese.",
+    "category": "Sandwiches",
+    "price_paise": 8000,
+    "image_url": "https://images.unsplash.com/photo-1705131186176-1c7cdb830815?auto=format&fit=crop&w=900&q=82",
+    "is_veg": false,
+    "is_available": true,
+    "ingredients": [
+      "Bread",
+      "Chicken",
+      "Egg",
+      "Cheese",
+      "Butter"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Protein-packed toast with spiced chicken, egg, and melted cheese.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (bread, chicken, egg, cheese).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Paneer Cheese Toast",
+    "description": "Spiced paneer and gooey melted cheese on golden toast.",
+    "category": "Sandwiches",
+    "price_paise": 7000,
+    "image_url": "https://images.unsplash.com/photo-1717398804885-a6c22b3e5c2f?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Bread",
+      "Paneer",
+      "Cheese",
+      "Butter",
+      "Spices"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Spiced paneer and gooey melted cheese on golden toast.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (bread, paneer, cheese, butter).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Cheese Sandwich",
+    "description": "Warm grilled sandwich filled with rich melted cheese.",
+    "category": "Sandwiches",
+    "price_paise": 5500,
+    "image_url": "https://images.unsplash.com/photo-1717398804885-a6c22b3e5c2f?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Bread",
+      "Cheese",
+      "Butter",
+      "Herbs"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Warm grilled sandwich filled with rich melted cheese.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (bread, cheese, butter, herbs).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Sweet Corn Sandwich",
+    "description": "Creamy sweet corn and herbs grilled between crisp bread slices.",
+    "category": "Sandwiches",
+    "price_paise": 5000,
+    "image_url": "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Bread",
+      "Sweet corn",
+      "Mayonnaise",
+      "Pepper",
+      "Butter"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Creamy sweet corn and herbs grilled between crisp bread slices.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (bread, sweet corn, mayonnaise, pepper).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Chilly Cheese Sandwich",
+    "description": "Zesty green chili and melted cheese grilled to a crisp.",
+    "category": "Sandwiches",
+    "price_paise": 5000,
+    "image_url": "https://images.unsplash.com/photo-1717398804885-a6c22b3e5c2f?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Bread",
+      "Cheese",
+      "Green chili",
+      "Capsicum",
+      "Butter"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Zesty green chili and melted cheese grilled to a crisp.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (bread, cheese, green chili, capsicum).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Egg Sandwich",
+    "description": "Soft toasted sandwich filled with seasoned egg and herbs.",
+    "category": "Sandwiches",
+    "price_paise": 5500,
+    "image_url": "https://images.unsplash.com/photo-1531664412848-9610afed156c?auto=format&fit=crop&w=900&q=82",
+    "is_veg": false,
+    "is_available": true,
+    "ingredients": [
+      "Bread",
+      "Egg",
+      "Onion",
+      "Pepper",
+      "Butter"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Soft toasted sandwich filled with seasoned egg and herbs.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (bread, egg, onion, pepper).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Egg Cheese Sandwich",
+    "description": "Grilled egg sandwich layered with melted cheese.",
+    "category": "Sandwiches",
+    "price_paise": 7000,
+    "image_url": "https://images.unsplash.com/photo-1531664412848-9610afed156c?auto=format&fit=crop&w=900&q=82",
+    "is_veg": false,
+    "is_available": true,
+    "ingredients": [
+      "Bread",
+      "Egg",
+      "Cheese",
+      "Onion",
+      "Butter"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Grilled egg sandwich layered with melted cheese.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (bread, egg, cheese, onion).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Veg Patti Sandwich",
+    "description": "Crispy vegetable patty with fresh veggies in grilled bread.",
+    "category": "Sandwiches",
+    "price_paise": 6000,
+    "image_url": "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Bread",
+      "Vegetable patty",
+      "Tomato",
+      "Onion",
+      "Sauce"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Crispy vegetable patty with fresh veggies in grilled bread.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (bread, vegetable patty, tomato, onion).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Chicken Patti Sandwich",
+    "description": "Golden chicken patty with lettuce and sauce in toasted bread.",
+    "category": "Sandwiches",
+    "price_paise": 7000,
+    "image_url": "https://images.unsplash.com/photo-1705131186176-1c7cdb830815?auto=format&fit=crop&w=900&q=82",
+    "is_veg": false,
+    "is_available": true,
+    "ingredients": [
+      "Bread",
+      "Chicken patty",
+      "Lettuce",
+      "Mayonnaise",
+      "Butter"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Golden chicken patty with lettuce and sauce in toasted bread.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (bread, chicken patty, lettuce, mayonnaise).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Paneer Sandwich",
+    "description": "Grilled sandwich stuffed with spiced paneer cubes and veggies.",
+    "category": "Sandwiches",
+    "price_paise": 6500,
+    "image_url": "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Bread",
+      "Paneer",
+      "Capsicum",
+      "Onion",
+      "Spices"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Grilled sandwich stuffed with spiced paneer cubes and veggies.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (bread, paneer, capsicum, onion).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Paneer Cheese Sandwich",
+    "description": "Seasoned paneer and extra melted cheese in a toasted sandwich.",
+    "category": "Sandwiches",
+    "price_paise": 8000,
+    "image_url": "https://images.unsplash.com/photo-1717398804885-a6c22b3e5c2f?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Bread",
+      "Paneer",
+      "Cheese",
+      "Capsicum",
+      "Butter"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Seasoned paneer and extra melted cheese in a toasted sandwich.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (bread, paneer, cheese, capsicum).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Club Sandwich Grilled",
+    "description": "Triple-decker grilled club sandwich with fresh veggies and chutney.",
+    "category": "Sandwiches",
+    "price_paise": 7000,
+    "image_url": "https://images.unsplash.com/photo-1637226566009-17725cf82a59?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Bread",
+      "Lettuce",
+      "Tomato",
+      "Cucumber",
+      "Chutney",
+      "Butter"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Triple-decker grilled club sandwich with fresh veggies and chutney.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (bread, lettuce, tomato, cucumber).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Club Cheese Sandwich",
+    "description": "Triple-decker grilled club sandwich layered with melted cheese.",
+    "category": "Sandwiches",
+    "price_paise": 8500,
+    "image_url": "https://images.unsplash.com/photo-1637226566009-17725cf82a59?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Bread",
+      "Cheese",
+      "Tomato",
+      "Cucumber",
+      "Lettuce",
+      "Butter"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Triple-decker grilled club sandwich layered with melted cheese.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (bread, cheese, tomato, cucumber).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Club Chicken Sandwich",
+    "description": "Triple-decker club sandwich stacked with spiced chicken and veggies.",
+    "category": "Sandwiches",
+    "price_paise": 9000,
+    "image_url": "https://images.unsplash.com/photo-1637226566009-17725cf82a59?auto=format&fit=crop&w=900&q=82",
+    "is_veg": false,
+    "is_available": true,
+    "ingredients": [
+      "Bread",
+      "Chicken",
+      "Lettuce",
+      "Tomato",
+      "Mayonnaise"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Triple-decker club sandwich stacked with spiced chicken and veggies.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (bread, chicken, lettuce, tomato).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Chicken Sandwich",
+    "description": "Tender seasoned chicken grilled between crisp buttered bread.",
+    "category": "Sandwiches",
+    "price_paise": 6500,
+    "image_url": "https://images.unsplash.com/photo-1705131186176-1c7cdb830815?auto=format&fit=crop&w=900&q=82",
+    "is_veg": false,
+    "is_available": true,
+    "ingredients": [
+      "Bread",
+      "Chicken",
+      "Onion",
+      "Mayonnaise",
+      "Spices"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Tender seasoned chicken grilled between crisp buttered bread.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (bread, chicken, onion, mayonnaise).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Chicken Cheese Sandwich",
+    "description": "Spiced chicken and melted cheese grilled to golden perfection.",
+    "category": "Sandwiches",
+    "price_paise": 8000,
+    "image_url": "https://images.unsplash.com/photo-1705131186176-1c7cdb830815?auto=format&fit=crop&w=900&q=82",
+    "is_veg": false,
+    "is_available": true,
+    "ingredients": [
+      "Bread",
+      "Chicken",
+      "Cheese",
+      "Mayonnaise",
+      "Butter"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Spiced chicken and melted cheese grilled to golden perfection.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (bread, chicken, cheese, mayonnaise).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Veg Noodles Sandwich",
+    "description": "Street-style grilled sandwich packed with spiced veg noodles.",
+    "category": "Sandwiches",
+    "price_paise": 6000,
+    "image_url": "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Bread",
+      "Noodles",
+      "Cabbage",
+      "Carrot",
+      "Sauces"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Street-style grilled sandwich packed with spiced veg noodles.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (bread, noodles, cabbage, carrot).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Egg Noodles Sandwich",
+    "description": "Toasted sandwich stuffed with savory egg-tossed noodles.",
+    "category": "Sandwiches",
+    "price_paise": 7000,
+    "image_url": "https://images.unsplash.com/photo-1531664412848-9610afed156c?auto=format&fit=crop&w=900&q=82",
+    "is_veg": false,
+    "is_available": true,
+    "ingredients": [
+      "Bread",
+      "Noodles",
+      "Egg",
+      "Vegetables",
+      "Sauces"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Toasted sandwich stuffed with savory egg-tossed noodles.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (bread, noodles, egg, vegetables).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Chicken Noodles Sandwich",
+    "description": "Crispy grilled sandwich filled with spicy chicken noodles.",
+    "category": "Sandwiches",
+    "price_paise": 8000,
+    "image_url": "https://images.unsplash.com/photo-1705131186176-1c7cdb830815?auto=format&fit=crop&w=900&q=82",
+    "is_veg": false,
+    "is_available": true,
+    "ingredients": [
+      "Bread",
+      "Noodles",
+      "Chicken",
+      "Vegetables",
+      "Sauces"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Crispy grilled sandwich filled with spicy chicken noodles.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (bread, noodles, chicken, vegetables).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Veg Maggi Noodles",
+    "description": "Classic masala Maggi noodles tossed with fresh vegetables.",
+    "category": "Culinary Range",
+    "price_paise": 4000,
+    "image_url": "https://images.unsplash.com/photo-1789990661731-878e7aa4a2ca?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Maggi noodles",
+      "Masala seasoning",
+      "Carrot",
+      "Peas",
+      "Onion"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Classic masala Maggi noodles tossed with fresh vegetables.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (maggi noodles, masala seasoning, carrot, peas).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Double Veg Maggi Noodles",
+    "description": "Generous double portion of hot vegetable masala Maggi.",
+    "category": "Culinary Range",
+    "price_paise": 7000,
+    "image_url": "https://images.unsplash.com/photo-1789990661731-878e7aa4a2ca?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Maggi noodles",
+      "Masala seasoning",
+      "Mixed vegetables",
+      "Spices"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Generous double portion of hot vegetable masala Maggi.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (maggi noodles, masala seasoning, mixed vegetables, spices).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Cheese Maggi Noodles",
+    "description": "Steaming masala Maggi topped with creamy melted cheese.",
+    "category": "Culinary Range",
+    "price_paise": 5500,
+    "image_url": "https://images.unsplash.com/photo-1789999964582-b1c9b78c8488?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Maggi noodles",
+      "Cheese",
+      "Masala seasoning",
+      "Butter"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Steaming masala Maggi topped with creamy melted cheese.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (maggi noodles, cheese, masala seasoning, butter).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Sweet Corn Maggi Noodles",
+    "description": "Hot masala Maggi cooked with juicy sweet corn kernels.",
+    "category": "Culinary Range",
+    "price_paise": 5000,
+    "image_url": "https://images.unsplash.com/photo-1789990661731-878e7aa4a2ca?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Maggi noodles",
+      "Sweet corn",
+      "Masala seasoning",
+      "Butter"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Hot masala Maggi cooked with juicy sweet corn kernels.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (maggi noodles, sweet corn, masala seasoning, butter).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Sweet Corn Cheese Maggi Noodles",
+    "description": "Creamy cheesy Maggi loaded with sweet corn.",
+    "category": "Culinary Range",
+    "price_paise": 6500,
+    "image_url": "https://images.unsplash.com/photo-1789999964582-b1c9b78c8488?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Maggi noodles",
+      "Sweet corn",
+      "Cheese",
+      "Masala seasoning"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Creamy cheesy Maggi loaded with sweet corn.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (maggi noodles, sweet corn, cheese, masala seasoning).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Capsicum Maggi Noodles",
+    "description": "Masala Maggi stir-fried with crunchy green capsicum.",
+    "category": "Culinary Range",
+    "price_paise": 5000,
+    "image_url": "https://images.unsplash.com/photo-1789990661731-878e7aa4a2ca?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Maggi noodles",
+      "Capsicum",
+      "Masala seasoning",
+      "Spices"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Masala Maggi stir-fried with crunchy green capsicum.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (maggi noodles, capsicum, masala seasoning, spices).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Tomato Maggi Noodles",
+    "description": "Tangy masala Maggi cooked with fresh chopped tomatoes.",
+    "category": "Culinary Range",
+    "price_paise": 5000,
+    "image_url": "https://images.unsplash.com/photo-1585032226651-759b368d7246?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Maggi noodles",
+      "Tomato",
+      "Masala seasoning",
+      "Spices"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Tangy masala Maggi cooked with fresh chopped tomatoes.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (maggi noodles, tomato, masala seasoning, spices).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Onion Maggi Noodles",
+    "description": "Savory masala Maggi tossed with sautéed onions.",
+    "category": "Culinary Range",
+    "price_paise": 5000,
+    "image_url": "https://images.unsplash.com/photo-1585032226651-759b368d7246?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Maggi noodles",
+      "Onion",
+      "Masala seasoning",
+      "Spices"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Savory masala Maggi tossed with sautéed onions.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (maggi noodles, onion, masala seasoning, spices).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Egg Maggi Noodles",
+    "description": "Classic masala Maggi scrambled with seasoned egg.",
+    "category": "Culinary Range",
+    "price_paise": 5500,
+    "image_url": "https://images.unsplash.com/photo-1761125064946-91354a5c65ac?auto=format&fit=crop&w=900&q=82",
+    "is_veg": false,
+    "is_available": true,
+    "ingredients": [
+      "Maggi noodles",
+      "Egg",
+      "Masala seasoning",
+      "Onion"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Classic masala Maggi scrambled with seasoned egg.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (maggi noodles, egg, masala seasoning, onion).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Egg Cheese Maggi Noodles",
+    "description": "Scrambled egg Maggi finished with melted cheese.",
+    "category": "Culinary Range",
+    "price_paise": 7000,
+    "image_url": "https://images.unsplash.com/photo-1761125064946-91354a5c65ac?auto=format&fit=crop&w=900&q=82",
+    "is_veg": false,
+    "is_available": true,
+    "ingredients": [
+      "Maggi noodles",
+      "Egg",
+      "Cheese",
+      "Masala seasoning"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Scrambled egg Maggi finished with melted cheese.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (maggi noodles, egg, cheese, masala seasoning).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Egg Sweetcorn Maggi Noodles",
+    "description": "Masala Maggi cooked with egg and sweet corn.",
+    "category": "Culinary Range",
+    "price_paise": 7000,
+    "image_url": "https://images.unsplash.com/photo-1761125064946-91354a5c65ac?auto=format&fit=crop&w=900&q=82",
+    "is_veg": false,
+    "is_available": true,
+    "ingredients": [
+      "Maggi noodles",
+      "Egg",
+      "Sweet corn",
+      "Masala seasoning"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Masala Maggi cooked with egg and sweet corn.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (maggi noodles, egg, sweet corn, masala seasoning).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Paneer Maggi Noodles",
+    "description": "Spiced Maggi noodles tossed with soft paneer cubes.",
+    "category": "Culinary Range",
+    "price_paise": 6500,
+    "image_url": "https://images.unsplash.com/photo-1789990661731-878e7aa4a2ca?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Maggi noodles",
+      "Paneer",
+      "Masala seasoning",
+      "Vegetables"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Spiced Maggi noodles tossed with soft paneer cubes.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (maggi noodles, paneer, masala seasoning, vegetables).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Paneer Cheese Maggi Noodles",
+    "description": "Rich Maggi noodles with soft paneer and melted cheese.",
+    "category": "Culinary Range",
+    "price_paise": 8000,
+    "image_url": "https://images.unsplash.com/photo-1789999964582-b1c9b78c8488?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Maggi noodles",
+      "Paneer",
+      "Cheese",
+      "Masala seasoning"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Rich Maggi noodles with soft paneer and melted cheese.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (maggi noodles, paneer, cheese, masala seasoning).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Chicken Maggi Noodles",
+    "description": "Flavorful masala Maggi cooked with tender spiced chicken.",
+    "category": "Culinary Range",
+    "price_paise": 6500,
+    "image_url": "https://images.unsplash.com/photo-1789999964582-b1c9b78c8488?auto=format&fit=crop&w=900&q=82",
+    "is_veg": false,
+    "is_available": true,
+    "ingredients": [
+      "Maggi noodles",
+      "Chicken",
+      "Masala seasoning",
+      "Onion"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Flavorful masala Maggi cooked with tender spiced chicken.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (maggi noodles, chicken, masala seasoning, onion).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Chicken Cheese Maggi Noodles",
+    "description": "Spiced chicken Maggi topped with rich melted cheese.",
+    "category": "Culinary Range",
+    "price_paise": 8000,
+    "image_url": "https://images.unsplash.com/photo-1789999964582-b1c9b78c8488?auto=format&fit=crop&w=900&q=82",
+    "is_veg": false,
+    "is_available": true,
+    "ingredients": [
+      "Maggi noodles",
+      "Chicken",
+      "Cheese",
+      "Masala seasoning"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Spiced chicken Maggi topped with rich melted cheese.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (maggi noodles, chicken, cheese, masala seasoning).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Chicken With Egg Noodles",
+    "description": "Hearty masala noodles loaded with tender chicken and egg.",
+    "category": "Culinary Range",
+    "price_paise": 8000,
+    "image_url": "https://images.unsplash.com/photo-1761125064946-91354a5c65ac?auto=format&fit=crop&w=900&q=82",
+    "is_veg": false,
+    "is_available": true,
+    "ingredients": [
+      "Maggi noodles",
+      "Chicken",
+      "Egg",
+      "Masala seasoning"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Hearty masala noodles loaded with tender chicken and egg.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (maggi noodles, chicken, egg, masala seasoning).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Special Veg Maggi Noodles",
+    "description": "House special veg Maggi with paneer, sweet corn, veggies, and cheese.",
+    "category": "Culinary Range",
+    "price_paise": 8500,
+    "image_url": "https://images.unsplash.com/photo-1789990661731-878e7aa4a2ca?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Maggi noodles",
+      "Paneer",
+      "Sweet corn",
+      "Cheese",
+      "Mixed vegetables"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: House special veg Maggi with paneer, sweet corn, veggies, and cheese.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (maggi noodles, paneer, sweet corn, cheese).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Special Non Veg Maggi Noodles",
+    "description": "House special Maggi loaded with chicken, egg, cheese, and spices.",
+    "category": "Culinary Range",
+    "price_paise": 10000,
+    "image_url": "https://images.unsplash.com/photo-1761125064946-91354a5c65ac?auto=format&fit=crop&w=900&q=82",
+    "is_veg": false,
+    "is_available": true,
+    "ingredients": [
+      "Maggi noodles",
+      "Chicken",
+      "Egg",
+      "Cheese",
+      "Masala seasoning"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: House special Maggi loaded with chicken, egg, cheese, and spices.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (maggi noodles, chicken, egg, cheese).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Veg Frankie Wrap",
+    "description": "Soft griddled wrap stuffed with spiced vegetables and tangy sauces.",
+    "category": "Frankie",
+    "price_paise": 5000,
+    "image_url": "https://images.unsplash.com/photo-1653379557259-48a725b08460?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Flatbread",
+      "Mixed vegetables",
+      "Frankie masala",
+      "Onion",
+      "Chutney"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Soft griddled wrap stuffed with spiced vegetables and tangy sauces.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (flatbread, mixed vegetables, frankie masala, onion).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Aloo Frankie Wrap",
+    "description": "Warm wrap rolled with spiced potato filling and crunchy onions.",
+    "category": "Frankie",
+    "price_paise": 5000,
+    "image_url": "https://images.unsplash.com/photo-1653379557259-48a725b08460?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Flatbread",
+      "Potato",
+      "Onion",
+      "Frankie masala",
+      "Chutney"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Warm wrap rolled with spiced potato filling and crunchy onions.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (flatbread, potato, onion, frankie masala).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Egg Frankie Wrap",
+    "description": "Griddled egg-coated wrap filled with onions and tangy masala.",
+    "category": "Frankie",
+    "price_paise": 6000,
+    "image_url": "https://images.unsplash.com/photo-1666819615040-eff5e52c778a?auto=format&fit=crop&w=900&q=82",
+    "is_veg": false,
+    "is_available": true,
+    "ingredients": [
+      "Flatbread",
+      "Egg",
+      "Onion",
+      "Frankie masala",
+      "Sauce"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Griddled egg-coated wrap filled with onions and tangy masala.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (flatbread, egg, onion, frankie masala).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Double Egg Frankie Wrap",
+    "description": "Hearty double-egg wrap rolled with spiced onions and sauce.",
+    "category": "Frankie",
+    "price_paise": 7000,
+    "image_url": "https://images.unsplash.com/photo-1666819615040-eff5e52c778a?auto=format&fit=crop&w=900&q=82",
+    "is_veg": false,
+    "is_available": true,
+    "ingredients": [
+      "Flatbread",
+      "Eggs",
+      "Onion",
+      "Frankie masala",
+      "Sauce"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Hearty double-egg wrap rolled with spiced onions and sauce.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (flatbread, eggs, onion, frankie masala).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Paneer Frankie Wrap",
+    "description": "Soft wrap filled with spiced paneer cubes, onions, and chutney.",
+    "category": "Frankie",
+    "price_paise": 7000,
+    "image_url": "https://images.unsplash.com/photo-1653379557259-48a725b08460?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Flatbread",
+      "Paneer",
+      "Onion",
+      "Capsicum",
+      "Frankie masala"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Soft wrap filled with spiced paneer cubes, onions, and chutney.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (flatbread, paneer, onion, capsicum).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Chicken Frankie Wrap",
+    "description": "Juicy spiced chicken rolled in a warm wrap with sauces.",
+    "category": "Frankie",
+    "price_paise": 7000,
+    "image_url": "https://images.unsplash.com/photo-1666819615040-eff5e52c778a?auto=format&fit=crop&w=900&q=82",
+    "is_veg": false,
+    "is_available": true,
+    "ingredients": [
+      "Flatbread",
+      "Chicken",
+      "Onion",
+      "Frankie masala",
+      "Sauce"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Juicy spiced chicken rolled in a warm wrap with sauces.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (flatbread, chicken, onion, frankie masala).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Chicken Single Egg Frankie",
+    "description": "Egg-lined wrap stuffed with seasoned chicken and tangy spices.",
+    "category": "Frankie",
+    "price_paise": 8000,
+    "image_url": "https://images.unsplash.com/photo-1666819615040-eff5e52c778a?auto=format&fit=crop&w=900&q=82",
+    "is_veg": false,
+    "is_available": true,
+    "ingredients": [
+      "Flatbread",
+      "Chicken",
+      "Egg",
+      "Onion",
+      "Frankie masala"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Egg-lined wrap stuffed with seasoned chicken and tangy spices.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (flatbread, chicken, egg, onion).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Chicken Double Egg Frankie",
+    "description": "Loaded double-egg wrap packed with spiced chicken and sauces.",
+    "category": "Frankie",
+    "price_paise": 9000,
+    "image_url": "https://images.unsplash.com/photo-1666819615040-eff5e52c778a?auto=format&fit=crop&w=900&q=82",
+    "is_veg": false,
+    "is_available": true,
+    "ingredients": [
+      "Flatbread",
+      "Chicken",
+      "Eggs",
+      "Onion",
+      "Frankie masala"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Loaded double-egg wrap packed with spiced chicken and sauces.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (flatbread, chicken, eggs, onion).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Nescafe Sunrise Coffee",
+    "description": "Hot aromatic Nescafe Sunrise filter-style instant coffee.",
+    "category": "Hot Favourites",
+    "price_paise": 1500,
+    "image_url": "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Nescafe Sunrise coffee",
+      "Milk",
+      "Water",
+      "Sugar"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Hot aromatic Nescafe Sunrise filter-style instant coffee.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (nescafe sunrise coffee, milk, water, sugar).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Nestea Cardamom Tea",
+    "description": "Warm comforting milk tea infused with fragrant cardamom.",
+    "category": "Hot Favourites",
+    "price_paise": 1500,
+    "image_url": "https://images.unsplash.com/photo-1571934811356-5cc061b6821f?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Nestea cardamom tea",
+      "Milk",
+      "Water",
+      "Sugar"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Warm comforting milk tea infused with fragrant cardamom.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (nestea cardamom tea, milk, water, sugar).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Hot Lemon Tea",
+    "description": "Light, soothing hot black tea brightened with fresh lemon.",
+    "category": "Hot Favourites",
+    "price_paise": 1500,
+    "image_url": "https://images.unsplash.com/photo-1606444006818-3e66c09f2724?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Tea",
+      "Lemon",
+      "Water",
+      "Sugar"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Light, soothing hot black tea brightened with fresh lemon.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (tea, lemon, water, sugar).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Nestea Iced Lemon Tea",
+    "description": "Chilled, zesty Nestea iced lemon tea served over ice.",
+    "category": "Cold Refreshers",
+    "price_paise": 4000,
+    "image_url": "https://images.unsplash.com/photo-1681974913878-1c446bac7cf5?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Nestea iced lemon tea",
+      "Cold water",
+      "Ice",
+      "Lemon"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Chilled, zesty Nestea iced lemon tea served over ice.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (nestea iced lemon tea, cold water, ice, lemon).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Frappe Cold Coffee",
+    "description": "Thick, frothy chilled frappe cold coffee blended smooth.",
+    "category": "Cold Refreshers",
+    "price_paise": 6000,
+    "image_url": "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Coffee",
+      "Milk",
+      "Sugar",
+      "Ice"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Thick, frothy chilled frappe cold coffee blended smooth.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (coffee, milk, sugar, ice).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "French Fries",
+    "description": "Crispy golden potato fries lightly tossed with salt.",
+    "category": "Omelette & Quick Eats",
+    "price_paise": 7000,
+    "image_url": "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Potato",
+      "Cooking oil",
+      "Salt"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Crispy golden potato fries lightly tossed with salt.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (potato, cooking oil, salt).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Egg Omelette",
+    "description": "Fluffy pan-cooked egg omelette with onion, chili, and herbs.",
+    "category": "Omelette & Quick Eats",
+    "price_paise": 4000,
+    "image_url": "https://images.unsplash.com/photo-1563690449029-d6e1b8d6003d?auto=format&fit=crop&w=900&q=82",
+    "is_veg": false,
+    "is_available": true,
+    "ingredients": [
+      "Eggs",
+      "Onion",
+      "Green chili",
+      "Coriander",
+      "Butter"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Fluffy pan-cooked egg omelette with onion, chili, and herbs.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (eggs, onion, green chili, coriander).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Bread Omelette",
+    "description": "Spiced egg omelette folded with golden buttered toast.",
+    "category": "Omelette & Quick Eats",
+    "price_paise": 5000,
+    "image_url": "https://images.unsplash.com/photo-1788462612950-b4a7163d1d25?auto=format&fit=crop&w=900&q=82",
+    "is_veg": false,
+    "is_available": true,
+    "ingredients": [
+      "Eggs",
+      "Bread",
+      "Onion",
+      "Green chili",
+      "Butter"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Spiced egg omelette folded with golden buttered toast.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (eggs, bread, onion, green chili).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Cheese Bread Omelette",
+    "description": "Buttered bread omelette filled with gooey melted cheese.",
+    "category": "Omelette & Quick Eats",
+    "price_paise": 6500,
+    "image_url": "https://images.unsplash.com/photo-1788462612950-b4a7163d1d25?auto=format&fit=crop&w=900&q=82",
+    "is_veg": false,
+    "is_available": true,
+    "ingredients": [
+      "Eggs",
+      "Bread",
+      "Cheese",
+      "Onion",
+      "Butter"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Buttered bread omelette filled with gooey melted cheese.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (eggs, bread, cheese, onion).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Egg Omelette with Chicken",
+    "description": "Savory fluffy omelette stuffed with spiced chicken pieces.",
+    "category": "Omelette & Quick Eats",
+    "price_paise": 6500,
+    "image_url": "https://images.unsplash.com/photo-1563690449029-d6e1b8d6003d?auto=format&fit=crop&w=900&q=82",
+    "is_veg": false,
+    "is_available": true,
+    "ingredients": [
+      "Eggs",
+      "Chicken",
+      "Onion",
+      "Green chili",
+      "Butter"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Savory fluffy omelette stuffed with spiced chicken pieces.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (eggs, chicken, onion, green chili).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Bread Omelette with Chicken",
+    "description": "Toasted bread omelette loaded with seasoned chicken.",
+    "category": "Omelette & Quick Eats",
+    "price_paise": 7500,
+    "image_url": "https://images.unsplash.com/photo-1788462612950-b4a7163d1d25?auto=format&fit=crop&w=900&q=82",
+    "is_veg": false,
+    "is_available": true,
+    "ingredients": [
+      "Eggs",
+      "Bread",
+      "Chicken",
+      "Onion",
+      "Butter"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Toasted bread omelette loaded with seasoned chicken.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (eggs, bread, chicken, onion).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Veg Nuggets",
+    "description": "Crispy golden bite-sized vegetable nuggets served hot.",
+    "category": "Omelette & Quick Eats",
+    "price_paise": 7000,
+    "image_url": "https://images.unsplash.com/photo-1776429970081-7b8d52506608?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Mixed vegetables",
+      "Potato",
+      "Breadcrumbs",
+      "Spices",
+      "Oil"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Crispy golden bite-sized vegetable nuggets served hot.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (mixed vegetables, potato, breadcrumbs, spices).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Veg Burger",
+    "description": "Crispy spiced vegetable patty with fresh toppings in a toasted bun.",
+    "category": "Burger",
+    "price_paise": 7000,
+    "image_url": "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Burger bun",
+      "Vegetable patty",
+      "Lettuce",
+      "Tomato",
+      "Sauce"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Crispy spiced vegetable patty with fresh toppings in a toasted bun.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (burger bun, vegetable patty, lettuce, tomato).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Chicken Burger",
+    "description": "Juicy crispy chicken patty with lettuce and creamy mayo in a bun.",
+    "category": "Burger",
+    "price_paise": 8000,
+    "image_url": "https://images.unsplash.com/photo-1481070555726-e2fe8357725c?auto=format&fit=crop&w=900&q=82",
+    "is_veg": false,
+    "is_available": true,
+    "ingredients": [
+      "Burger bun",
+      "Chicken patty",
+      "Lettuce",
+      "Mayonnaise",
+      "Seasoning"
+    ],
+    "preparation": "Prepared fresh to order in the canteen kitchen: Juicy crispy chicken patty with lettuce and creamy mayo in a bun.",
+    "recipe_steps": [
+      "Assemble fresh ingredients (burger bun, chicken patty, lettuce, mayonnaise).",
+      "Cook or grill fresh to order until hot and ready.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_2"
+  },
+  {
+    "name": "Alu Puri",
+    "description": "Crisp puris topped with spiced potato, chutneys, and sev.",
+    "category": "Finer Juice and Chats",
+    "price_paise": 4000,
+    "image_url": "https://images.unsplash.com/photo-1781243680771-1fea4521e196?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Puri",
+      "Potato",
+      "Onion",
+      "Chutney",
+      "Sev"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Crisp puris topped with spiced potato, chutneys, and sev.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (puri, potato, onion, chutney).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Bhel Puri",
+    "description": "Crunchy puffed rice tossed with vegetables, sev, and tangy chutneys.",
+    "category": "Finer Juice and Chats",
+    "price_paise": 4000,
+    "image_url": "https://images.unsplash.com/photo-1586357507341-3fbe59f2a5d9?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Puffed rice",
+      "Sev",
+      "Onion",
+      "Tomato",
+      "Tamarind chutney"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Crunchy puffed rice tossed with vegetables, sev, and tangy chutneys.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (puffed rice, sev, onion, tomato).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Pani Puri",
+    "description": "Crisp hollow puris stuffed with potato and tangy spiced mint water.",
+    "category": "Finer Juice and Chats",
+    "price_paise": 3500,
+    "image_url": "https://images.unsplash.com/photo-1781243680771-1fea4521e196?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Puri",
+      "Potato",
+      "Chickpeas",
+      "Mint water",
+      "Tamarind"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Crisp hollow puris stuffed with potato and tangy spiced mint water.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (puri, potato, chickpeas, mint water).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Sev Puri",
+    "description": "Flat crisp puris loaded with potato, onions, chutneys, and fine sev.",
+    "category": "Finer Juice and Chats",
+    "price_paise": 4000,
+    "image_url": "https://images.unsplash.com/photo-1781243680771-1fea4521e196?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Flat puri",
+      "Potato",
+      "Onion",
+      "Sev",
+      "Chutney"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Flat crisp puris loaded with potato, onions, chutneys, and fine sev.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (flat puri, potato, onion, sev).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Dahi Puri",
+    "description": "Stuffed puris topped with chilled sweet yogurt, chutneys, and sev.",
+    "category": "Finer Juice and Chats",
+    "price_paise": 4000,
+    "image_url": "https://images.unsplash.com/photo-1781243680771-1fea4521e196?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Puri",
+      "Curd",
+      "Potato",
+      "Tamarind chutney",
+      "Sev"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Stuffed puris topped with chilled sweet yogurt, chutneys, and sev.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (puri, curd, potato, tamarind chutney).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Samosa Chat",
+    "description": "Crushed hot samosa topped with chickpea curry, curd, and chutneys.",
+    "category": "Finer Juice and Chats",
+    "price_paise": 4000,
+    "image_url": "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Samosa",
+      "Chickpeas",
+      "Curd",
+      "Chutney",
+      "Onion"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Crushed hot samosa topped with chickpea curry, curd, and chutneys.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (samosa, chickpeas, curd, chutney).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Kachori Chat",
+    "description": "Flaky kachori topped with spiced gravy, chutneys, and crunchy sev.",
+    "category": "Finer Juice and Chats",
+    "price_paise": 4000,
+    "image_url": "https://images.unsplash.com/photo-1750767396956-da1796f33ad1?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Kachori",
+      "Potato",
+      "Curd",
+      "Chutney",
+      "Sev"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Flaky kachori topped with spiced gravy, chutneys, and crunchy sev.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (kachori, potato, curd, chutney).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Dahi Kachori",
+    "description": "Crisp kachori drenched in chilled yogurt, spices, and sweet chutney.",
+    "category": "Finer Juice and Chats",
+    "price_paise": 4000,
+    "image_url": "https://images.unsplash.com/photo-1750767396956-da1796f33ad1?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Kachori",
+      "Curd",
+      "Tamarind chutney",
+      "Sev",
+      "Spices"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Crisp kachori drenched in chilled yogurt, spices, and sweet chutney.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (kachori, curd, tamarind chutney, sev).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Dahi Samosa",
+    "description": "Warm samosa topped with creamy chilled curd and tangy chutneys.",
+    "category": "Finer Juice and Chats",
+    "price_paise": 4000,
+    "image_url": "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Samosa",
+      "Curd",
+      "Tamarind chutney",
+      "Mint chutney",
+      "Sev"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Warm samosa topped with creamy chilled curd and tangy chutneys.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (samosa, curd, tamarind chutney, mint chutney).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Masala Puri",
+    "description": "Crushed puris soaked in hot spiced green peas gravy with onions and sev.",
+    "category": "Finer Juice and Chats",
+    "price_paise": 4000,
+    "image_url": "https://images.unsplash.com/photo-1760263051323-fcd7da7040b0?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Puri",
+      "Green peas gravy",
+      "Onion",
+      "Tomato",
+      "Sev"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Crushed puris soaked in hot spiced green peas gravy with onions and sev.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (puri, green peas gravy, onion, tomato).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Peanut Chat",
+    "description": "Crunchy roasted peanuts tossed with onion, tomato, lemon, and chaat masala.",
+    "category": "Finer Juice and Chats",
+    "price_paise": 4000,
+    "image_url": "https://images.unsplash.com/photo-1586357507341-3fbe59f2a5d9?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Roasted peanuts",
+      "Onion",
+      "Tomato",
+      "Lemon",
+      "Chaat masala"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Crunchy roasted peanuts tossed with onion, tomato, lemon, and chaat masala.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (roasted peanuts, onion, tomato, lemon).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Kachori Plain",
+    "description": "Crisp, flaky golden kachori served with chutney.",
+    "category": "Finer Juice and Chats",
+    "price_paise": 2000,
+    "image_url": "https://images.unsplash.com/photo-1750767396956-da1796f33ad1?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Flour",
+      "Spiced lentil filling",
+      "Oil",
+      "Chutney"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Crisp, flaky golden kachori served with chutney.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (flour, spiced lentil filling, oil, chutney).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Samosa Plain",
+    "description": "Hot, crispy spiced potato samosa served with chutney.",
+    "category": "Finer Juice and Chats",
+    "price_paise": 2000,
+    "image_url": "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Flour",
+      "Potato",
+      "Peas",
+      "Spices",
+      "Chutney"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Hot, crispy spiced potato samosa served with chutney.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (flour, potato, peas, spices).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Special Bhel",
+    "description": "Loaded house special bhel puri with extra chutneys, peanuts, and sev.",
+    "category": "Finer Juice and Chats",
+    "price_paise": 4500,
+    "image_url": "https://images.unsplash.com/photo-1586357507341-3fbe59f2a5d9?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Puffed rice",
+      "Sev",
+      "Peanuts",
+      "Onion",
+      "Chutneys"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Loaded house special bhel puri with extra chutneys, peanuts, and sev.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (puffed rice, sev, peanuts, onion).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Corn Bhel",
+    "description": "Tangy bhel puri mixed with juicy sweet corn and chaat spices.",
+    "category": "Finer Juice and Chats",
+    "price_paise": 4500,
+    "image_url": "https://images.unsplash.com/photo-1586357507341-3fbe59f2a5d9?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Puffed rice",
+      "Sweet corn",
+      "Onion",
+      "Lemon",
+      "Sev"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Tangy bhel puri mixed with juicy sweet corn and chaat spices.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (puffed rice, sweet corn, onion, lemon).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Masala Papdi Chat",
+    "description": "Crisp papdi layered with spiced potato, chutneys, and masala.",
+    "category": "Finer Juice and Chats",
+    "price_paise": 4500,
+    "image_url": "https://images.unsplash.com/photo-1760263051323-fcd7da7040b0?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Papdi",
+      "Potato",
+      "Onion",
+      "Chutneys",
+      "Sev"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Crisp papdi layered with spiced potato, chutneys, and masala.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (papdi, potato, onion, chutneys).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Mix Masala Chat",
+    "description": "Flavorful street-style medley of crisp chaat, chutneys, and spices.",
+    "category": "Finer Juice and Chats",
+    "price_paise": 4500,
+    "image_url": "https://images.unsplash.com/photo-1760263051323-fcd7da7040b0?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Papdi",
+      "Puffed rice",
+      "Potato",
+      "Chutneys",
+      "Sev"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Flavorful street-style medley of crisp chaat, chutneys, and spices.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (papdi, puffed rice, potato, chutneys).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Jhalmuri Chat",
+    "description": "Zesty puffed rice tossed with mustard oil, peanuts, onion, and spices.",
+    "category": "Finer Juice and Chats",
+    "price_paise": 4500,
+    "image_url": "https://images.unsplash.com/photo-1586357507341-3fbe59f2a5d9?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Puffed rice",
+      "Peanuts",
+      "Onion",
+      "Green chili",
+      "Spices"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Zesty puffed rice tossed with mustard oil, peanuts, onion, and spices.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (puffed rice, peanuts, onion, green chili).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Tikki Chat",
+    "description": "Crispy spiced potato tikki topped with curd, chutneys, and sev.",
+    "category": "Finer Juice and Chats",
+    "price_paise": 4000,
+    "image_url": "https://images.unsplash.com/photo-1750767396956-da1796f33ad1?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Potato tikki",
+      "Curd",
+      "Chutneys",
+      "Onion",
+      "Sev"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Crispy spiced potato tikki topped with curd, chutneys, and sev.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (potato tikki, curd, chutneys, onion).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Dahi Papdi Chat",
+    "description": "Crunchy papdi topped with chilled curd, potato, and tangy chutneys.",
+    "category": "Finer Juice and Chats",
+    "price_paise": 4000,
+    "image_url": "https://images.unsplash.com/photo-1781243680771-1fea4521e196?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Papdi",
+      "Curd",
+      "Potato",
+      "Tamarind chutney",
+      "Sev"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Crunchy papdi topped with chilled curd, potato, and tangy chutneys.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (papdi, curd, potato, tamarind chutney).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Samosa Chat (Small)",
+    "description": "Quick mini portion of classic samosa chaat with chutneys.",
+    "category": "Finer Juice and Chats",
+    "price_paise": 2000,
+    "image_url": "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Samosa",
+      "Chutney",
+      "Onion",
+      "Sev"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Quick mini portion of classic samosa chaat with chutneys.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (samosa, chutney, onion, sev).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Kachori Chat (Small)",
+    "description": "Quick mini portion of crisp kachori chaat with chutneys.",
+    "category": "Finer Juice and Chats",
+    "price_paise": 2000,
+    "image_url": "https://images.unsplash.com/photo-1750767396956-da1796f33ad1?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Kachori",
+      "Chutney",
+      "Onion",
+      "Sev"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Quick mini portion of crisp kachori chaat with chutneys.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (kachori, chutney, onion, sev).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Veg Roll",
+    "description": "Soft griddled wrap stuffed with spiced mixed vegetables and sauces.",
+    "category": "Rolls",
+    "price_paise": 4000,
+    "image_url": "https://images.unsplash.com/photo-1653379557259-48a725b08460?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Flatbread",
+      "Mixed vegetables",
+      "Onion",
+      "Sauce",
+      "Spices"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Soft griddled wrap stuffed with spiced mixed vegetables and sauces.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (flatbread, mixed vegetables, onion, sauce).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Veg Cheese Roll",
+    "description": "Spiced vegetable roll layered with creamy melted cheese.",
+    "category": "Rolls",
+    "price_paise": 5500,
+    "image_url": "https://images.unsplash.com/photo-1653379557259-48a725b08460?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Flatbread",
+      "Vegetables",
+      "Cheese",
+      "Onion",
+      "Sauce"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Spiced vegetable roll layered with creamy melted cheese.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (flatbread, vegetables, cheese, onion).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Egg Roll (2 Eggs)",
+    "description": "Flaky roll layered with a double-egg omelette, onions, and spices.",
+    "category": "Rolls",
+    "price_paise": 6000,
+    "image_url": "https://images.unsplash.com/photo-1666819615040-eff5e52c778a?auto=format&fit=crop&w=900&q=82",
+    "is_veg": false,
+    "is_available": true,
+    "ingredients": [
+      "Flatbread",
+      "2 Eggs",
+      "Onion",
+      "Chaat masala",
+      "Sauce"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Flaky roll layered with a double-egg omelette, onions, and spices.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (flatbread, 2 eggs, onion, chaat masala).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Paneer Roll",
+    "description": "Griddled wrap filled with seasoned paneer cubes and crunchy onions.",
+    "category": "Rolls",
+    "price_paise": 6000,
+    "image_url": "https://images.unsplash.com/photo-1653379557259-48a725b08460?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Flatbread",
+      "Paneer",
+      "Onion",
+      "Capsicum",
+      "Spices"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Griddled wrap filled with seasoned paneer cubes and crunchy onions.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (flatbread, paneer, onion, capsicum).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Mushroom Roll",
+    "description": "Warm roll stuffed with sautéed spiced mushrooms and veggies.",
+    "category": "Rolls",
+    "price_paise": 6000,
+    "image_url": "https://images.unsplash.com/photo-1653379557259-48a725b08460?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Flatbread",
+      "Mushroom",
+      "Onion",
+      "Spices",
+      "Sauce"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Warm roll stuffed with sautéed spiced mushrooms and veggies.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (flatbread, mushroom, onion, spices).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Chicken Roll",
+    "description": "Juicy spiced chicken rolled in soft flatbread with onions and chutney.",
+    "category": "Rolls",
+    "price_paise": 6500,
+    "image_url": "https://images.unsplash.com/photo-1666819615040-eff5e52c778a?auto=format&fit=crop&w=900&q=82",
+    "is_veg": false,
+    "is_available": true,
+    "ingredients": [
+      "Flatbread",
+      "Chicken",
+      "Onion",
+      "Spices",
+      "Sauce"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Juicy spiced chicken rolled in soft flatbread with onions and chutney.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (flatbread, chicken, onion, spices).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Egg Paneer Roll",
+    "description": "Egg-lined wrap stuffed with seasoned paneer and tangy sauces.",
+    "category": "Rolls",
+    "price_paise": 7000,
+    "image_url": "https://images.unsplash.com/photo-1666819615040-eff5e52c778a?auto=format&fit=crop&w=900&q=82",
+    "is_veg": false,
+    "is_available": true,
+    "ingredients": [
+      "Flatbread",
+      "Egg",
+      "Paneer",
+      "Onion",
+      "Spices"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Egg-lined wrap stuffed with seasoned paneer and tangy sauces.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (flatbread, egg, paneer, onion).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Egg Chicken Roll",
+    "description": "Egg-coated flatbread packed with tender spiced chicken and onions.",
+    "category": "Rolls",
+    "price_paise": 7000,
+    "image_url": "https://images.unsplash.com/photo-1666819615040-eff5e52c778a?auto=format&fit=crop&w=900&q=82",
+    "is_veg": false,
+    "is_available": true,
+    "ingredients": [
+      "Flatbread",
+      "Egg",
+      "Chicken",
+      "Onion",
+      "Sauce"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Egg-coated flatbread packed with tender spiced chicken and onions.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (flatbread, egg, chicken, onion).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Egg Paneer Cheese Roll",
+    "description": "Rich egg wrap filled with spiced paneer and melted cheese.",
+    "category": "Rolls",
+    "price_paise": 7000,
+    "image_url": "https://images.unsplash.com/photo-1666819615040-eff5e52c778a?auto=format&fit=crop&w=900&q=82",
+    "is_veg": false,
+    "is_available": true,
+    "ingredients": [
+      "Flatbread",
+      "Egg",
+      "Paneer",
+      "Cheese",
+      "Spices"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Rich egg wrap filled with spiced paneer and melted cheese.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (flatbread, egg, paneer, cheese).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Paneer Cheese Roll",
+    "description": "Soft roll loaded with spiced paneer and generous melted cheese.",
+    "category": "Rolls",
+    "price_paise": 7500,
+    "image_url": "https://images.unsplash.com/photo-1653379557259-48a725b08460?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Flatbread",
+      "Paneer",
+      "Cheese",
+      "Onion",
+      "Spices"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Soft roll loaded with spiced paneer and generous melted cheese.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (flatbread, paneer, cheese, onion).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Chicken Cheese Roll",
+    "description": "Hearty spiced chicken roll finished with melted cheese.",
+    "category": "Rolls",
+    "price_paise": 8000,
+    "image_url": "https://images.unsplash.com/photo-1666819615040-eff5e52c778a?auto=format&fit=crop&w=900&q=82",
+    "is_veg": false,
+    "is_available": true,
+    "ingredients": [
+      "Flatbread",
+      "Chicken",
+      "Cheese",
+      "Onion",
+      "Sauce"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Hearty spiced chicken roll finished with melted cheese.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (flatbread, chicken, cheese, onion).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Omelet (2 Pcs)",
+    "description": "Hot two-egg pan-cooked omelette seasoned with onion and pepper.",
+    "category": "Rolls",
+    "price_paise": 2500,
+    "image_url": "https://images.unsplash.com/photo-1563690449029-d6e1b8d6003d?auto=format&fit=crop&w=900&q=82",
+    "is_veg": false,
+    "is_available": true,
+    "ingredients": [
+      "2 Eggs",
+      "Onion",
+      "Green chili",
+      "Oil",
+      "Salt"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Hot two-egg pan-cooked omelette seasoned with onion and pepper.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (2 eggs, onion, green chili, oil).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Boiled Egg (2 Pcs)",
+    "description": "Two freshly boiled eggs served with pepper and salt.",
+    "category": "Rolls",
+    "price_paise": 2500,
+    "image_url": "https://images.unsplash.com/photo-1557965983-5b9fc9ab9014?auto=format&fit=crop&w=900&q=82",
+    "is_veg": false,
+    "is_available": true,
+    "ingredients": [
+      "2 Eggs",
+      "Black pepper",
+      "Salt"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Two freshly boiled eggs served with pepper and salt.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (2 eggs, black pepper, salt).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Butter Milk",
+    "description": "Chilled, refreshing spiced buttermilk (chaas).",
+    "category": "Rolls",
+    "price_paise": 2000,
+    "image_url": "https://images.unsplash.com/photo-1650265929240-fbf163e0d003?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Yogurt",
+      "Water",
+      "Cumin",
+      "Salt",
+      "Coriander"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Chilled, refreshing spiced buttermilk (chaas).",
+    "recipe_steps": [
+      "Prepare fresh ingredients (yogurt, water, cumin, salt).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Gulab Jamun (2 Pcs)",
+    "description": "Two warm, soft milk-solid dumplings soaked in cardamom sugar syrup.",
+    "category": "Rolls",
+    "price_paise": 3000,
+    "image_url": "https://images.unsplash.com/photo-1666190092159-3171cf0fbb12?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Khoya",
+      "Sugar syrup",
+      "Cardamom",
+      "Ghee"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Two warm, soft milk-solid dumplings soaked in cardamom sugar syrup.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (khoya, sugar syrup, cardamom, ghee).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Bread Butter Jam",
+    "description": "Classic soft bread layered with creamy butter and sweet fruit jam.",
+    "category": "Grill Sandwich",
+    "price_paise": 3500,
+    "image_url": "https://images.unsplash.com/photo-1717398804885-a6c22b3e5c2f?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Bread",
+      "Butter",
+      "Fruit jam"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Classic soft bread layered with creamy butter and sweet fruit jam.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (bread, butter, fruit jam).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Veg Plain Sandwich",
+    "description": "Fresh vegetable sandwich with cucumber, tomato, onion, and chutney.",
+    "category": "Grill Sandwich",
+    "price_paise": 4000,
+    "image_url": "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Bread",
+      "Cucumber",
+      "Tomato",
+      "Onion",
+      "Chutney"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Fresh vegetable sandwich with cucumber, tomato, onion, and chutney.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (bread, cucumber, tomato, onion).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Cheese Plain Sandwich",
+    "description": "Simple, soft sandwich filled with sliced cheese and butter.",
+    "category": "Grill Sandwich",
+    "price_paise": 4500,
+    "image_url": "https://images.unsplash.com/photo-1717398804885-a6c22b3e5c2f?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Bread",
+      "Cheese",
+      "Butter",
+      "Pepper"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Simple, soft sandwich filled with sliced cheese and butter.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (bread, cheese, butter, pepper).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Spinach Corn Sandwich",
+    "description": "Creamy spinach and sweet corn grilled between crisp bread slices.",
+    "category": "Grill Sandwich",
+    "price_paise": 4500,
+    "image_url": "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Bread",
+      "Spinach",
+      "Sweet corn",
+      "Cream",
+      "Butter"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Creamy spinach and sweet corn grilled between crisp bread slices.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (bread, spinach, sweet corn, cream).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Paneer Tikka Sandwich",
+    "description": "Smoky spiced paneer tikka grilled in crisp buttered bread.",
+    "category": "Grill Sandwich",
+    "price_paise": 5000,
+    "image_url": "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Bread",
+      "Paneer tikka",
+      "Capsicum",
+      "Onion",
+      "Butter"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Smoky spiced paneer tikka grilled in crisp buttered bread.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (bread, paneer tikka, capsicum, onion).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Mushroom Sandwich",
+    "description": "Savory sautéed mushrooms and herbs in grilled bread.",
+    "category": "Grill Sandwich",
+    "price_paise": 5000,
+    "image_url": "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Bread",
+      "Mushroom",
+      "Onion",
+      "Pepper",
+      "Butter"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Savory sautéed mushrooms and herbs in grilled bread.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (bread, mushroom, onion, pepper).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Veg Grill With Cheese",
+    "description": "Toasted vegetable sandwich topped with melted cheese.",
+    "category": "Grill Sandwich",
+    "price_paise": 5000,
+    "image_url": "https://images.unsplash.com/photo-1717398804885-a6c22b3e5c2f?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Bread",
+      "Mixed vegetables",
+      "Cheese",
+      "Chutney",
+      "Butter"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Toasted vegetable sandwich topped with melted cheese.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (bread, mixed vegetables, cheese, chutney).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Veg Cheese Grill",
+    "description": "Crisp grilled veg sandwich loaded with extra melted cheese.",
+    "category": "Grill Sandwich",
+    "price_paise": 5500,
+    "image_url": "https://images.unsplash.com/photo-1717398804885-a6c22b3e5c2f?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Bread",
+      "Vegetables",
+      "Cheese",
+      "Butter",
+      "Spices"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Crisp grilled veg sandwich loaded with extra melted cheese.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (bread, vegetables, cheese, butter).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Fruit Grill Sandwich",
+    "description": "Sweet and crisp grilled sandwich filled with fresh diced fruits.",
+    "category": "Grill Sandwich",
+    "price_paise": 4000,
+    "image_url": "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Bread",
+      "Seasonal fruits",
+      "Butter",
+      "Cream"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Sweet and crisp grilled sandwich filled with fresh diced fruits.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (bread, seasonal fruits, butter, cream).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Paneer Cheese Grill Sandwich",
+    "description": "Grilled sandwich stuffed with spiced paneer and gooey cheese.",
+    "category": "Grill Sandwich",
+    "price_paise": 5500,
+    "image_url": "https://images.unsplash.com/photo-1717398804885-a6c22b3e5c2f?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Bread",
+      "Paneer",
+      "Cheese",
+      "Capsicum",
+      "Butter"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Grilled sandwich stuffed with spiced paneer and gooey cheese.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (bread, paneer, cheese, capsicum).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Cheese Grill Sandwich",
+    "description": "Golden-brown grilled cheese sandwich with melty center.",
+    "category": "Grill Sandwich",
+    "price_paise": 4500,
+    "image_url": "https://images.unsplash.com/photo-1717398804885-a6c22b3e5c2f?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Bread",
+      "Cheese",
+      "Butter",
+      "Herbs"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Golden-brown grilled cheese sandwich with melty center.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (bread, cheese, butter, herbs).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Aloo Cheese Grill Sandwich",
+    "description": "Spiced potato masala and melted cheese grilled to a crunch.",
+    "category": "Grill Sandwich",
+    "price_paise": 4500,
+    "image_url": "https://images.unsplash.com/photo-1717398804885-a6c22b3e5c2f?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Bread",
+      "Potato masala",
+      "Cheese",
+      "Chutney",
+      "Butter"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Spiced potato masala and melted cheese grilled to a crunch.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (bread, potato masala, cheese, chutney).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Corn Cheese Grill Sandwich",
+    "description": "Sweet corn and melted cheese grilled between golden bread slices.",
+    "category": "Grill Sandwich",
+    "price_paise": 5000,
+    "image_url": "https://images.unsplash.com/photo-1717398804885-a6c22b3e5c2f?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Bread",
+      "Sweet corn",
+      "Cheese",
+      "Pepper",
+      "Butter"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Sweet corn and melted cheese grilled between golden bread slices.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (bread, sweet corn, cheese, pepper).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Egg Sandwich",
+    "description": "Grilled sandwich filled with seasoned egg and crisp onions.",
+    "category": "Grill Sandwich",
+    "price_paise": 5000,
+    "image_url": "https://images.unsplash.com/photo-1531664412848-9610afed156c?auto=format&fit=crop&w=900&q=82",
+    "is_veg": false,
+    "is_available": true,
+    "ingredients": [
+      "Bread",
+      "Egg",
+      "Onion",
+      "Pepper",
+      "Butter"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Grilled sandwich filled with seasoned egg and crisp onions.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (bread, egg, onion, pepper).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Omelet Sandwich",
+    "description": "Fluffy masala omelette folded inside warm toasted bread.",
+    "category": "Grill Sandwich",
+    "price_paise": 5000,
+    "image_url": "https://images.unsplash.com/photo-1531664412848-9610afed156c?auto=format&fit=crop&w=900&q=82",
+    "is_veg": false,
+    "is_available": true,
+    "ingredients": [
+      "Bread",
+      "Egg omelette",
+      "Onion",
+      "Butter"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Fluffy masala omelette folded inside warm toasted bread.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (bread, egg omelette, onion, butter).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Chicken Sandwich",
+    "description": "Grilled sandwich packed with tender seasoned chicken and mayo.",
+    "category": "Grill Sandwich",
+    "price_paise": 6500,
+    "image_url": "https://images.unsplash.com/photo-1705131186176-1c7cdb830815?auto=format&fit=crop&w=900&q=82",
+    "is_veg": false,
+    "is_available": true,
+    "ingredients": [
+      "Bread",
+      "Chicken",
+      "Onion",
+      "Mayonnaise",
+      "Butter"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Grilled sandwich packed with tender seasoned chicken and mayo.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (bread, chicken, onion, mayonnaise).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Cheese Chicken Sandwich",
+    "description": "Spiced chicken and melted cheese grilled until golden crisp.",
+    "category": "Grill Sandwich",
+    "price_paise": 6500,
+    "image_url": "https://images.unsplash.com/photo-1705131186176-1c7cdb830815?auto=format&fit=crop&w=900&q=82",
+    "is_veg": false,
+    "is_available": true,
+    "ingredients": [
+      "Bread",
+      "Chicken",
+      "Cheese",
+      "Mayonnaise",
+      "Butter"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Spiced chicken and melted cheese grilled until golden crisp.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (bread, chicken, cheese, mayonnaise).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Veg Maggie",
+    "description": "Hot masala Maggie noodles cooked with fresh vegetables.",
+    "category": "Maggie",
+    "price_paise": 4000,
+    "image_url": "https://images.unsplash.com/photo-1789990661731-878e7aa4a2ca?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Maggie noodles",
+      "Masala",
+      "Vegetables"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Hot masala Maggie noodles cooked with fresh vegetables.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (maggie noodles, masala, vegetables).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Corn Maggie",
+    "description": "Classic masala Maggie loaded with juicy sweet corn.",
+    "category": "Maggie",
+    "price_paise": 5000,
+    "image_url": "https://images.unsplash.com/photo-1789990661731-878e7aa4a2ca?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Maggie noodles",
+      "Sweet corn",
+      "Masala"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Classic masala Maggie loaded with juicy sweet corn.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (maggie noodles, sweet corn, masala).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Egg Maggie",
+    "description": "Steaming masala Maggie tossed with scrambled egg.",
+    "category": "Maggie",
+    "price_paise": 5000,
+    "image_url": "https://images.unsplash.com/photo-1761125064946-91354a5c65ac?auto=format&fit=crop&w=900&q=82",
+    "is_veg": false,
+    "is_available": true,
+    "ingredients": [
+      "Maggie noodles",
+      "Egg",
+      "Masala"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Steaming masala Maggie tossed with scrambled egg.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (maggie noodles, egg, masala).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Cheese Maggie",
+    "description": "Creamy, rich masala Maggie finished with melted cheese.",
+    "category": "Maggie",
+    "price_paise": 6500,
+    "image_url": "https://images.unsplash.com/photo-1789999964582-b1c9b78c8488?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Maggie noodles",
+      "Cheese",
+      "Masala",
+      "Butter"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Creamy, rich masala Maggie finished with melted cheese.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (maggie noodles, cheese, masala, butter).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Paneer Maggie",
+    "description": "Spiced Maggie noodles topped with soft paneer cubes.",
+    "category": "Maggie",
+    "price_paise": 6500,
+    "image_url": "https://images.unsplash.com/photo-1789990661731-878e7aa4a2ca?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Maggie noodles",
+      "Paneer",
+      "Masala"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Spiced Maggie noodles topped with soft paneer cubes.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (maggie noodles, paneer, masala).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Masala Maggie",
+    "description": "Classic hot canteen-style masala Maggie noodles.",
+    "category": "Maggie",
+    "price_paise": 4000,
+    "image_url": "https://images.unsplash.com/photo-1789990661731-878e7aa4a2ca?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Maggie noodles",
+      "Masala seasoning"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Classic hot canteen-style masala Maggie noodles.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (maggie noodles, masala seasoning).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Chicken Maggie",
+    "description": "Flavorful masala Maggie cooked with spiced chicken pieces.",
+    "category": "Maggie",
+    "price_paise": 7000,
+    "image_url": "https://images.unsplash.com/photo-1789999964582-b1c9b78c8488?auto=format&fit=crop&w=900&q=82",
+    "is_veg": false,
+    "is_available": true,
+    "ingredients": [
+      "Maggie noodles",
+      "Chicken",
+      "Masala"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Flavorful masala Maggie cooked with spiced chicken pieces.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (maggie noodles, chicken, masala).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Egg Cheese Maggie",
+    "description": "Scrambled egg Maggie topped with rich melted cheese.",
+    "category": "Maggie",
+    "price_paise": 6500,
+    "image_url": "https://images.unsplash.com/photo-1761125064946-91354a5c65ac?auto=format&fit=crop&w=900&q=82",
+    "is_veg": false,
+    "is_available": true,
+    "ingredients": [
+      "Maggie noodles",
+      "Egg",
+      "Cheese",
+      "Masala"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Scrambled egg Maggie topped with rich melted cheese.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (maggie noodles, egg, cheese, masala).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Veg Pasta",
+    "description": "Penne pasta tossed in tangy creamy sauce with fresh vegetables.",
+    "category": "Pasta",
+    "price_paise": 5500,
+    "image_url": "https://images.unsplash.com/photo-1781332147533-aefdfe14dc2c?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Penne pasta",
+      "Vegetables",
+      "Tomato-cream sauce",
+      "Herbs"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Penne pasta tossed in tangy creamy sauce with fresh vegetables.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (penne pasta, vegetables, tomato-cream sauce, herbs).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Corn Pasta",
+    "description": "Creamy penne pasta loaded with sweet corn and Italian herbs.",
+    "category": "Pasta",
+    "price_paise": 6000,
+    "image_url": "https://images.unsplash.com/photo-1781332144863-62a26093b4bd?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Penne pasta",
+      "Sweet corn",
+      "Cream sauce",
+      "Herbs"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Creamy penne pasta loaded with sweet corn and Italian herbs.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (penne pasta, sweet corn, cream sauce, herbs).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Egg Pasta",
+    "description": "Savory spiced pasta tossed with scrambled egg and veggies.",
+    "category": "Pasta",
+    "price_paise": 6000,
+    "image_url": "https://images.unsplash.com/photo-1781332144863-62a26093b4bd?auto=format&fit=crop&w=900&q=82",
+    "is_veg": false,
+    "is_available": true,
+    "ingredients": [
+      "Penne pasta",
+      "Egg",
+      "Sauce",
+      "Spices"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Savory spiced pasta tossed with scrambled egg and veggies.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (penne pasta, egg, sauce, spices).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Cheese Pasta",
+    "description": "Rich, indulgent penne pasta coated in creamy melted cheese.",
+    "category": "Pasta",
+    "price_paise": 7000,
+    "image_url": "https://images.unsplash.com/photo-1781332147533-aefdfe14dc2c?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Penne pasta",
+      "Cheese",
+      "Cream sauce",
+      "Herbs"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Rich, indulgent penne pasta coated in creamy melted cheese.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (penne pasta, cheese, cream sauce, herbs).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Paneer Pasta",
+    "description": "Creamy spiced pasta tossed with soft paneer cubes and herbs.",
+    "category": "Pasta",
+    "price_paise": 7000,
+    "image_url": "https://images.unsplash.com/photo-1781332147533-aefdfe14dc2c?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Penne pasta",
+      "Paneer",
+      "Sauce",
+      "Herbs"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Creamy spiced pasta tossed with soft paneer cubes and herbs.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (penne pasta, paneer, sauce, herbs).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Chicken Pasta",
+    "description": "Hearty penne pasta cooked with tender chicken in creamy sauce.",
+    "category": "Pasta",
+    "price_paise": 8500,
+    "image_url": "https://images.unsplash.com/photo-1781332144863-62a26093b4bd?auto=format&fit=crop&w=900&q=82",
+    "is_veg": false,
+    "is_available": true,
+    "ingredients": [
+      "Penne pasta",
+      "Chicken",
+      "Cream sauce",
+      "Herbs"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Hearty penne pasta cooked with tender chicken in creamy sauce.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (penne pasta, chicken, cream sauce, herbs).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Banana Delight",
+    "description": "Creamy chilled banana blend lightly sweetened and served cold.",
+    "category": "Fun With Fruits",
+    "price_paise": 4000,
+    "image_url": "https://images.unsplash.com/photo-1707219811295-0f283760668b?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Banana",
+      "Milk",
+      "Sugar",
+      "Ice"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Creamy chilled banana blend lightly sweetened and served cold.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (banana, milk, sugar, ice).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Coffee + Banana",
+    "description": "Energizing cold blend of rich coffee and ripe banana.",
+    "category": "Fun With Fruits",
+    "price_paise": 4000,
+    "image_url": "https://images.unsplash.com/photo-1707219811295-0f283760668b?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Coffee",
+      "Banana",
+      "Milk",
+      "Ice"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Energizing cold blend of rich coffee and ripe banana.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (coffee, banana, milk, ice).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Coffee Banana Treat",
+    "description": "Smooth café-style coffee and banana chillers treat.",
+    "category": "Fun With Fruits",
+    "price_paise": 4000,
+    "image_url": "https://images.unsplash.com/photo-1707219811295-0f283760668b?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Coffee",
+      "Banana",
+      "Milk",
+      "Sugar",
+      "Ice"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Smooth café-style coffee and banana chillers treat.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (coffee, banana, milk, sugar).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Apple + Litchi Crush",
+    "description": "Refreshing chilled crush combining crisp apple and sweet litchi.",
+    "category": "Fun With Fruits",
+    "price_paise": 4000,
+    "image_url": "https://images.unsplash.com/photo-1683166263544-e754e85c3e7c?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Apple",
+      "Litchi",
+      "Ice",
+      "Sugar"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Refreshing chilled crush combining crisp apple and sweet litchi.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (apple, litchi, ice, sugar).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Apple Delight",
+    "description": "Smooth chilled apple delight drink served fresh.",
+    "category": "Fun With Fruits",
+    "price_paise": 4000,
+    "image_url": "https://images.unsplash.com/photo-1600271886742-f049cd451bba?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Apple",
+      "Milk",
+      "Sugar",
+      "Ice"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Smooth chilled apple delight drink served fresh.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (apple, milk, sugar, ice).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Apple Berry",
+    "description": "Fruity chilled blend of crisp apple and tangy berries.",
+    "category": "Fun With Fruits",
+    "price_paise": 4000,
+    "image_url": "https://images.unsplash.com/photo-1579954115563-e72bf1381629?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Apple",
+      "Berries",
+      "Ice",
+      "Sugar"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Fruity chilled blend of crisp apple and tangy berries.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (apple, berries, ice, sugar).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Power Booster",
+    "description": "Nutrient-rich fruit and milk energy blend for campus breaks.",
+    "category": "Fun With Fruits",
+    "price_paise": 4000,
+    "image_url": "https://images.unsplash.com/photo-1707219811295-0f283760668b?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Banana",
+      "Mixed fruits",
+      "Milk",
+      "Honey"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Nutrient-rich fruit and milk energy blend for campus breaks.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (banana, mixed fruits, milk, honey).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Mix Crush",
+    "description": "Vibrant chilled mixed-fruit crush packed with natural flavors.",
+    "category": "Fun With Fruits",
+    "price_paise": 4000,
+    "image_url": "https://images.unsplash.com/photo-1683166263544-e754e85c3e7c?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Mixed fruits",
+      "Ice",
+      "Sugar"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Vibrant chilled mixed-fruit crush packed with natural flavors.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (mixed fruits, ice, sugar).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Papaya + Strawberry Crush",
+    "description": "Sweet papaya and juicy strawberry blended into a cool crush.",
+    "category": "Fun With Fruits",
+    "price_paise": 4000,
+    "image_url": "https://images.unsplash.com/photo-1579954115563-e72bf1381629?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Papaya",
+      "Strawberry",
+      "Ice",
+      "Sugar"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Sweet papaya and juicy strawberry blended into a cool crush.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (papaya, strawberry, ice, sugar).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Milk Flavoured",
+    "description": "Chilled sweetened flavoured milk served cold.",
+    "category": "Fun With Fruits",
+    "price_paise": 4000,
+    "image_url": "https://images.unsplash.com/photo-1650265929240-fbf163e0d003?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Milk",
+      "Natural flavouring",
+      "Sugar"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Chilled sweetened flavoured milk served cold.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (milk, natural flavouring, sugar).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Custard Fruit Bowl",
+    "description": "Chilled creamy vanilla custard loaded with fresh diced fruits.",
+    "category": "Fun With Fruits",
+    "price_paise": 5000,
+    "image_url": "https://images.unsplash.com/photo-1493770348161-369560ae357d?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Custard",
+      "Apple",
+      "Banana",
+      "Papaya",
+      "Pomegranate"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Chilled creamy vanilla custard loaded with fresh diced fruits.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (custard, apple, banana, papaya).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Apple Juice",
+    "description": "Freshly pressed chilled apple juice.",
+    "category": "Fresh Fruit Juice",
+    "price_paise": 4000,
+    "image_url": "https://images.unsplash.com/photo-1600271886742-f049cd451bba?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Apple",
+      "Ice"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Freshly pressed chilled apple juice.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (apple, ice).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Moosambi Juice",
+    "description": "Freshly squeezed sweet lime (mosambi) juice.",
+    "category": "Fresh Fruit Juice",
+    "price_paise": 3500,
+    "image_url": "https://images.unsplash.com/photo-1600271886742-f049cd451bba?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Sweet lime",
+      "Salt",
+      "Ice"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Freshly squeezed sweet lime (mosambi) juice.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (sweet lime, salt, ice).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Orange Juice",
+    "description": "Freshly squeezed tangy orange juice served chilled.",
+    "category": "Fresh Fruit Juice",
+    "price_paise": 3500,
+    "image_url": "https://images.unsplash.com/photo-1600271886742-f049cd451bba?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Orange",
+      "Ice"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Freshly squeezed tangy orange juice served chilled.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (orange, ice).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Mix Fruit Juice",
+    "description": "Refreshing blend of freshly pressed seasonal fruits.",
+    "category": "Fresh Fruit Juice",
+    "price_paise": 3500,
+    "image_url": "https://images.unsplash.com/photo-1600271886742-f049cd451bba?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Seasonal fruits",
+      "Ice"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Refreshing blend of freshly pressed seasonal fruits.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (seasonal fruits, ice).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Pineapple Juice",
+    "description": "Sweet and tangy freshly extracted pineapple juice.",
+    "category": "Fresh Fruit Juice",
+    "price_paise": 3500,
+    "image_url": "https://images.unsplash.com/photo-1600271886742-f049cd451bba?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Pineapple",
+      "Ice"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Sweet and tangy freshly extracted pineapple juice.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (pineapple, ice).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Water Melon Juice",
+    "description": "Cooling freshly blended watermelon juice served chilled.",
+    "category": "Fresh Fruit Juice",
+    "price_paise": 3500,
+    "image_url": "https://images.unsplash.com/photo-1683166263544-e754e85c3e7c?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Watermelon",
+      "Mint",
+      "Ice"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Cooling freshly blended watermelon juice served chilled.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (watermelon, mint, ice).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Musk Melon Juice",
+    "description": "Naturally sweet, smooth chilled muskmelon juice.",
+    "category": "Fresh Fruit Juice",
+    "price_paise": 3500,
+    "image_url": "https://images.unsplash.com/photo-1623065422902-30a2d299bbe4?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Muskmelon",
+      "Ice"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Naturally sweet, smooth chilled muskmelon juice.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (muskmelon, ice).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Papaya Juice",
+    "description": "Thick, nourishing freshly blended ripe papaya juice.",
+    "category": "Fresh Fruit Juice",
+    "price_paise": 3500,
+    "image_url": "https://images.unsplash.com/photo-1623065422902-30a2d299bbe4?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Papaya",
+      "Ice"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Thick, nourishing freshly blended ripe papaya juice.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (papaya, ice).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Chikku Juice",
+    "description": "Creamy, naturally sweet sapota (chikku) drink.",
+    "category": "Fresh Fruit Juice",
+    "price_paise": 3500,
+    "image_url": "https://images.unsplash.com/photo-1707219811295-0f283760668b?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Chikku",
+      "Milk",
+      "Ice"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Creamy, naturally sweet sapota (chikku) drink.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (chikku, milk, ice).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Grape Juice",
+    "description": "Freshly pressed sweet and tart grape juice.",
+    "category": "Fresh Fruit Juice",
+    "price_paise": 3500,
+    "image_url": "https://images.unsplash.com/photo-1683166263544-e754e85c3e7c?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Grapes",
+      "Ice"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Freshly pressed sweet and tart grape juice.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (grapes, ice).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Anar Juice",
+    "description": "Freshly pressed ruby-red pomegranate (anar) juice.",
+    "category": "Fresh Fruit Juice",
+    "price_paise": 4000,
+    "image_url": "https://images.unsplash.com/photo-1683166263544-e754e85c3e7c?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Pomegranate",
+      "Ice"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Freshly pressed ruby-red pomegranate (anar) juice.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (pomegranate, ice).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Lemon / Ginger / Mint Juice",
+    "description": "Zesty cooler with fresh lemon, ginger, and crushed mint.",
+    "category": "Fresh Fruit Juice",
+    "price_paise": 3500,
+    "image_url": "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Lemon",
+      "Ginger",
+      "Mint",
+      "Water",
+      "Ice"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Zesty cooler with fresh lemon, ginger, and crushed mint.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (lemon, ginger, mint, water).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Carrot Juice",
+    "description": "Freshly pressed sweet and crisp carrot juice.",
+    "category": "Fresh Fruit Juice",
+    "price_paise": 3500,
+    "image_url": "https://images.unsplash.com/photo-1600271886742-f049cd451bba?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Carrot",
+      "Ice"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Freshly pressed sweet and crisp carrot juice.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (carrot, ice).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Carrot and Beet Juice",
+    "description": "Wholesome freshly pressed carrot and beetroot juice.",
+    "category": "Fresh Fruit Juice",
+    "price_paise": 3500,
+    "image_url": "https://images.unsplash.com/photo-1683166263544-e754e85c3e7c?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Carrot",
+      "Beetroot",
+      "Ice"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Wholesome freshly pressed carrot and beetroot juice.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (carrot, beetroot, ice).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Tomato / Mint / Carrot Juice",
+    "description": "Refreshing savory-fresh blend of tomato, mint, and carrot.",
+    "category": "Fresh Fruit Juice",
+    "price_paise": 3500,
+    "image_url": "https://images.unsplash.com/photo-1683166263544-e754e85c3e7c?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Tomato",
+      "Mint",
+      "Carrot",
+      "Salt"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Refreshing savory-fresh blend of tomato, mint, and carrot.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (tomato, mint, carrot, salt).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Lemon Juice",
+    "description": "Classic chilled fresh lime juice, sweet or salted.",
+    "category": "Fresh Fruit Juice",
+    "price_paise": 2500,
+    "image_url": "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Lemon",
+      "Water",
+      "Sugar",
+      "Ice"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Classic chilled fresh lime juice, sweet or salted.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (lemon, water, sugar, ice).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Butter Milk",
+    "description": "Cooling spiced buttermilk served chilled.",
+    "category": "Fresh Fruit Juice",
+    "price_paise": 2000,
+    "image_url": "https://images.unsplash.com/photo-1650265929240-fbf163e0d003?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Yogurt",
+      "Water",
+      "Cumin",
+      "Salt"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Cooling spiced buttermilk served chilled.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (yogurt, water, cumin, salt).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Fruit Bowl",
+    "description": "Freshly cut assorted seasonal fruits served in a bowl.",
+    "category": "Fresh Fruit Juice",
+    "price_paise": 4500,
+    "image_url": "https://images.unsplash.com/photo-1493770348161-369560ae357d?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Apple",
+      "Papaya",
+      "Watermelon",
+      "Pineapple",
+      "Banana"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Freshly cut assorted seasonal fruits served in a bowl.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (apple, papaya, watermelon, pineapple).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Custard Fruit Bowl",
+    "description": "Chilled fruit custard topped with fresh diced seasonal fruits.",
+    "category": "Fresh Fruit Juice",
+    "price_paise": 4500,
+    "image_url": "https://images.unsplash.com/photo-1493770348161-369560ae357d?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Custard",
+      "Seasonal fruits"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Chilled fruit custard topped with fresh diced seasonal fruits.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (custard, seasonal fruits).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Mango Lichi",
+    "description": "Lush chilled blend of ripe mango and fragrant litchi.",
+    "category": "Fresh Fruit Juice",
+    "price_paise": 5000,
+    "image_url": "https://images.unsplash.com/photo-1623065422902-30a2d299bbe4?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Mango",
+      "Litchi",
+      "Ice"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Lush chilled blend of ripe mango and fragrant litchi.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (mango, litchi, ice).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Pineapple Fruit Bowl",
+    "description": "Freshly cut juicy pineapple cubes served chilled.",
+    "category": "Fresh Fruit Juice",
+    "price_paise": 4500,
+    "image_url": "https://images.unsplash.com/photo-1506395308321-904a71783d60?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Pineapple",
+      "Chaat masala"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Freshly cut juicy pineapple cubes served chilled.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (pineapple, chaat masala).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Water Melon Bowl",
+    "description": "Chilled, sweet diced watermelon bowl.",
+    "category": "Fresh Fruit Juice",
+    "price_paise": 4500,
+    "image_url": "https://images.unsplash.com/photo-1506395308321-904a71783d60?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Watermelon"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Chilled, sweet diced watermelon bowl.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (watermelon).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Papaya Fruit Bowl",
+    "description": "Freshly diced ripe papaya served in a bowl.",
+    "category": "Fresh Fruit Juice",
+    "price_paise": 4500,
+    "image_url": "https://images.unsplash.com/photo-1506395308321-904a71783d60?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Papaya"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Freshly diced ripe papaya served in a bowl.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (papaya).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Mango Shake",
+    "description": "Thick, creamy ripe mango milkshake served chilled.",
+    "category": "Shakes",
+    "price_paise": 4000,
+    "image_url": "https://images.unsplash.com/photo-1623065422902-30a2d299bbe4?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Mango",
+      "Milk",
+      "Sugar",
+      "Ice"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Thick, creamy ripe mango milkshake served chilled.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (mango, milk, sugar, ice).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Papaya Shake",
+    "description": "Smooth, nourishing ripe papaya milkshake.",
+    "category": "Shakes",
+    "price_paise": 4000,
+    "image_url": "https://images.unsplash.com/photo-1623065422902-30a2d299bbe4?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Papaya",
+      "Milk",
+      "Sugar",
+      "Ice"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Smooth, nourishing ripe papaya milkshake.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (papaya, milk, sugar, ice).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Lassi Sweet / Salt",
+    "description": "Chilled whisked yogurt lassi, available sweet or salted.",
+    "category": "Shakes",
+    "price_paise": 3500,
+    "image_url": "https://images.unsplash.com/photo-1650265929240-fbf163e0d003?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Yogurt",
+      "Water",
+      "Sugar or salt"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Chilled whisked yogurt lassi, available sweet or salted.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (yogurt, water, sugar or salt).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Strawberry Shake",
+    "description": "Creamy chilled milkshake blended with sweet strawberries.",
+    "category": "Shakes",
+    "price_paise": 4000,
+    "image_url": "https://images.unsplash.com/photo-1579954115563-e72bf1381629?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Strawberries",
+      "Milk",
+      "Sugar",
+      "Ice"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Creamy chilled milkshake blended with sweet strawberries.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (strawberries, milk, sugar, ice).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Musk Melon Shake",
+    "description": "Cool, creamy muskmelon milkshake.",
+    "category": "Shakes",
+    "price_paise": 4000,
+    "image_url": "https://images.unsplash.com/photo-1623065422902-30a2d299bbe4?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Muskmelon",
+      "Milk",
+      "Sugar",
+      "Ice"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Cool, creamy muskmelon milkshake.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (muskmelon, milk, sugar, ice).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Chocolate Shake",
+    "description": "Rich, thick chilled chocolate milkshake.",
+    "category": "Shakes",
+    "price_paise": 5000,
+    "image_url": "https://images.unsplash.com/photo-1541658016709-82535e94bc69?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Cocoa",
+      "Milk",
+      "Sugar",
+      "Ice"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Rich, thick chilled chocolate milkshake.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (cocoa, milk, sugar, ice).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Lemon Tea",
+    "description": "Hot, light black tea refreshed with a squeeze of lemon.",
+    "category": "Tea & Coffee",
+    "price_paise": 1200,
+    "image_url": "https://images.unsplash.com/photo-1606444006818-3e66c09f2724?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Tea",
+      "Lemon",
+      "Water",
+      "Sugar"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Hot, light black tea refreshed with a squeeze of lemon.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (tea, lemon, water, sugar).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Black Tea",
+    "description": "Crisp, freshly brewed hot black tea.",
+    "category": "Tea & Coffee",
+    "price_paise": 1200,
+    "image_url": "https://images.unsplash.com/photo-1793564480875-bcf3e7cd6697?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Tea leaves",
+      "Water",
+      "Sugar"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Crisp, freshly brewed hot black tea.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (tea leaves, water, sugar).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
+  },
+  {
+    "name": "Coffee",
+    "description": "Hot, freshly brewed canteen coffee.",
+    "category": "Tea & Coffee",
+    "price_paise": 1500,
+    "image_url": "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=900&q=82",
+    "is_veg": true,
+    "is_available": true,
+    "ingredients": [
+      "Coffee",
+      "Milk",
+      "Water",
+      "Sugar"
+    ],
+    "preparation": "Prepared fresh to order in the canteen: Hot, freshly brewed canteen coffee.",
+    "recipe_steps": [
+      "Prepare fresh ingredients (coffee, milk, water, sugar).",
+      "Assemble or cook fresh to order.",
+      "Serve immediately."
+    ],
+    "canteen_id": "canteen_1"
   }
 ]

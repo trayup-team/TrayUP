@@ -34,4 +34,14 @@ class CanteenSettings(db.Model):
     second_upi_vpa = db.Column(db.String(100), nullable=True)
     cash_enabled = db.Column(db.Boolean, nullable=False, default=False, server_default=db.false())
     cash_max_order_paise = db.Column(db.Integer, nullable=False, default=15000, server_default="15000")
+    geofence_enabled = db.Column(db.Boolean, nullable=False, default=False, server_default=db.false())
+    geofence_name = db.Column(
+        db.String(120),
+        nullable=False,
+        default="CMR University SOET Building",
+        server_default="CMR University SOET Building",
+    )
+    geofence_lat = db.Column(db.Float, nullable=False, default=13.11805, server_default="13.11805")
+    geofence_lng = db.Column(db.Float, nullable=False, default=77.66155, server_default="77.66155")
+    geofence_radius_m = db.Column(db.Integer, nullable=False, default=200, server_default="200")
     updated_at = db.Column(db.DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)

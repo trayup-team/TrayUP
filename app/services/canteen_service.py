@@ -6,6 +6,15 @@ from app.extensions import db
 from app.models.canteen import CanteenSettings
 from app.services.cache_service import canteen_cache, invalidate_canteen_cache
 from app.services.errors import ServiceValidationError
+from app.services.geofence_service import (
+    DEFAULT_GEOFENCE_LAT,
+    DEFAULT_GEOFENCE_LNG,
+    DEFAULT_GEOFENCE_NAME,
+    DEFAULT_GEOFENCE_RADIUS_M,
+    MAX_GEOFENCE_RADIUS_M,
+    MIN_GEOFENCE_RADIUS_M,
+    parse_coordinate,
+)
 
 SINGLETON_ID = 1
 CLOSED_MESSAGE_MAX_LENGTH = 200
@@ -17,6 +26,7 @@ DETAIL_FIELDS = frozenset({
     "payment_provider", "merchant_display_name", "upi_vpa",
     "second_canteen_enabled", "second_canteen_name", "second_merchant_display_name", "second_upi_vpa",
     "cash_enabled", "cash_max_order_paise",
+    "geofence_enabled", "geofence_name", "geofence_lat", "geofence_lng", "geofence_radius_m",
 })
 VALID_CANTEEN_IDS = frozenset({"canteen_1", "canteen_2"})
 DEFAULT_NAME = "TrayUP Canteen"
@@ -56,6 +66,11 @@ def _canteen_snapshot():
                 "second_upi_vpa": None,
                 "cash_enabled": False,
                 "cash_max_order_paise": 15000,
+                "geofence_enabled": False,
+                "geofence_name": DEFAULT_GEOFENCE_NAME,
+                "geofence_lat": DEFAULT_GEOFENCE_LAT,
+                "geofence_lng": DEFAULT_GEOFENCE_LNG,
+                "geofence_radius_m": DEFAULT_GEOFENCE_RADIUS_M,
             }
         return {
             "exists": True,
@@ -73,6 +88,11 @@ def _canteen_snapshot():
             "second_upi_vpa": settings.second_upi_vpa,
             "cash_enabled": bool(settings.cash_enabled),
             "cash_max_order_paise": settings.cash_max_order_paise if settings.cash_max_order_paise is not None else 15000,
+            "geofence_enabled": bool(settings.geofence_enabled),
+            "geofence_name": settings.geofence_name or DEFAULT_GEOFENCE_NAME,
+            "geofence_lat": float(settings.geofence_lat) if settings.geofence_lat is not None else DEFAULT_GEOFENCE_LAT,
+            "geofence_lng": float(settings.geofence_lng) if settings.geofence_lng is not None else DEFAULT_GEOFENCE_LNG,
+            "geofence_radius_m": int(settings.geofence_radius_m) if settings.geofence_radius_m is not None else DEFAULT_GEOFENCE_RADIUS_M,
         }
 
     return canteen_cache.get_or_set("settings_snapshot", _load)
@@ -109,6 +129,17 @@ def get_status():
 
 def is_accepting_orders():
     return get_status()["is_accepting_orders"]
+
+
+def get_geofence_settings():
+    snap = _canteen_snapshot()
+    return {
+        "enabled": bool(snap["geofence_enabled"]),
+        "name": snap["geofence_name"],
+        "lat": float(snap["geofence_lat"]),
+        "lng": float(snap["geofence_lng"]),
+        "radius_m": int(snap["geofence_radius_m"]),
+    }
 
 
 def update_status(data):
@@ -177,6 +208,11 @@ def get_settings():
         "second_upi_vpa": effective_vpa_2,
         "cash_enabled": snap["cash_enabled"],
         "cash_max_order_paise": snap["cash_max_order_paise"],
+        "geofence_enabled": snap["geofence_enabled"],
+        "geofence_name": snap["geofence_name"],
+        "geofence_lat": snap["geofence_lat"],
+        "geofence_lng": snap["geofence_lng"],
+        "geofence_radius_m": snap["geofence_radius_m"],
     }
 
 
@@ -310,6 +346,56 @@ def update_details(data):
             errors["cash_max_order_paise"] = "Must be a non-negative whole number of paise."
         else:
             cash_max_order_paise = value
+    geofence_enabled = bool(current.geofence_enabled) if current is not None else False
+    if "geofence_enabled" in data:
+        if not isinstance(data["geofence_enabled"], bool):
+            errors["geofence_enabled"] = "Must be true or false."
+        else:
+            geofence_enabled = data["geofence_enabled"]
+    geofence_name = (current.geofence_name or DEFAULT_GEOFENCE_NAME) if current else DEFAULT_GEOFENCE_NAME
+    if "geofence_name" in data:
+        raw_gname = data["geofence_name"]
+        cleaned_gname = " ".join(raw_gname.split()) if isinstance(raw_gname, str) else ""
+        if not cleaned_gname:
+            errors["geofence_name"] = "Must be a non-empty location name."
+        elif len(cleaned_gname) > NAME_MAX_LENGTH_DETAILS:
+            errors["geofence_name"] = f"Must be at most {NAME_MAX_LENGTH_DETAILS} characters."
+        else:
+            geofence_name = cleaned_gname
+    geofence_lat = (
+        float(current.geofence_lat) if (current and current.geofence_lat is not None) else DEFAULT_GEOFENCE_LAT
+    )
+    if "geofence_lat" in data:
+        try:
+            geofence_lat = round(parse_coordinate(data["geofence_lat"], "Latitude", -90.0, 90.0), 6)
+        except ValueError as exc:
+            errors["geofence_lat"] = str(exc)
+    geofence_lng = (
+        float(current.geofence_lng) if (current and current.geofence_lng is not None) else DEFAULT_GEOFENCE_LNG
+    )
+    if "geofence_lng" in data:
+        try:
+            geofence_lng = round(parse_coordinate(data["geofence_lng"], "Longitude", -180.0, 180.0), 6)
+        except ValueError as exc:
+            errors["geofence_lng"] = str(exc)
+    geofence_radius_m = (
+        int(current.geofence_radius_m)
+        if (current and current.geofence_radius_m is not None)
+        else DEFAULT_GEOFENCE_RADIUS_M
+    )
+    if "geofence_radius_m" in data:
+        raw_radius = data["geofence_radius_m"]
+        if isinstance(raw_radius, bool) or not isinstance(raw_radius, int):
+            errors["geofence_radius_m"] = (
+                f"Must be a whole number of meters between {MIN_GEOFENCE_RADIUS_M} and {MAX_GEOFENCE_RADIUS_M}."
+            )
+        elif raw_radius < MIN_GEOFENCE_RADIUS_M or raw_radius > MAX_GEOFENCE_RADIUS_M:
+            errors["geofence_radius_m"] = (
+                f"Must be between {MIN_GEOFENCE_RADIUS_M}m and {MAX_GEOFENCE_RADIUS_M}m."
+            )
+        else:
+            geofence_radius_m = raw_radius
+
     if errors:
         raise ServiceValidationError(errors, "Canteen details are invalid.")
     if current is None:
@@ -327,6 +413,11 @@ def update_details(data):
     current.second_upi_vpa = second_upi_vpa
     current.cash_enabled = cash_enabled
     current.cash_max_order_paise = cash_max_order_paise
+    current.geofence_enabled = geofence_enabled
+    current.geofence_name = geofence_name
+    current.geofence_lat = geofence_lat
+    current.geofence_lng = geofence_lng
+    current.geofence_radius_m = geofence_radius_m
     db.session.commit()
     invalidate_canteen_cache()
     return get_settings()
