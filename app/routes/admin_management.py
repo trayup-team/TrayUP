@@ -4,7 +4,7 @@ Every route requires an administrator. Kitchen staff cannot reach any of these.
 """
 
 from flask import Blueprint, jsonify, request
-from flask_login import login_required
+from flask_login import current_user, login_required
 
 from app.models.menu_category import MenuCategory
 from app.models.user import UserRole

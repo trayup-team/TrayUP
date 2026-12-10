@@ -29,8 +29,8 @@ DETAIL_FIELDS = frozenset({
     "geofence_enabled", "geofence_name", "geofence_lat", "geofence_lng", "geofence_radius_m",
 })
 VALID_CANTEEN_IDS = frozenset({"canteen_1", "canteen_2"})
-DEFAULT_NAME = "TrayUP Canteen"
-DEFAULT_SECOND_NAME = "TrayUP Canteen 2"
+DEFAULT_NAME = "Charts and Juice"
+DEFAULT_SECOND_NAME = "Nescafe"
 DEFAULT_OPENS = time(8, 0)
 DEFAULT_CLOSES = time(18, 0)
 

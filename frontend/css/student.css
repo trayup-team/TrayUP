@@ -1131,7 +1131,7 @@
   background-color: var(--green);
   background-image:
     linear-gradient(135deg, rgba(16,44,35,.66), rgba(16,44,35,.54)),
-    url("../assets/site-food-background.jpg");
+    url("../assets/food-doodle-pattern.svg");
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
@@ -1822,4 +1822,84 @@
 .upi-app-other { background: #1c1c1c; color: #ffffff !important; border-color: #1c1c1c !important; }
 @media (max-width: 480px) {
   .upi-app-grid { grid-template-columns: 1fr; }
+}
+
+
+/* === Order Confirmed Celebration Animation === */
+.confirmation-hero {
+  position: relative;
+  overflow: hidden;
+}
+.confirmation-hero.is-celebrating .confirmation-icon {
+  position: relative;
+  animation: orderSealPop 0.65s cubic-bezier(0.22, 1.28, 0.36, 1) forwards;
+  box-shadow: 0 0 0 0 rgba(29, 122, 79, 0.45);
+}
+.confirmation-hero.is-celebrating .confirmation-icon::before,
+.confirmation-hero.is-celebrating .confirmation-icon::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(29, 122, 79, 0.55);
+  animation: orderRingBurst 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  pointer-events: none;
+}
+.confirmation-hero.is-celebrating .confirmation-icon::after {
+  border-color: rgba(244, 196, 48, 0.65);
+  animation-delay: 0.18s;
+}
+.order-celebrate-confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 2;
+}
+.order-celebrate-dot {
+  position: absolute;
+  top: 48px;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  opacity: 0;
+  animation: orderConfettiFly 1.35s cubic-bezier(0.16, 0.85, 0.3, 1) var(--d, 0s) forwards;
+}
+.confirmation-hero.is-celebrating #confirmation-title,
+.confirmation-hero.is-celebrating #confirmation-copy,
+.confirmation-hero.is-celebrating .receipt-number {
+  animation: orderSlideUp 0.5s ease-out both;
+}
+.confirmation-hero.is-celebrating .receipt-number {
+  animation-delay: 0.14s;
+}
+@keyframes orderSealPop {
+  0% { transform: scale(0.35) rotate(-18deg); opacity: 0; }
+  65% { transform: scale(1.14) rotate(4deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+@keyframes orderRingBurst {
+  0% { transform: scale(0.8); opacity: 0.9; }
+  100% { transform: scale(2.1); opacity: 0; }
+}
+@keyframes orderConfettiFly {
+  0% { opacity: 1; transform: translate(-50%, 0) rotate(0deg) scale(0.7); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--tx, 0px)), var(--ty, -60px)) rotate(var(--rot, 240deg)) scale(0.35); }
+}
+@keyframes orderSlideUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .confirmation-hero.is-celebrating .confirmation-icon,
+  .confirmation-hero.is-celebrating .confirmation-icon::before,
+  .confirmation-hero.is-celebrating .confirmation-icon::after,
+  .order-celebrate-dot,
+  .confirmation-hero.is-celebrating #confirmation-title,
+  .confirmation-hero.is-celebrating #confirmation-copy,
+  .confirmation-hero.is-celebrating .receipt-number {
+    animation: none !important;
+  }
 }

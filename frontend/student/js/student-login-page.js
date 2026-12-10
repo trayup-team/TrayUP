@@ -300,7 +300,30 @@
       msg.textContent = 'Signed in as ' + response.data.name + '.';
       pass.value = '';
       const returnPages = { 'checkout.html': './checkout.html', 'cart.html': './cart.html' };
-      window.location.href = returnPages[nextPageParam] || '../index.html';
+      const dest = returnPages[nextPageParam] || '../index.html';
+      const firstName = (response.data.name || '').trim().split(/\s+/)[0];
+      const okPhone = document.getElementById('otp-ok-phone');
+      const okTitle = document.getElementById('otp-ok-title');
+      const okSub = document.getElementById('otp-ok-sub');
+      const okGo = document.getElementById('otp-ok-go');
+      if (okPhone && okTitle && okSub) {
+        playOtpChime();
+        okPhone.textContent = (response.data.email || id.value) + ' · Signed in';
+        okTitle.textContent = firstName ? ('Welcome back, ' + firstName + '!') : 'Signed in!';
+        okSub.textContent = 'Login confirmed. Opening your campus canteen menu…';
+        let redirected = false;
+        const goNow = () => {
+          if (redirected) return;
+          redirected = true;
+          clearTimeout(otpRedirectTimer);
+          window.location.href = dest;
+        };
+        if (okGo) okGo.onclick = goNow;
+        goView('v-otp-ok');
+        otpRedirectTimer = setTimeout(goNow, reducedMotion ? 350 : 1550);
+      } else {
+        window.location.href = dest;
+      }
     } catch (error) {
       msg.textContent = error.status === 429 ? 'Too many attempts. Wait a few minutes and try again.' : (error.message || 'Unable to log in');
     } finally {
@@ -319,7 +342,7 @@
   const TA=(id,l,p)=>`<label class="field" for="${id}">${l}<textarea id="${id}" placeholder="${p}" maxlength="1000"></textarea><span class="hint" id="h-${id}"></span></label>`;
   card.insertAdjacentHTML('beforeend',`
   <div class="view" id="v-forgot"><form id="f-forgot" novalidate><h1 class="sm">Forgot password?</h1><p class="sub">We’ll send a 6-digit code to your registered email address.</p>
-   ${F('fg-id','Email or mobile number','Enter your registered email or mobile number','text')}${BTN('Continue')}<p class="msg" id="fg-msg" role="alert"></p>
+   ${F('fg-id','Email address','Enter your registered Gmail or email address','email')}${BTN('Continue')}<p class="msg" id="fg-msg" role="alert"></p>
    <p class="foot"><a href="#" data-view="v-login">Back to Login</a></p><p class="foot" style="margin-top:8px"><a href="#" data-view="v-alt">Can’t access your registered email?</a></p></form></div>
   <div class="view" id="v-newpw"><form id="f-newpw" novalidate><h1 class="sm">Set a new password.</h1><p class="sub">Choose one you haven’t used before.</p>
    ${F('np1','New password','At least 8 characters','password',1)}${F('np2','Confirm new password','Re-enter your password','password',1)}
@@ -328,9 +351,9 @@
    <button class="oc" data-view="v-code">Use a backup recovery code<small>One-time code you saved earlier</small></button>
    <button class="oc" data-view="v-support">Contact support<small>Send a recovery request for manual review</small></button></div>
   <div class="view" id="v-code"><form id="f-code" novalidate><button class="back" type="button" data-view="v-alt">← Back</button><h1 class="sm">Backup code.</h1><p class="sub">Each code works only once.</p>
-   ${F('rc-id','Email or mobile number','Enter your registered email or mobile number','text')}${F('rc-code','Recovery code','Enter your recovery code')}${BTN('Continue')}<p class="msg" id="rc-msg" role="alert"></p></form></div>
+   ${F('rc-id','Email address','Enter your registered Gmail or email address','email')}${F('rc-code','Recovery code','Enter your recovery code')}${BTN('Continue')}<p class="msg" id="rc-msg" role="alert"></p></form></div>
   <div class="view" id="v-support"><form id="f-support" novalidate><button class="back" type="button" data-view="v-alt">← Back</button><h1 class="sm">Contact support.</h1><p class="sub">Submitting this doesn’t change your account. We verify ownership first.</p>
-   ${F('sp-name','Full name','Your full name')}${F('sp-id','Registered email or mobile number','Enter your registered email or mobile number','text')}${F('sp-mail','Contact email for updates','Where we can reach you')}
+   ${F('sp-name','Full name','Your full name')}${F('sp-id','Registered email address','Enter your registered Gmail or email address','email')}${F('sp-mail','Contact email for updates','Where we can reach you')}
    ${F('sp-created','Approx. account creation date','e.g. March 2025')}${F('sp-last','Approx. last successful login','e.g. last month')}${TA('sp-reason','Why did you lose access?','Tell us what happened')}${TA('sp-extra','Anything else that can help (optional)','Devices used, past payments, etc.')}
    <p class="warn">Never share your password, OTP, UPI PIN or banking details.</p>${BTN('Submit request')}<p class="msg" id="sp-msg" role="alert"></p></form></div>`);
   const $$ = q => [...document.querySelectorAll(q)];
@@ -391,7 +414,7 @@
 
   let cur = null, busy = false, flow = 'register', resetTok = null, tm;
   const E = id => document.getElementById(id);
-  ['fg-id', 'rc-id', 'sp-id'].forEach(id => E(id).setAttribute('inputmode', 'tel'));
+  ['fg-id', 'rc-id', 'sp-id'].forEach(id => E(id).setAttribute('inputmode', 'email'));
   const load = (b, v) => { b.classList.toggle('load', v); b.disabled = v; };
   const shake = id => { const f = E(id); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); };
   const hint = (id, t, c) => { const h = E('h-' + id); h.textContent = t || ''; h.className = 'hint' + (c ? ' ' + c : ''); };
@@ -485,6 +508,14 @@
       });
       playOtpChime();
 
+      if (flow !== 'register') {
+        if (vbtn) vbtn.classList.remove('verified');
+        resetTok = r.resetToken;
+        goView('v-newpw');
+        resolve();
+        return;
+      }
+
       const finishDelay = reducedMotion ? 120 : 420;
       setTimeout(() => {
         if (vbtn) vbtn.classList.remove('verified');
@@ -555,7 +586,7 @@
   // Backup code
   E('f-code').addEventListener('submit', async e => { e.preventDefault(); if (busy) return; const m = E('rc-msg'); m.textContent = '';
     const id = parseId(E('rc-id').value), code = E('rc-code').value.trim();
-    if (!id || code.length < 10) { m.textContent = 'Enter your registered mobile number and full recovery code.'; return shake('f-code'); }
+    if (!id || code.length < 10) { m.textContent = 'Enter your registered email address and full recovery code.'; return shake('f-code'); }
     const b = E('f-code').querySelector('.btn-primary'); busy = true; load(b, true);
     const r = await post('/api/recovery/code', { identifier: id.value, code }); busy = false; load(b, false);
     if (r.error) { m.textContent = r.error; return; } resetTok = r.resetToken; goView('v-newpw'); });
@@ -563,7 +594,7 @@
   // Support request
   E('f-support').addEventListener('submit', async e => { e.preventDefault(); if (busy) return; const m = E('sp-msg'); m.textContent = '';
     const id = parseId(E('sp-id').value), name = E('sp-name').value.trim(), mail = E('sp-mail').value.trim(), why = E('sp-reason').value.trim();
-    if (name.length < 2 || !id || !CONTACT_EMAIL.test(mail) || why.length < 10) { m.textContent = 'Please fill in your name, registered mobile number, a valid contact email and a short reason.'; return shake('f-support'); }
+    if (name.length < 2 || !id || !CONTACT_EMAIL.test(mail) || why.length < 10) { m.textContent = 'Please fill in your name, registered email address, a valid contact email and a short reason.'; return shake('f-support'); }
     const b = E('f-support').querySelector('.btn-primary'); busy = true; load(b, true);
     const r = await post('/api/recovery/request', { name, identifier: id.value, contactEmail: mail, createdEst: E('sp-created').value, lastLoginEst: E('sp-last').value, reason: why, extra: E('sp-extra').value });
     busy = false; load(b, false); if (r.error) { m.textContent = r.error; return; }

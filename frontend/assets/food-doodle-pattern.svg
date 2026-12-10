@@ -1,90 +1,118 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="54.9" height="43.92" viewBox="0 0 54.9 43.92">
-  <g fill="none" stroke="#f6ead4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".76">
-    <g transform="translate(5.8 5.2) scale(.085) rotate(-17) translate(-50 -50)">
-      <path d="M8 34c2-20 15-30 34-30s32 10 34 30H8Z"/>
-      <path d="M12 34h60M16 48h52M14 66c10-11 54-11 64 0"/>
-      <path d="M20 43l9-8m14 8l9-8m13 8l8-7"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320">
+  <g fill="none" stroke="#9e8b6e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.28">
+    <!-- Burger -->
+    <g transform="translate(26 24) rotate(-12)">
+      <path d="M4 18c0-9 8-14 18-14s18 5 18 14H4Z"/>
+      <path d="M2 23c3-2 6 2 9 0s6 2 9 0 6 2 9 0 6 2 9 0"/>
+      <rect x="4" y="26" width="36" height="5" rx="2.5"/>
+      <path d="M5 33h34c0 4-3 6-7 6H12c-4 0-7-2-7-6Z"/>
+      <circle cx="15" cy="11" r="0.8" fill="#9e8b6e"/><circle cx="22" cy="9" r="0.8" fill="#9e8b6e"/><circle cx="29" cy="12" r="0.8" fill="#9e8b6e"/>
     </g>
-    <g transform="translate(16.6 7.4) scale(.085) rotate(11) translate(-50 -50)">
-      <path d="M4 30l8-4 7 38h44l7-38 8 4-13 58H17Z"/>
-      <path d="M14 24V4m15 20V0m17 24V5m15 19V3"/>
+    <!-- Pizza slice -->
+    <g transform="translate(106 18) rotate(14)">
+      <path d="M4 10c12-5 24-5 36 0L22 48 4 10Z"/>
+      <path d="M6 15c10-4 22-4 32 0"/>
+      <circle cx="17" cy="23" r="2.6"/><circle cx="26" cy="27" r="2.4"/><circle cx="21" cy="36" r="2"/>
     </g>
-    <g transform="translate(26.1 4.1) scale(.085) rotate(-9) translate(-50 -50)">
-      <path d="M2 56L68 8c8 35-8 64-42 78Z"/>
-      <circle cx="36" cy="44" r="5"/><circle cx="48" cy="30" r="4"/><circle cx="29" cy="67" r="4"/>
+    <!-- Steaming Chai / Coffee Cup -->
+    <g transform="translate(186 24) rotate(-8)">
+      <path d="M6 16h26l-3 22H9L6 16Z"/>
+      <path d="M32 20c7 0 7 12 0 12"/>
+      <path d="M3 41h32"/>
+      <path d="M13 11c-2-3 2-5 0-8m7 8c-2-3 2-5 0-8m7 8c-2-3 2-5 0-8"/>
     </g>
-    <g transform="translate(38.9 7.2) scale(.085) rotate(16) translate(-50 -50)">
-      <path d="M22 20c0-14 10-20 20-14 7-11 24-5 24 8 10 4 10 17 1 22H20c-8-5-6-12 2-16Z"/>
-      <path d="M25 36l16 48 22-48"/>
-    </g>
-
-    <g transform="translate(49.1 4.3) scale(.085) rotate(13) translate(-50 -50)">
-      <path d="M12 18h48l-5 48H18Z"/>
-      <path d="M60 28c20-2 20 24 0 24"/>
-      <path d="M26 11c-6-8 7-10 2-18m18 18c-6-8 7-10 2-18"/>
-    </g>
-    <g transform="translate(6.9 16.8) scale(.085) rotate(-14) translate(-50 -50)">
-      <circle cx="42" cy="42" r="34"/><circle cx="42" cy="42" r="12"/>
-      <path d="M17 23l8 5m26-8l-4 9m26 19l-10 2"/>
-    </g>
-    <g transform="translate(16.2 13.3) scale(.085) rotate(8) translate(-50 -50)">
-      <path d="M8 34h82c-3 38-19 54-41 54S11 72 8 34Z"/>
-      <path d="M18 34c12-8 24 8 36 0 12-8 24 6 31 0"/>
-    </g>
-    <g transform="translate(27.5 18.9) scale(.085) rotate(-19) translate(-50 -50)">
-      <path d="M14 28h56l-8 64H22Z"/><path d="M18 28l6-20h36l6 20"/>
+    <!-- Samosa -->
+    <g transform="translate(258 22) rotate(11)">
+      <path d="M22 6L40 36c1 2-1 4-3 4H7c-2 0-4-2-3-4L22 6Z"/>
+      <path d="M10 34c7-3 17-3 24 0"/>
+      <circle cx="22" cy="22" r="1.2" fill="#9e8b6e"/><circle cx="17" cy="28" r="1.1" fill="#9e8b6e"/><circle cx="27" cy="28" r="1.1" fill="#9e8b6e"/>
     </g>
 
-    <g transform="translate(38.1 14.1) scale(.085) rotate(8) translate(-50 -50)">
-      <path d="M8 46l48-36 48 36H8Z"/>
-      <path d="M8 46v48h96V46M18 56h76"/>
+    <!-- French Fries -->
+    <g transform="translate(22 104) rotate(10)">
+      <path d="M6 18h28l-4 24H10L6 18Z"/>
+      <path d="M10 18V7h4v11m4 0V4h4v14m4 0V6h4v12"/>
+      <path d="M12 26c4 3 12 3 16 0"/>
     </g>
-    <g transform="translate(49.4 18.6) scale(.085) rotate(-11) translate(-50 -50)">
-      <path d="M10 52c18-34 42-44 66-23 18 16 14 43-7 49-17 5-17-25-30-31-14-7-23 8-29 5Z"/>
+    <!-- Donut -->
+    <g transform="translate(104 98) rotate(-15)">
+      <circle cx="22" cy="22" r="17"/>
+      <circle cx="22" cy="22" r="6"/>
+      <path d="M7 19c4 3 7-2 11 1s7-3 11 0 6-2 9-1"/>
+      <path d="M15 11l2 2m11-2l-2 2m-12 18l2-2m12 1l-2-2"/>
     </g>
-    <g transform="translate(5.4 28.6) scale(.085) rotate(18) translate(-50 -50)">
-      <path d="M8 70c2-42 20-64 48-64s46 22 48 64H8Z"/>
-      <circle cx="38" cy="44" r="4"/><circle cx="72" cy="37" r="4"/>
+    <!-- Noodle Bowl + Chopsticks -->
+    <g transform="translate(182 100) rotate(7)">
+      <path d="M4 22h36c-2 13-9 19-18 19S6 35 4 22Z"/>
+      <path d="M14 41h16"/>
+      <path d="M8 22c4-4 8 3 12-1s8 3 12-1 6 2 8 2"/>
+      <path d="M18 16L36 4m-12 13L40 9"/>
     </g>
-    <g transform="translate(16.8 25.2) scale(.085) rotate(-7) translate(-50 -50)">
-      <path d="M8 46h58l-8 48H16Z"/>
-      <path d="M14 46c-2-22 17-24 20-36 8-14 30-4 25 10 16 9 9 26-3 26Z"/>
-    </g>
-
-    <g transform="translate(27.2 30.7) scale(.085) rotate(-15) translate(-50 -50)">
-      <path d="M8 46h92l-14 54H22Z"/>
-      <path d="M22 46c12-24 28 8 43-12 10-13 22-9 27 12"/>
-    </g>
-    <g transform="translate(38.5 25.1) scale(.085) rotate(12) translate(-50 -50)">
-      <path d="M42 86C42 48 18 25 4 14M42 86c0-38 24-61 38-72M42 86V24"/>
-      <path d="M28 61c-18 0-25-10-28-22 16 0 25 7 28 22Z"/>
-    </g>
-    <g transform="translate(49.1 30.8) scale(.085) rotate(-12) translate(-50 -50)">
-      <path d="M12 36h54l-6 64H18Z"/>
-      <path d="M18 36c2-22 14-25 20-38 8-15 30-5 27 9 14 9 8 29-5 29Z"/>
-    </g>
-    <g transform="translate(6.8 38.8) scale(.085) rotate(14) translate(-50 -50)">
-      <circle cx="42" cy="42" r="34"/><circle cx="42" cy="42" r="12"/>
-      <path d="M17 23l8 5m26-8l-4 9"/>
+    <!-- Masala Dosa Roll -->
+    <g transform="translate(256 104) rotate(-13)">
+      <path d="M4 28L38 10c4 3 5 11 1 16L10 38c-5 1-8-5-6-10Z"/>
+      <ellipse cx="7" cy="33" rx="4" ry="5" transform="rotate(-25 7 33)"/>
+      <path d="M15 24l14-7"/>
     </g>
 
-    <g transform="translate(16.0 34.2) scale(.085) rotate(11) translate(-50 -50)">
-      <path d="M10 52c18-34 42-44 66-23 18 16 14 43-7 49-17 5-17-25-30-31-14-7-23 8-29 5Z"/>
+    <!-- Cupcake -->
+    <g transform="translate(26 182) rotate(-9)">
+      <path d="M8 24h26l-4 17H12L8 24Z"/>
+      <path d="M14 24l2 17m10-17l-2 17"/>
+      <path d="M7 24c-2-6 3-11 9-10 1-5 9-6 12-1 6-1 10 5 7 11H7Z"/>
+      <circle cx="21" cy="7" r="2.5"/>
     </g>
-    <g transform="translate(27.8 39.1) scale(.085) rotate(-18) translate(-50 -50)">
-      <path d="M8 46l48-36 48 36H8Z"/><path d="M8 46v48h96V46"/>
+    <!-- Ice Cream Cone -->
+    <g transform="translate(106 178) rotate(13)">
+      <path d="M10 20c0-8 6-13 12-13s12 5 12 13"/>
+      <path d="M8 20c0-3 3-5 6-4 3-3 13-3 16 0 3-1 6 1 6 4H8Z"/>
+      <path d="M10 20l12 26 12-26"/>
+      <path d="M14 28l11-4m-8 11l10-4"/>
     </g>
-    <g transform="translate(38.4 34.1) scale(.085) rotate(9) translate(-50 -50)">
-      <path d="M12 18h48l-5 48H18Z"/><path d="M60 28c20-2 20 24 0 24"/>
+    <!-- Sandwich -->
+    <g transform="translate(184 184) rotate(-11)">
+      <path d="M4 22L22 6l18 16H4Z"/>
+      <path d="M4 22v10h36V22"/>
+      <path d="M6 27c4-2 8 2 12 0s8 2 12 0 6 2 8 0"/>
     </g>
-    <g transform="translate(49.0 39.2) scale(.085) rotate(-14) translate(-50 -50)">
-      <path d="M8 70c2-42 20-64 48-64s46 22 48 64H8Z"/>
-      <circle cx="38" cy="44" r="4"/><circle cx="72" cy="37" r="4"/>
+    <!-- Cold Coffee / Boba -->
+    <g transform="translate(262 178) rotate(9)">
+      <path d="M8 16h24l-3 26H11L8 16Z"/>
+      <path d="M6 16h28"/>
+      <path d="M22 16l4-12h5"/>
+      <circle cx="15" cy="35" r="1.6" fill="#9e8b6e"/><circle cx="21" cy="37" r="1.6" fill="#9e8b6e"/><circle cx="26" cy="34" r="1.6" fill="#9e8b6e"/>
     </g>
-  </g>
-  <g fill="#f6ead4" opacity=".5">
-    <circle cx="12" cy="9.5" r=".35"/><circle cx="32" cy="10" r=".35"/><circle cx="22" cy="22" r=".35"/>
-    <circle cx="44" cy="23" r=".35"/><circle cx="11" cy="31" r=".35"/><circle cx="34" cy="39" r=".35"/>
-    <circle cx="3" cy="19" r=".35"/><circle cx="44" cy="3" r=".35"/><circle cx="22" cy="36" r=".35"/>
+
+    <!-- Fork & Spoon Crossed -->
+    <g transform="translate(26 256) rotate(8)">
+      <path d="M8 6v10c0 3 2 5 5 5v18m-5-33v9m5-9v9m5-9v10c0 3-2 5-5 5"/>
+      <ellipse cx="30" cy="13" rx="5" ry="7"/>
+      <path d="M30 20v19"/>
+    </g>
+    <!-- Taco / Wrap -->
+    <g transform="translate(102 260) rotate(-10)">
+      <path d="M4 28c2-16 11-22 20-22s18 6 20 22H4Z"/>
+      <path d="M8 24c4-3 8 2 12-1s8 2 12-1 6 2 8 2"/>
+      <circle cx="16" cy="16" r="1.4" fill="#9e8b6e"/><circle cx="26" cy="14" r="1.4" fill="#9e8b6e"/><circle cx="32" cy="19" r="1.4" fill="#9e8b6e"/>
+    </g>
+    <!-- Biryani / Curry Bowl -->
+    <g transform="translate(182 258) rotate(12)">
+      <path d="M6 22h32c-1 12-7 17-16 17S7 34 6 22Z"/>
+      <path d="M10 22c3-7 21-7 24 0"/>
+      <path d="M16 12c-1-3 2-4 0-7m8 7c-1-3 2-4 0-7"/>
+    </g>
+    <!-- Chef Hat -->
+    <g transform="translate(258 256) rotate(-8)">
+      <path d="M10 26c-5-1-7-7-4-11 2-3 6-4 9-2 2-5 10-5 12 0 3-2 7-1 9 2 3 4 1 10-4 11v12H10V26Z"/>
+      <path d="M10 33h22"/>
+    </g>
+
+    <!-- Accent stars & dots -->
+    <path d="M82 58l2 4 4 2-4 2-2 4-2-4-4-2 4-2 2-4Z"/>
+    <path d="M242 148l2 4 4 2-4 2-2 4-2-4-4-2 4-2 2-4Z"/>
+    <path d="M78 232l1.8 3.5 3.5 1.8-3.5 1.8-1.8 3.5-1.8-3.5-3.5-1.8 3.5-1.8 1.8-3.5Z"/>
+    <path d="M160 72l1.6 3.2 3.2 1.6-3.2 1.6-1.6 3.2-1.6-3.2-3.2-1.6 3.2-1.6 1.6-3.2Z"/>
+    <circle cx="158" cy="158" r="2"/><circle cx="240" cy="64" r="1.8"/><circle cx="76" cy="146" r="1.8"/>
+    <circle cx="162" cy="242" r="2"/><circle cx="242" cy="236" r="1.8"/><circle cx="304" cy="152" r="1.8"/>
   </g>
 </svg>

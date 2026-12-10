@@ -481,36 +481,52 @@
     if (/Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(ua)) return true;
     if (navigator.platform === "MacIntel" && (navigator.maxTouchPoints || 0) > 1) return true;
     try {
-      if ((navigator.maxTouchPoints || 0) > 1 && window.matchMedia && window.matchMedia("(pointer: coarse)").matches) {
+      if ((navigator.maxTouchPoints || 0) > 0 && window.matchMedia && window.matchMedia("(pointer: coarse)").matches) {
         return true;
       }
     } catch (_) {}
     return false;
   }
 
+  function stripReturnUrlParam(rawUri) {
+    if (!rawUri || typeof rawUri !== "string") return "";
+    const qIdx = rawUri.indexOf("?");
+    if (qIdx === -1) return rawUri;
+    const base = rawUri.slice(0, qIdx);
+    const hashIdx = rawUri.indexOf("#", qIdx);
+    const queryPart = hashIdx === -1 ? rawUri.slice(qIdx + 1) : rawUri.slice(qIdx + 1, hashIdx);
+    const hashPart = hashIdx === -1 ? "" : rawUri.slice(hashIdx);
+    const kept = queryPart
+      .split("&")
+      .filter((pair) => pair && !pair.toLowerCase().startsWith("url="));
+    return `${base}${kept.length ? "?" + kept.join("&") : ""}${hashPart}`;
+  }
+
   function resolveAppUrl(appKey, data) {
     const ua = navigator.userAgent || "";
     const isAndroid = /Android/i.test(ua);
-    const isAndroidChrome = isAndroid
-      && /Chrome/i.test(ua)
-      && !/EdgA|OPR|SamsungBrowser|Firefox|DuckDuckGo|; wv\)/i.test(ua);
-    const androidIntents = data?.android_intents || {};
+    const upiFallback = stripReturnUrlParam(data?.upi_uri || "");
 
-    // Always use standard upi://pay for the generic UPI chooser so Android opens the
-    // native app picker on every browser without bouncing to a browser fallback URL.
+    // Use direct app-specific UPI deep links without the merchant-only `url=` parameter
+    // or Chrome S.browser_fallback_url redirects so Google Pay, PhonePe, and Paytm open
+    // cleanly on Android and iOS, falling back to the native `upi://pay` chooser if needed.
     if (appKey === "upi") {
-      return data?.upi_uri || data?.gpay_uri || data?.phonepe_uri || data?.paytm_uri || "#";
-    }
-    if (isAndroidChrome && androidIntents[appKey]) {
-      return androidIntents[appKey];
+      return upiFallback || stripReturnUrlParam(data?.gpay_uri || data?.phonepe_uri || data?.paytm_uri || "") || "#";
     }
     if (appKey === "gpay") {
-      return (isAndroid ? (data?.tez_uri || data?.upi_uri) : (data?.gpay_uri || data?.upi_uri)) || "#";
+      const primary = isAndroid ? (data?.tez_uri || data?.gpay_uri) : (data?.gpay_uri || data?.tez_uri);
+      return stripReturnUrlParam(primary || "") || upiFallback || "#";
     }
-    if (appKey === "phonepe") return data?.phonepe_uri || data?.upi_uri || "#";
-    if (appKey === "paytm") return data?.paytm_uri || data?.upi_uri || "#";
-    if (appKey === "bhim") return data?.bhim_uri || data?.upi_uri || "#";
-    return data?.upi_uri || data?.gpay_uri || data?.phonepe_uri || data?.paytm_uri || "#";
+    if (appKey === "phonepe") {
+      return stripReturnUrlParam(data?.phonepe_uri || "") || upiFallback || "#";
+    }
+    if (appKey === "paytm") {
+      return stripReturnUrlParam(data?.paytm_uri || "") || upiFallback || "#";
+    }
+    if (appKey === "bhim") {
+      return stripReturnUrlParam(data?.bhim_uri || "") || upiFallback || "#";
+    }
+    return upiFallback || "#";
   }
 
   function wireUpiAppButton(button, appKey, data) {
@@ -548,14 +564,14 @@
       paymentMessage.textContent = `Opening ${appName}… After completing payment, you will return here to confirm and get your QR receipt.`;
       startPaymentPolling();
       clearAppLaunchFallback();
-      if (appKey !== "upi" && data?.upi_uri && href !== data.upi_uri) {
+      if (appKey !== "upi" && fallbackUpi && href !== fallbackUpi) {
         appLaunchFallbackTimer = setTimeout(() => {
           appLaunchFallbackTimer = null;
           if (!document.hidden) {
             paymentMessage.textContent = `${appName} didn’t open automatically. Opening your default UPI app chooser…`;
-            window.location.href = data.upi_uri;
+            window.location.href = fallbackUpi;
           }
-        }, 1800);
+        }, 1400);
       }
     };
   }

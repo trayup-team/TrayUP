@@ -348,3 +348,76 @@
 }
 
 .section-heading { margin: 30px 0 14px; font-size: 18px; font-weight: 800; color: var(--green); }
+
+
+/* === admin-ui-upgrade: WhatsApp food doodle backdrop + refined KPI & table polish === */
+.admin-body {
+  background-color: var(--cream);
+  background-image:
+    url("../assets/food-doodle-pattern.svg"),
+    radial-gradient(circle at 80% 0%, rgba(255, 250, 232, 0.72), rgba(246, 244, 236, 0.9));
+  background-size: 280px 280px, cover;
+  background-repeat: repeat, no-repeat;
+  background-attachment: fixed, fixed;
+}
+.topbar {
+  background: rgba(251, 250, 246, 0.88);
+  backdrop-filter: blur(10px);
+}
+.stat {
+  border-top: 3px solid rgba(23, 63, 53, 0.18);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+.stat:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(23, 63, 53, 0.08);
+  border-top-color: var(--green);
+}
+.stat-accent {
+  background: linear-gradient(135deg, #173f35 0%, #102e26 100%);
+  border-top-color: var(--warm);
+}
+.card {
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(6px);
+  transition: box-shadow 0.18s ease;
+}
+.card:hover {
+  box-shadow: 0 4px 10px rgba(31, 42, 36, 0.05), 0 16px 34px rgba(31, 42, 36, 0.07);
+}
+.data-table tbody tr {
+  transition: background-color 0.12s ease;
+}
+.data-table tbody tr:hover td {
+  background: #f5f9f6;
+}
+
+
+/* === admin-redesign-v3: Executive Espresso & Saffron Admin Panel === */
+.sidebar {
+  background: linear-gradient(180deg, #11221b 0%, #163328 55%, #0d1c16 100%) !important;
+  border-right: 1px solid rgba(245, 184, 46, 0.18);
+}
+.brand-mark {
+  background: linear-gradient(135deg, #f5b82e 0%, #e85d2a 100%) !important;
+  color: #11221b !important;
+  box-shadow: 0 4px 14px rgba(245, 184, 46, 0.3);
+}
+.nav-link.is-active {
+  background: linear-gradient(90deg, rgba(245, 184, 46, 0.2) 0%, rgba(255, 255, 255, 0.06) 100%) !important;
+  box-shadow: inset 3px 0 0 #f5b82e !important;
+}
+.page-title {
+  color: #14362b !important;
+  letter-spacing: -0.02em;
+}
+.stat-accent {
+  background: linear-gradient(135deg, #14362b 0%, #1e5241 65%, #27644f 100%) !important;
+  box-shadow: 0 12px 28px rgba(20, 54, 43, 0.22) !important;
+}
+.btn-primary {
+  background: linear-gradient(135deg, #14362b 0%, #1f5443 100%) !important;
+}
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #e85d2a 0%, #cf4c1d 100%) !important;
+}

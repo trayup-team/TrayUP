@@ -1,1 +1,71 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kitchen Dashboard — TrayUP</title><link rel="stylesheet" href="../css/global.css"><link rel="stylesheet" href="../css/components.css"><link rel="stylesheet" href="../css/kitchen.css"><link rel="stylesheet" href="../css/responsive.css"></head><body class="kitchen-shell"><header class="kitchen-top"><a class="brand" href="../index.html"><span class="brand-mark"></span><span>TrayUP</span></a><div style="font-size:12px;text-align:center"><strong id="staff-name">Kitchen Staff</strong><div id="live-time"></div></div><div class="kitchen-actions"><select id="kitchen-canteen-filter" aria-label="Filter by canteen" style="padding:8px 10px;border-radius:8px;font-size:13px"><option value="all">All canteens</option><option value="canteen_1">Canteen 1</option><option value="canteen_2">Canteen 2</option></select><a class="btn btn-warm" href="./scanner.html">Scan collection</a><button class="icon-btn" id="logout" style="color:white" type="button">Log out</button></div></header><main class="kitchen-main"><div class="kitchen-summary" id="summary"></div><section class="kitchen-pending" id="pending-confirmations" hidden></section><section class="kitchen-board" id="kitchen-board"><div class="board-column" data-status="received"><h2>Received</h2></div><div class="board-column" data-status="preparing"><h2>Preparing</h2></div><div class="board-column" data-status="ready"><h2>Ready</h2></div></section></main><script src="../shared/config.js"></script><script src="../shared/storage.js"></script><script src="../shared/mode.js"></script><script src="../shared/api.js"></script><script src="../shared/auth.js"></script><script src="../shared/notifications.js"></script><script src="./js/dashboard.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Kitchen Dashboard — TrayUP</title>
+  <link rel="stylesheet" href="../css/global.css?v=redesign-v3">
+  <link rel="stylesheet" href="../css/components.css?v=redesign-v3">
+  <link rel="stylesheet" href="../css/kitchen.css?v=redesign-v3">
+  <link rel="stylesheet" href="../css/responsive.css?v=redesign-v3">
+</head>
+<body class="kitchen-shell">
+  <header class="kitchen-top">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark"></span>
+      <span>TrayUP <small class="kitchen-brand-pill">Kitchen</small></span>
+    </a>
+    <div class="kitchen-clock-wrap">
+      <strong id="staff-name">Kitchen Staff</strong>
+      <div id="live-time"></div>
+    </div>
+    <div class="kitchen-actions">
+      <select id="kitchen-canteen-filter" aria-label="Filter by canteen">
+        <option value="all">All canteens</option>
+        <option value="canteen_1">Charts and Juice</option>
+        <option value="canteen_2">Nescafe</option>
+      </select>
+      <button class="kitchen-notif-btn" id="kitchen-notif-btn" type="button" aria-label="Kitchen notifications" aria-expanded="false">
+        <span aria-hidden="true">🔔</span>
+        <span class="kitchen-notif-label">Alerts</span>
+        <span class="kitchen-notif-badge" id="kitchen-notif-count" hidden>0</span>
+      </button>
+      <button class="kitchen-sound-btn is-on" id="kitchen-sound-toggle" type="button" aria-pressed="true" title="Toggle payment &amp; order alert sounds">Sound: On</button>
+      <a class="btn btn-warm" href="./scanner.html">Scan collection</a>
+      <button class="icon-btn kitchen-logout-btn" id="logout" type="button">Log out</button>
+    </div>
+  </header>
+
+  <aside class="kitchen-notif-drawer" id="kitchen-notif-drawer" hidden aria-label="Live payment and order notifications">
+    <div class="kitchen-notif-head">
+      <strong>Payment &amp; Order Notifications</strong>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button type="button" class="btn btn-secondary" id="kitchen-enable-desktop-notif" style="padding:5px 10px;font-size:12px">Enable alerts</button>
+        <button type="button" class="btn btn-secondary" id="kitchen-notif-clear" style="padding:5px 10px;font-size:12px">Clear</button>
+      </div>
+    </div>
+    <div class="kitchen-notif-list" id="kitchen-notif-list">
+      <p class="kitchen-notif-empty">New UPI payment claims and incoming kitchen orders will appear here live.</p>
+    </div>
+  </aside>
+
+  <main class="kitchen-main">
+    <div class="kitchen-summary" id="summary"></div>
+    <section class="kitchen-pending" id="pending-confirmations" hidden></section>
+    <section class="kitchen-board" id="kitchen-board">
+      <div class="board-column" data-status="received"><h2>Received</h2></div>
+      <div class="board-column" data-status="preparing"><h2>Preparing</h2></div>
+      <div class="board-column" data-status="ready"><h2>Ready</h2></div>
+    </section>
+    <section class="kitchen-students" id="kitchen-students" style="margin-top:20px"></section>
+  </main>
+
+  <script src="../shared/config.js"></script>
+  <script src="../shared/storage.js"></script>
+  <script src="../shared/mode.js"></script>
+  <script src="../shared/api.js"></script>
+  <script src="../shared/auth.js"></script>
+  <script src="../shared/notifications.js?v=notif-v2"></script>
+  <script src="./js/dashboard.js?v=notif-v2"></script>
+</body>
+</html>

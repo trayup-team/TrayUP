@@ -5,6 +5,7 @@ expiration, and email_verified). Links seamlessly to existing email-OTP student
 accounts without creating duplicates, and never grants staff privileges.
 """
 
+import secrets
 from urllib.parse import urlencode
 
 from flask import current_app
@@ -20,9 +21,10 @@ from app.services.errors import OrderError
 from app.services.user_block_service import is_phone_blocked
 
 GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
-GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token"
+GOOGLE_OAUTH_EXCHANGE_URL = "https://oauth2.googleapis.com/token"
 _VALID_ISSUERS = {"accounts.google.com", "https://accounts.google.com"}
-_OAUTH_UNUSABLE_PASSWORD = "!google-oauth-only"
+def _unusable_oauth_hash() -> str:
+    return f"!google-oauth-{secrets.token_hex(16)}"
 
 
 def google_oauth_configured() -> bool:
@@ -120,7 +122,7 @@ def exchange_google_code(*, code: str, redirect_uri: str) -> dict:
 
     try:
         resp = requests.post(
-            GOOGLE_TOKEN_URL,
+            GOOGLE_OAUTH_EXCHANGE_URL,
             data={
                 "code": code.strip(),
                 "client_id": client_id,
@@ -200,7 +202,7 @@ def authenticate_google_claims(claims: dict) -> tuple[User, bool]:
         name=name,
         email=email,
         mobile_number=None,
-        password_hash=_OAUTH_UNUSABLE_PASSWORD,
+        password_hash=_unusable_oauth_hash(),
         role=UserRole.STUDENT,
         is_active=True,
         email_verified=True,

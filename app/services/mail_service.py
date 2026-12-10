@@ -7,6 +7,7 @@ in production, and SMTP failures raise MailError without exposing secrets.
 
 import smtplib
 import ssl
+import requests
 from email.message import EmailMessage
 
 from flask import current_app
@@ -43,13 +44,24 @@ def _resolve_smtp_settings():
     }
 
 
+def _brevo_configured():
+    config = current_app.config
+    api_key = (config.get("BREVO_API_KEY") or "").strip()
+    sender = (config.get("MAIL_FROM") or config.get("SMTP_EMAIL") or config.get("MAIL_USERNAME") or "").strip()
+    return bool(api_key and sender)
+
+
 def mail_configured():
     config = current_app.config
     backend = (config.get("MAIL_BACKEND") or "smtp").strip().lower()
+    if backend in ("console", "memory"):
+        return True
+    if backend == "brevo" or _brevo_configured():
+        return _brevo_configured()
     if backend == "smtp":
         settings = _resolve_smtp_settings()
         return bool(settings["host"] and settings["mail_from"])
-    return backend in ("console", "memory")
+    return False
 
 
 def send_mail(to_address, subject, body, html_body=None):
@@ -64,6 +76,32 @@ def send_mail(to_address, subject, body, html_body=None):
 
     if backend == "console":
         current_app.logger.warning("DEVELOPMENT ONLY - email not sent. Subject: %s", subject)
+        return
+
+    if backend == "brevo" or (backend == "smtp" and _brevo_configured()):
+        api_key = (config.get("BREVO_API_KEY") or "").strip()
+        sender = (config.get("MAIL_FROM") or config.get("SMTP_EMAIL") or config.get("MAIL_USERNAME") or "").strip()
+        payload = {
+            "sender": {"name": "TrayUP", "email": sender},
+            "to": [{"email": to_address}],
+            "subject": subject,
+            "textContent": body,
+        }
+        if html_body:
+            payload["htmlContent"] = html_body
+        try:
+            resp = requests.post(
+                "https://api.brevo.com/v3/smtp/email",
+                headers={"api-key": api_key, "content-type": "application/json", "accept": "application/json"},
+                json=payload,
+                timeout=15,
+            )
+        except requests.RequestException as exc:
+            current_app.logger.error("Brevo HTTPS email delivery failed: %s", type(exc).__name__)
+            raise MailError("We could not send the verification email right now. Please try again shortly.") from exc
+        if resp.status_code >= 400:
+            current_app.logger.error("Brevo HTTPS email rejected with HTTP %s", resp.status_code)
+            raise MailError("We could not send the verification email right now. Please try again shortly.")
         return
 
     if backend != "smtp" or not mail_configured():

@@ -43,7 +43,7 @@ def _safe_canteen_name(canteen_id):
     try:
         return canteen_display_name(canteen_id)
     except Exception:
-        return "TrayUP Canteen 2" if canteen_id == "canteen_2" else "TrayUP Canteen"
+        return "Nescafe" if canteen_id == "canteen_2" else "Charts and Juice"
 
 
 def serialize_order_item(item):
@@ -145,7 +145,15 @@ def serialize_order(order, raw_token=None, include_qr_svg=False):
 def serialize_order_for_admin(order, student):
     data = serialize_order(order)
     data["student"] = (
-        {"id": student.id, "name": student.name, "email": student.email}
+        {
+            "id": student.id,
+            "name": student.name,
+            "email": student.email,
+            "mobile_number": student.mobile_number,
+            "is_blocked": bool(getattr(student, "is_blocked", False)),
+            "blocked_reason": getattr(student, "blocked_reason", None),
+            "payment_rejection_count": int(getattr(student, "payment_rejection_count", 0) or 0),
+        }
         if student is not None
         else None
     )

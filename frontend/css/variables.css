@@ -1,22 +1,23 @@
+/* TrayUP Modern Warm Cafe Editorial Design Tokens */
 :root {
-  --ink: #202b25;
-  --muted: #66716a;
-  --green: #1d4b3e;
-  --green-2: #2f6957;
-  --cream: #f8f6f0;
-  --warm: #e9c264;
-  --line: #e3e6dc;
-  --white: #fff;
-  --orange: #d66f43;
-  --dish-surface: #2d322f;
-  --dish-surface-light: #3a403c;
-  --dish-surface-deep: #242926;
-  --dish-text: #f7f4eb;
-  --dish-muted: #c2c6c1;
-  --danger: #bd4b3a;
-  --shadow: 0 10px 30px rgba(31, 42, 36, 0.08);
-  --serif: Georgia, "Times New Roman", serif;
-  --sans: Inter, "Segoe UI", Arial, sans-serif;
+  --ink: #17231c;
+  --muted: #5d6a62;
+  --green: #14362b;
+  --green-2: #1f5443;
+  --cream: #faf6ee;
+  --warm: #f5b82e;
+  --line: #e4dfd3;
+  --white: #ffffff;
+  --orange: #e85d2a;
+  --dish-surface: #1b2822;
+  --dish-surface-light: #263830;
+  --dish-surface-deep: #121c18;
+  --dish-text: #fbf8f1;
+  --dish-muted: #c2cdc6;
+  --danger: #c63b2b;
+  --shadow: 0 12px 32px rgba(20, 54, 43, 0.09);
+  --serif: "DM Serif Display", Georgia, "Times New Roman", serif;
+  --sans: "Inter", "Segoe UI", system-ui, sans-serif;
   --display: "Space Grotesk", var(--sans);
-  --radius: 14px;
+  --radius: 16px;
 }

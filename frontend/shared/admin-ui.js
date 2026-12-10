@@ -67,7 +67,19 @@
   }
 
   function canteenToday() {
-    return new Date().toLocaleDateString("en-CA", { timeZone: CANTEEN_TZ });
+    try {
+      const parts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: CANTEEN_TZ,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).formatToParts(new Date());
+      const byType = Object.fromEntries(parts.map((p) => [p.type, p.value]));
+      if (byType.year && byType.month && byType.day) {
+        return `${byType.year}-${byType.month}-${byType.day}`;
+      }
+    } catch (_) {}
+    return new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
   }
 
   function addDays(day, delta) {

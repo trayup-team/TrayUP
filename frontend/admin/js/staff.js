@@ -259,7 +259,10 @@
       el("p", "Kitchen staff can handle orders and collections. Administrators can also manage the menu, staff and reports. Administrators must set up two-factor sign-in before they can open admin pages.", "ui-muted"),
       ...(notice ? [notice] : []),
       ...(addOpen ? [addForm()] : []),
-      table
+      table,
+      studentHeader,
+      el("p", "Students whose payments are rejected more than 4 times are automatically blocked and their mobile number is blacklisted. Only an administrator can unban them.", "ui-muted"),
+      sTableWrap
     );
   }
 
@@ -271,8 +274,13 @@
   }
 
   async function reload() {
-    const [list, who] = await Promise.all([trayApi.get("/admin/staff"), trayAuth.currentUser()]);
+    const [list, stuList, who] = await Promise.all([
+      trayApi.get("/admin/staff"),
+      trayApi.get("/admin/students").catch(() => ({ students: [] })),
+      trayAuth.currentUser()
+    ]);
     staff = list.staff || list.data?.staff || [];
+    students = stuList.students || stuList.data?.students || [];
     me = who.data || null;
     render();
   }

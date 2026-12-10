@@ -27,7 +27,8 @@ from app.models.pickup import PickupCapacity, PickupReservation, PickupStatus
 from app.models.game_token import GameConfig, GameSession, StudentTokenWallet, TokenTransaction
 
 __all__ = [
-    "User", "UserRole", "UserSession", "CanteenSettings", "MenuItem", "MenuCategory",
+    "User", "UserRole", "UserSession", "BlockedPhone", "RegistrationOtp",
+    "CanteenSettings", "MenuItem", "MenuCategory",
     "Order", "OrderItem", "OrderStatus", "PaymentStatus", "OrderStatusHistory",
     "CollectionToken", "Payment", "PaymentRecordStatus", "PaymentAttempt", "AttemptStatus",
     "WebhookEvent", "WebhookStatus", "StockReservation", "ReservationStatus",

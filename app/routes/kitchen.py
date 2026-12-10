@@ -17,6 +17,7 @@ from app.services.kitchen_service import (
 from app.services.order_serializer import serialize_order
 from app.services.order_service import payment_window_closed
 from app.services.time_utils import utcnow
+from app.extensions import db
 from app.models.order import Order, OrderStatus, PaymentStatus
 from app.services.upi_payment_service import confirm_upi_payment, reject_upi_payment
 from app.models.user import User
@@ -152,8 +153,19 @@ def pending_payment_confirmations():
         if o.payment_status == PaymentStatus.PENDING and not payment_window_closed(o)
     ]
     orders = awaiting + pending_active
+    serialized = []
+    for order in orders:
+        stu = db.session.get(User, order.student_id)
+        serialized.append({
+            **serialize_order(order),
+            "student_id": order.student_id,
+            "student_email": stu.email if stu else None,
+            "student_mobile": stu.mobile_number if stu else None,
+            "student_is_blocked": bool(getattr(stu, "is_blocked", False)) if stu else False,
+            "student_payment_rejection_count": int(getattr(stu, "payment_rejection_count", 0) or 0) if stu else 0,
+        })
     return success_response("Pending payment confirmations", {
-        "orders": [serialize_order(order) for order in orders],
+        "orders": serialized,
     })
 
 
@@ -190,7 +202,16 @@ def reject_payment(order_id):
         )
     except OrderError as exc:
         return _order_error(exc)
-    return success_response("Payment rejected", serialize_order(order))
+    data = serialize_order(order)
+    meta = getattr(order, "_rejection_meta", None) or {}
+    data["payment_rejection_count"] = meta.get("payment_rejection_count", 0)
+    data["auto_blocked"] = bool(meta.get("auto_blocked", False))
+    msg = (
+        "Payment rejected. Student was automatically blocked after exceeding 4 rejected payments."
+        if data["auto_blocked"]
+        else "Payment rejected"
+    )
+    return success_response(msg, data)
 
 
 @kitchen_bp.post("/orders/<int:order_id>/cancel")

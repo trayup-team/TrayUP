@@ -148,6 +148,7 @@ class Config:
     SMTP_HOST = os.getenv("SMTP_HOST", "")
     SMTP_PORT = _positive_int_env("SMTP_PORT", 587)
     SMTP_USE_TLS = os.getenv("SMTP_USE_TLS", "true").lower() == "true"
+    BREVO_API_KEY = os.getenv("BREVO_API_KEY", "").strip()
 
     # Free Google OAuth 2.0 / OpenID Connect (Continue with Google).
     GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "")
@@ -233,6 +234,7 @@ class Config:
     SMTP_USERNAME = os.getenv("SMTP_USERNAME", "")
     SMTP_PASSWORD = os.getenv("SMTP_PASSWORD", "")
     SMTP_USE_TLS = os.getenv("SMTP_USE_TLS", "true").lower() == "true"
+    BREVO_API_KEY = os.getenv("BREVO_API_KEY", "").strip()
     PHONEPE_MERCHANT_ID = os.getenv("PHONEPE_MERCHANT_ID", "")
     PHONEPE_SALT_KEY = os.getenv("PHONEPE_SALT_KEY", "")
     PHONEPE_SALT_INDEX = os.getenv("PHONEPE_SALT_INDEX", "1")

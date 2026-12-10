@@ -28,7 +28,7 @@
 
   function canteenLabel(item) {
     if (item.canteen_name) return item.canteen_name;
-    return item.canteen_id === "canteen_2" ? "Canteen 2" : "Canteen 1";
+    return item.canteen_id === "canteen_2" ? "Nescafe" : "Charts and Juice";
   }
 
   function render() {
@@ -55,8 +55,8 @@
   function addForm() {
     const name = ui.el("input", { name: "name", required: true, maxlength: 120 });
     const canteenSelect = ui.el("select", { name: "canteen_id" }, [
-      ui.el("option", { value: "canteen_1", text: "Canteen 1 (Primary)" }),
-      ui.el("option", { value: "canteen_2", text: "Canteen 2 (Secondary)" })
+      ui.el("option", { value: "canteen_1", text: "Charts and Juice (Canteen 1)" }),
+      ui.el("option", { value: "canteen_2", text: "Nescafe (Canteen 2)" })
     ]);
     const category = ui.el("select", { name: "category", required: true }, [
       ui.el("option", { value: "", text: "Choose a category" }),

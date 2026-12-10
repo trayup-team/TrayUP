@@ -13,7 +13,7 @@ class RegistrationOtp(db.Model):
     __tablename__ = "registration_otps"
 
     id = db.Column(db.Integer, primary_key=True)
-    email = db.Column(db.String(120), nullable=False, index=True)
+    email = db.Column(db.String(120), nullable=True, index=True)
     mobile_number = db.Column(db.String(16), nullable=True, index=True)
     name = db.Column(db.String(100), nullable=False)
     password_hash = db.Column(db.String(255), nullable=False)

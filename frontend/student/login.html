@@ -4,6 +4,8 @@
 :root{--ink:#f3ead7;--muted:#b4c1b6;--champ:#f3ce79;--gold:#e49a51;color-scheme:dark}
 html,body{height:100%;margin:0}
 body{background:#102e27;color:var(--ink);font:400 15px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow:hidden}
+.room::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:url("../assets/food-doodle-pattern.svg");background-size:260px 260px;background-repeat:repeat;opacity:.14;filter:brightness(1.8) sepia(.25);mix-blend-mode:screen;transition:opacity 1s}
+body.on .room::after{opacity:.24}
 .room{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 60% 70% at 36% 40%,#285344 0%,#183b31 42%,#0b211c 82%);opacity:calc(.035 + .965 * var(--l,0))}
 .glow{position:fixed;z-index:0;left:0;top:-5vh;width:72vw;height:90vh;pointer-events:none;background:radial-gradient(closest-side,rgba(243,190,103,.28),rgba(239,157,79,.08) 55%,transparent 80%);opacity:var(--l,0)}
 .stage{position:fixed;inset:0;z-index:1;display:grid;grid-template-columns:1fr 1fr;align-items:center}

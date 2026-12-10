@@ -356,7 +356,7 @@ def test_menu_item_category_is_matched_case_insensitively_and_stored_in_canonica
 
 def test_canteen_settings_have_defaults_before_anything_is_saved(owner_client):
     data = owner_client.get("/api/admin/canteen/settings").get_json()
-    assert data["canteen_name"] == "TrayUP Canteen"
+    assert data["canteen_name"] == "Charts and Juice"
     assert data["opens_at"] == "08:00" and data["closes_at"] == "18:00"
     assert data["is_accepting_orders"] is True
 

@@ -36,8 +36,8 @@ def test_settings_default_when_no_row_exists(admin_client):
     response = admin_client.get("/api/admin/canteen/settings")
     assert response.status_code == 200
     settings = response.get_json()["settings"]
-    assert settings["canteen_name"] == "TrayUP Canteen"
-    assert settings["name"] == "TrayUP Canteen"
+    assert settings["canteen_name"] == "Charts and Juice"
+    assert settings["name"] == "Charts and Juice"
     assert settings["opens_at"] == "08:00"
     assert settings["closes_at"] == "18:00"
     assert settings["is_accepting_orders"] is True

@@ -11,7 +11,7 @@
     return {
       id: Number(raw.id),
       canteenId: raw.canteen_id || "canteen_1",
-      canteenName: raw.canteen_name || "TrayUP Canteen",
+      canteenName: raw.canteen_name || "Charts and Juice",
       name: raw.name,
       description: raw.description || "",
       category: raw.category,

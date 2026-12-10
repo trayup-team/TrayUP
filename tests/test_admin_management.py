@@ -148,7 +148,7 @@ def test_public_menu_follows_the_category_order(app, client, categories, menu):
 
 def test_canteen_settings_have_defaults_and_persist_changes(admin_client):
     defaults = admin_client.get("/api/admin/canteen/settings").get_json()
-    assert defaults["canteen_name"] == "TrayUP Canteen"
+    assert defaults["canteen_name"] == "Charts and Juice"
     assert (defaults["opens_at"], defaults["closes_at"]) == ("08:00", "18:00")
     assert defaults["is_accepting_orders"] is True
 

@@ -44,6 +44,39 @@
 
   trackLink.href = `./tracking.html?order_id=${orderId}`;
 
+  let celebrated = false;
+  let notifiedConfirmed = false;
+  let notifiedReady = false;
+  function triggerOrderCelebration() {
+    if (celebrated) return;
+    celebrated = true;
+    const hero = document.querySelector(".confirmation-hero");
+    if (!hero) return;
+    hero.classList.add("is-celebrating");
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const layer = document.createElement("div");
+    layer.className = "order-celebrate-confetti";
+    layer.setAttribute("aria-hidden", "true");
+    const colors = ["#1d7a4f", "#f4c430", "#e76f51", "#2a9d8f", "#f4a261", "#4caf50"];
+    for (let i = 0; i < 18; i += 1) {
+      const dot = document.createElement("span");
+      dot.className = "order-celebrate-dot";
+      const angle = (Math.PI * 2 * i) / 18 + (i % 3) * 0.12;
+      const dist = 56 + (i % 4) * 24;
+      const tx = Math.round(Math.cos(angle) * dist);
+      const ty = Math.round(Math.sin(angle) * dist * 0.7 - 12);
+      dot.style.background = colors[i % colors.length];
+      dot.style.setProperty("--tx", `${tx}px`);
+      dot.style.setProperty("--ty", `${ty}px`);
+      dot.style.setProperty("--rot", `${(i % 2 ? 1 : -1) * (180 + i * 18)}deg`);
+      dot.style.setProperty("--d", `${(i % 5) * 0.04}s`);
+      if (i % 3 === 0) dot.style.borderRadius = "50%";
+      layer.appendChild(dot);
+    }
+    hero.appendChild(layer);
+    setTimeout(() => layer.remove(), 1700);
+  }
+
   async function loadOrder() {
     try {
       const response = await trayApi.get(`/orders/${orderId}`);
@@ -66,7 +99,7 @@
       receipt.textContent = order.order_number || `#${order.id}`;
       setText("confirmation-name", customerName);
       setText("confirmation-phone", order.customer_phone || "Not provided");
-      setText("confirmation-canteen", order.canteen_name || "Main Canteen");
+      setText("confirmation-canteen", order.canteen_name || "Charts and Juice");
       setText("confirmation-amount", amountRupees);
       setText("confirmation-ordered-at", formatTimestamp(order.created_at));
       setText("confirmation-instructions", order.instructions || "No special instructions");
@@ -92,6 +125,27 @@
       const paymentProgress = document.getElementById("payment-progress");
       const completionProgress = document.getElementById("completion-progress");
 
+      if (paid || awaitingConfirmation) { triggerOrderCelebration(); }
+      if (paid && !notifiedConfirmed) {
+        notifiedConfirmed = true;
+        if (window.trayNotify && typeof trayNotify.push === "function") {
+          trayNotify.push(
+            "Order Confirmed!",
+            `${order.order_number || "#" + order.id} (${order.canteen_name || "Charts and Juice"}) is confirmed. The kitchen is preparing your food.`,
+            { type: "success", sound: true, duration: 6500 }
+          );
+        }
+      }
+      if (orderStatus === "ready" && !notifiedReady) {
+        notifiedReady = true;
+        if (window.trayNotify && typeof trayNotify.push === "function") {
+          trayNotify.push(
+            "Order Ready for Pickup!",
+            `${order.order_number || "#" + order.id} is ready at ${order.canteen_name || "the counter"}. Show your QR receipt.`,
+            { type: "order", sound: true, duration: 7500 }
+          );
+        }
+      }
       if (paid) {
         setText("confirmation-payment", "Payment confirmed");
         document.getElementById("confirmation-title").textContent =

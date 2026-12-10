@@ -16,20 +16,20 @@ class CanteenSettings(db.Model):
     id = db.Column(db.Integer, primary_key=True, autoincrement=False)
     is_accepting_orders = db.Column(db.Boolean, nullable=False, default=True, server_default=db.true())
     closed_message = db.Column(db.String(200), nullable=True)
-    canteen_name = db.Column(db.String(120), nullable=False, default="TrayUP Canteen", server_default="TrayUP Canteen")
+    canteen_name = db.Column(db.String(120), nullable=False, default="Charts and Juice", server_default="Charts and Juice")
     opens_at = db.Column(db.Time, nullable=False, default=time(8, 0), server_default="08:00:00")
     closes_at = db.Column(db.Time, nullable=False, default=time(18, 0), server_default="18:00:00")
     payment_provider = db.Column(db.String(32), nullable=False, default="sandbox", server_default="sandbox")
     merchant_display_name = db.Column(
-        db.String(100), nullable=False, default="TrayUP Canteen", server_default="TrayUP Canteen"
+        db.String(100), nullable=False, default="Charts and Juice", server_default="Charts and Juice"
     )
     upi_vpa = db.Column(db.String(100), nullable=True)
     second_canteen_enabled = db.Column(db.Boolean, nullable=False, default=True, server_default=db.true())
     second_canteen_name = db.Column(
-        db.String(120), nullable=False, default="TrayUP Canteen 2", server_default="TrayUP Canteen 2"
+        db.String(120), nullable=False, default="Nescafe", server_default="Nescafe"
     )
     second_merchant_display_name = db.Column(
-        db.String(100), nullable=False, default="TrayUP Canteen 2", server_default="TrayUP Canteen 2"
+        db.String(100), nullable=False, default="Nescafe", server_default="Nescafe"
     )
     second_upi_vpa = db.Column(db.String(100), nullable=True)
     cash_enabled = db.Column(db.Boolean, nullable=False, default=False, server_default=db.false())

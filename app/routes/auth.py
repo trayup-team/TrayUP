@@ -1,7 +1,9 @@
 import hashlib
+import secrets
 from datetime import datetime, timedelta
+from urllib.parse import urlencode
 
-from flask import Blueprint, current_app, jsonify, request, session
+from flask import Blueprint, current_app, jsonify, redirect, request, session, url_for
 from flask_limiter.util import get_remote_address
 from flask_login import current_user, login_required, login_user, logout_user
 from flask_wtf.csrf import generate_csrf
@@ -164,9 +166,7 @@ def login():
     if not user.check_password(password):
         return invalid_credentials_response()
 
-    if getattr(user, "is_blocked", False) or (
-        user.mobile_number and is_phone_blocked(user.mobile_number)
-    ):
+    if getattr(user, "is_blocked", False) or (user.mobile_number and is_phone_blocked(user.mobile_number)):
         return error_response(
             "USER_BLOCKED",
             "Your account has been blocked. Only an administrator can unban your account.",
@@ -301,15 +301,17 @@ def register():
     raw_email = payload.get("email")
 
     # The browser cannot choose a privileged role.
-    if not all(isinstance(value, str) for value in (name, mobile_number, password)):
+    if not all(isinstance(value, str) for value in (name, password)):
         return error_response(
             "INVALID_REGISTRATION",
-            "Name, mobile number and password are required.",
+            "Name, email address and password are required.",
             400,
         )
 
     name = name.strip()
-    mobile_number = normalize_mobile_number(mobile_number)
+    if not is_valid_name(name):
+        return error_response("INVALID_REGISTRATION", "Enter your name (up to 100 characters).", 400)
+
     email = None
     if raw_email is not None:
         if not isinstance(raw_email, str):
@@ -319,16 +321,33 @@ def register():
             if not is_valid_email(email):
                 return error_response("INVALID_REGISTRATION", "Enter a valid email address.", 400)
 
-    if not is_valid_name(name):
-        return error_response("INVALID_REGISTRATION", "Enter your name (up to 100 characters).", 400)
-    if not mobile_number:
-        return error_response("INVALID_REGISTRATION", "Enter a valid mobile number.", 400)
+    normalized_mobile = None
+    if mobile_number is not None:
+        if not isinstance(mobile_number, str):
+            return error_response("INVALID_REGISTRATION", "Enter a valid mobile number.", 400)
+        if mobile_number.strip():
+            normalized_mobile = normalize_mobile_number(mobile_number)
+            if not normalized_mobile:
+                return error_response("INVALID_REGISTRATION", "Enter a valid mobile number.", 400)
+
+    if not email and not normalized_mobile:
+        return error_response(
+            "INVALID_REGISTRATION",
+            "Name, email address and password are required.",
+            400,
+        )
 
     problem = password_problem(password)
     if problem:
         return error_response("INVALID_REGISTRATION", problem, 400)
 
-    if User.query.filter_by(mobile_number=mobile_number).first() is not None:
+    if normalized_mobile and is_phone_blocked(normalized_mobile):
+        return error_response(
+            "PHONE_BLOCKED",
+            "This mobile number has been blocked and cannot be used. Contact an administrator.",
+            403,
+        )
+    if normalized_mobile and User.query.filter_by(mobile_number=normalized_mobile).first() is not None:
         return mobile_unavailable_response()
     if email and User.query.filter_by(email=email).first() is not None:
         return error_response("EMAIL_UNAVAILABLE", "An account with this email address already exists.", 409)
@@ -336,9 +355,10 @@ def register():
     user = User(
         name=name,
         email=email,
-        mobile_number=mobile_number,
+        mobile_number=normalized_mobile,
         role=UserRole.STUDENT,
         is_active=True,
+        auth_provider="email",
     )
     user.set_password(password)
     db.session.add(user)
@@ -347,8 +367,10 @@ def register():
         db.session.commit()
     except IntegrityError:
         db.session.rollback()
-        if User.query.filter_by(mobile_number=mobile_number).first() is not None:
+        if normalized_mobile and User.query.filter_by(mobile_number=normalized_mobile).first() is not None:
             return mobile_unavailable_response()
+        if email and User.query.filter_by(email=email).first() is not None:
+            return error_response("EMAIL_UNAVAILABLE", "An account with this email address already exists.", 409)
         raise
 
     _finish_login(user, mfa_verified=not user.mfa_required)

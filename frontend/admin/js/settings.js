@@ -31,7 +31,7 @@
 
   function detailsForm() {
     return ui.el("form", { id: "details-form", class: "card", style: "padding:18px;margin-top:18px;max-width:720px" }, [
-      ui.el("h2", { style: "font-size:18px;margin:0 0 12px", text: "Name and hours (Canteen 1)" }),
+      ui.el("h2", { style: "font-size:18px;margin:0 0 12px", text: "Name and hours (Charts and Juice)" }),
       ui.el("div", { class: "ui-form" }, [
         makeField(formErrors, "Canteen name", ui.el("input", { name: "canteen_name", required: true, maxlength: 120, value: settings.canteen_name || "" }), "canteen_name"),
         makeField(formErrors, "Opens", ui.el("input", { name: "opens_at", type: "time", required: true, value: settings.opens_at || "" }), "opens_at"),
@@ -52,36 +52,36 @@
     providerSelect.value = ["upi", "phonepe", "sandbox"].includes(currentProvider) ? currentProvider : "upi";
 
     return ui.el("form", { id: "payment-form", class: "card", style: "padding:18px;margin-top:18px;max-width:720px" }, [
-      ui.el("h2", { style: "font-size:18px;margin:0 0 8px", text: "Primary canteen UPI settlement (Canteen 1)" }),
-      ui.el("p", { class: "ui-muted", text: "Payments for Canteen 1 settle 100% directly to this vendor UPI ID with ₹0 deduction and ₹0 GST surcharge." }),
+      ui.el("h2", { style: "font-size:18px;margin:0 0 8px", text: "Primary canteen UPI settlement (Charts and Juice)" }),
+      ui.el("p", { class: "ui-muted", text: "Payments for Charts and Juice settle 100% directly to this vendor UPI ID with ₹0 deduction and ₹0 GST surcharge." }),
       ui.el("div", { class: "ui-form" }, [
         makeField(paymentErrors, "Settlement mode", providerSelect, "payment_provider"),
         makeField(paymentErrors, "Vendor 1 payee display name", ui.el("input", { name: "merchant_display_name", maxlength: 120, value: settings.merchant_display_name || "", placeholder: "e.g. North Block Canteen" }), "merchant_display_name"),
         makeField(paymentErrors, "Vendor 1 UPI ID (VPA)", ui.el("input", { name: "upi_vpa", maxlength: 120, value: settings.upi_vpa || "", placeholder: "e.g. vendor1@okicici" }), "upi_vpa", "Must be the merchant's direct bank or Soundbox UPI VPA.")
       ]),
       paymentErrors.body ? ui.el("div", { class: "ui-error", style: "margin-top:8px", text: paymentErrors.body }) : null,
-      ui.el("div", { style: "margin-top:14px" }, [ui.el("button", { class: "btn btn-primary", type: "submit", text: "Save Canteen 1 payment" })])
+      ui.el("div", { style: "margin-top:14px" }, [ui.el("button", { class: "btn btn-primary", type: "submit", text: "Save Charts and Juice payment" })])
     ]);
   }
 
   function secondCanteenForm() {
     const enabledSelect = ui.el("select", { name: "second_canteen_enabled" }, [
       ui.el("option", { value: "false", text: "Disabled (Single canteen)" }),
-      ui.el("option", { value: "true", text: "Enabled (Show Canteen 2 on TrayUP)" })
+      ui.el("option", { value: "true", text: "Enabled (Show Nescafe on TrayUP)" })
     ]);
     enabledSelect.value = settings.second_canteen_enabled ? "true" : "false";
 
     return ui.el("form", { id: "second-canteen-form", class: "card", style: "padding:18px;margin-top:18px;max-width:720px" }, [
-      ui.el("h2", { style: "font-size:18px;margin:0 0 8px", text: "Second canteen counter & direct UPI (Canteen 2)" }),
-      ui.el("p", { class: "ui-muted", text: "Merge a second campus canteen under TrayUP. Orders for Canteen 2 items route directly to Vendor 2's own UPI ID so funds are never pooled." }),
+      ui.el("h2", { style: "font-size:18px;margin:0 0 8px", text: "Second canteen counter & direct UPI (Nescafe)" }),
+      ui.el("p", { class: "ui-muted", text: "Merge a second campus canteen under TrayUP. Orders for Nescafe items route directly to Vendor 2's own UPI ID so funds are never pooled." }),
       ui.el("div", { class: "ui-form" }, [
         makeField(secondCanteenErrors, "Second canteen status", enabledSelect, "second_canteen_enabled"),
-        makeField(secondCanteenErrors, "Canteen 2 name", ui.el("input", { name: "second_canteen_name", maxlength: 120, value: settings.second_canteen_name || "", placeholder: "e.g. South Block Cafe" }), "second_canteen_name"),
+        makeField(secondCanteenErrors, "Second canteen name (Nescafe)", ui.el("input", { name: "second_canteen_name", maxlength: 120, value: settings.second_canteen_name || "", placeholder: "e.g. South Block Cafe" }), "second_canteen_name"),
         makeField(secondCanteenErrors, "Vendor 2 payee display name", ui.el("input", { name: "second_merchant_display_name", maxlength: 120, value: settings.second_merchant_display_name || "", placeholder: "e.g. South Block Food Counter" }), "second_merchant_display_name"),
-        makeField(secondCanteenErrors, "Vendor 2 UPI ID (VPA)", ui.el("input", { name: "second_upi_vpa", maxlength: 120, value: settings.second_upi_vpa || "", placeholder: "e.g. vendor2@oksbi" }), "second_upi_vpa", "Every Canteen 2 order settles 100% directly to this VPA.")
+        makeField(secondCanteenErrors, "Vendor 2 UPI ID (VPA)", ui.el("input", { name: "second_upi_vpa", maxlength: 120, value: settings.second_upi_vpa || "", placeholder: "e.g. vendor2@oksbi" }), "second_upi_vpa", "Every Nescafe order settles 100% directly to this VPA.")
       ]),
       secondCanteenErrors.body ? ui.el("div", { class: "ui-error", style: "margin-top:8px", text: secondCanteenErrors.body }) : null,
-      ui.el("div", { style: "margin-top:14px" }, [ui.el("button", { class: "btn btn-primary", type: "submit", text: "Save Canteen 2 settings" })])
+      ui.el("div", { style: "margin-top:14px" }, [ui.el("button", { class: "btn btn-primary", type: "submit", text: "Save Nescafe settings" })])
     ]);
   }
 

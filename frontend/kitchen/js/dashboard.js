@@ -20,6 +20,86 @@
   let activeCanteen = "all";
 
   const canteenSelect = document.getElementById("kitchen-canteen-filter");
+  let soundEnabled = true;
+  let unreadNotifs = 0;
+  const kitchenFeed = [];
+  const knownOrderIds = new Set();
+  const knownPendingPaymentIds = new Set();
+  let ordersSeeded = false;
+  let pendingSeeded = false;
+
+  const notifBtn = document.getElementById("kitchen-notif-btn");
+  const notifCountEl = document.getElementById("kitchen-notif-count");
+  const notifDrawer = document.getElementById("kitchen-notif-drawer");
+  const notifList = document.getElementById("kitchen-notif-list");
+  const notifClearBtn = document.getElementById("kitchen-notif-clear");
+  const desktopNotifBtn = document.getElementById("kitchen-enable-desktop-notif");
+  const soundToggleBtn = document.getElementById("kitchen-sound-toggle");
+
+  function renderKitchenNotifFeed() {
+    if (notifCountEl) {
+      notifCountEl.hidden = unreadNotifs <= 0;
+      notifCountEl.textContent = unreadNotifs > 99 ? "99+" : String(unreadNotifs);
+    }
+    if (!notifList) return;
+    if (!kitchenFeed.length) {
+      notifList.innerHTML = '<p class="kitchen-notif-empty">New UPI payment claims and incoming kitchen orders will appear here live.</p>';
+      return;
+    }
+    notifList.innerHTML = kitchenFeed.slice(0, 20).map((item) =>
+      `<div class="kitchen-notif-item is-${esc(item.kind)}">` +
+      `<div class="kitchen-notif-item-top"><strong>${esc(item.title)}</strong><span>${esc(item.time)}</span></div>` +
+      `<p>${esc(item.body)}</p></div>`
+    ).join("");
+  }
+
+  function pushKitchenNotification(kind, title, body) {
+    const time = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+    kitchenFeed.unshift({ kind, title, body, time });
+    if (kitchenFeed.length > 30) kitchenFeed.pop();
+    unreadNotifs += 1;
+    renderKitchenNotifFeed();
+    if (typeof trayNotify === "function" && typeof trayNotify.push === "function") {
+      trayNotify.push(title, body, { type: kind, sound: soundEnabled, duration: 7000 });
+    } else if (typeof trayNotify === "function") {
+      trayNotify(`${title}: ${body}`);
+    }
+  }
+
+  notifBtn?.addEventListener("click", () => {
+    if (!notifDrawer) return;
+    const willOpen = notifDrawer.hidden;
+    notifDrawer.hidden = !willOpen;
+    notifBtn.setAttribute("aria-expanded", String(willOpen));
+    if (willOpen) {
+      unreadNotifs = 0;
+      renderKitchenNotifFeed();
+    }
+  });
+  notifClearBtn?.addEventListener("click", () => {
+    kitchenFeed.length = 0;
+    unreadNotifs = 0;
+    renderKitchenNotifFeed();
+  });
+  desktopNotifBtn?.addEventListener("click", () => {
+    if (typeof trayNotify?.requestPermission === "function") {
+      trayNotify.requestPermission().then((perm) => {
+        if (perm === "granted") {
+          desktopNotifBtn.textContent = "Alerts enabled";
+          desktopNotifBtn.disabled = true;
+          trayNotify("Desktop alerts enabled for kitchen payments and orders.", { title: "Alerts Ready", type: "success" });
+        }
+      });
+    }
+  });
+  soundToggleBtn?.addEventListener("click", () => {
+    soundEnabled = !soundEnabled;
+    soundToggleBtn.classList.toggle("is-on", soundEnabled);
+    soundToggleBtn.setAttribute("aria-pressed", String(soundEnabled));
+    soundToggleBtn.textContent = soundEnabled ? "Sound: On" : "Sound: Off";
+  });
+
+
 
   function updateTime() {
     document.getElementById("live-time").textContent = new Date().toLocaleString("en-IN", {
@@ -159,6 +239,21 @@
         updateCanteenOptions(response.data.canteens);
       }
       queue = response?.data?.queue || {};
+      const receivedList = Array.isArray(queue.received) ? queue.received : [];
+      if (!ordersSeeded) {
+        statuses.forEach((st) => (Array.isArray(queue[st]) ? queue[st] : []).forEach((o) => knownOrderIds.add(String(o.id))));
+        ordersSeeded = true;
+      } else {
+        receivedList.forEach((o) => {
+          const oid = String(o.id);
+          if (!knownOrderIds.has(oid)) {
+            knownOrderIds.add(oid);
+            const qty = (o.items || []).reduce((s, it) => s + Math.max(1, Number(it.quantity) || 1), 0);
+            const canteen = o.canteen_name ? ` · ${o.canteen_name}` : "";
+            pushKitchenNotification("order", `New Kitchen Order ${o.order_number || "#" + oid}`, `${qty} item${qty === 1 ? "" : "s"}${canteen} ready to prepare.`);
+          }
+        });
+      }
       stale = false;
       lastLoadedAt = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
       render(queue, false);
@@ -211,6 +306,25 @@
         : "/kitchen/orders/pending-confirmation";
       const response = await trayApi.get(path);
       const orders = Array.isArray(response?.data?.orders) ? response.data.orders : [];
+      if (!pendingSeeded) {
+        orders.forEach((o) => knownPendingPaymentIds.add(String(o.id)));
+        pendingSeeded = true;
+      } else {
+        orders.forEach((o) => {
+          const pid = String(o.id);
+          if (!knownPendingPaymentIds.has(pid)) {
+            knownPendingPaymentIds.add(pid);
+            const amt = (Number(o.total_paise || 0) / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+            const canteen = o.canteen_name ? ` (${o.canteen_name})` : "";
+            const utrTxt = o.utr_number ? ` · UTR ${o.utr_number}` : "";
+            pushKitchenNotification(
+              "payment",
+              `New UPI Payment — ₹${amt}`,
+              `${o.order_number || "#" + pid}${canteen}${o.customer_name ? " · " + o.customer_name : ""}${utrTxt}`
+            );
+          }
+        });
+      }
       if (!orders.length) {
         pendingSection.hidden = true;
         pendingSection.innerHTML = "";
@@ -222,13 +336,21 @@
           const id = Number(order.id);
           const safeId = Number.isInteger(id) && id > 0 ? String(id) : "";
           const amount = (Number(order.total_paise || 0) / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 });
-          const utr = order.utr_number ? ` · UTR: <code>${esc(order.utr_number)}</code>` : "";
+          const utr = order.utr_number ? ` · UTR: <code class="utr-pill">${esc(order.utr_number)}</code>` : "";
+          const studentContact = order.student_email || order.student_mobile || "";
           const canteenInfo = order.canteen_name ? ` · ${esc(order.canteen_name)}` : "";
+          const rejCount = Number(order.student_payment_rejection_count || 0);
+          const rejBadge = rejCount > 0 ? ` · <strong style="color:#d93025">Rejections: ${rejCount}/4</strong>` : "";
+          const studentId = Number(order.student_id);
+          const blockBtn = Number.isInteger(studentId) && studentId > 0 && !order.student_is_blocked
+            ? `<button class="btn btn-secondary" type="button" style="color:#d93025;border-color:#d93025" data-block-student="${studentId}" data-student-name="${esc(order.customer_name || "Student")}">Block user</button>`
+            : "";
           return `<div class="order-ticket" data-pending-order="${safeId}" style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">` +
             `<div><strong>${esc(order.order_number || safeId)}</strong> · ₹${amount}${canteenInfo}` +
-            (order.customer_name ? ` · ${esc(order.customer_name)}` : "") + utr + `</div>` +
-            `<div style="display:flex;gap:8px"><button class="btn btn-primary" type="button" data-confirm-payment="${safeId}">Confirm payment</button>` +
-            `<button class="btn btn-secondary" type="button" data-reject-payment="${safeId}">Reject</button></div></div>`;
+            (order.customer_name ? ` · ${esc(order.customer_name)}` : "") +
+            (studentContact ? ` (${esc(studentContact)})` : "") + utr + rejBadge + `</div>` +
+            `<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary" type="button" data-confirm-payment="${safeId}">Confirm payment</button>` +
+            `<button class="btn btn-secondary" type="button" data-reject-payment="${safeId}">Reject</button>${blockBtn}</div></div>`;
         }).join("") + `</div>`;
     } catch (_) {}
   }
@@ -253,9 +375,15 @@
       if (reason === null) return;
       rejectBtn.disabled = true;
       try {
-        await trayApi.post(`/kitchen/orders/${id}/reject-payment`, { reason: reason.trim() || "Payment not received" });
-        trayNotify("UPI payment rejected.");
-        await Promise.all([load(), loadPendingConfirmations()]);
+        const res = await trayApi.post(`/kitchen/orders/${id}/reject-payment`, { reason: reason.trim() || "Payment not received" });
+        const autoBlocked = Boolean(res?.data?.auto_blocked);
+        const count = Number(res?.data?.payment_rejection_count || 0);
+        trayNotify(
+          autoBlocked
+            ? `UPI payment rejected (${count} total). User was automatically blocked and their number blacklisted.`
+            : `UPI payment rejected (${count}/4 rejections).`
+        );
+        await Promise.all([load(), loadPendingConfirmations(), loadStudents()]);
       } catch (error) {
         rejectBtn.disabled = false;
         trayNotify(errorMessage(error));
@@ -301,10 +429,80 @@
       if (staffNameEl && res?.data?.name) staffNameEl.textContent = res.data.name;
     }).catch(() => {});
   }
+  const studentsSection = document.getElementById("kitchen-students");
+  let studentSearchTerm = "";
+  let studentRows = [];
+
+  function renderStudentsPanel() {
+    if (demoMode || !studentsSection) return;
+    const rowsHtml = studentRows.length
+      ? studentRows.map((u) => {
+          const rej = Number(u.payment_rejection_count || 0);
+          const statusBadge = u.is_blocked
+            ? `<span class="status danger">Blocked</span>`
+            : `<span class="status">Active</span>`;
+          const actionHtml = u.is_blocked
+            ? `<span style="font-size:12px;opacity:.75">Only Admin can unban</span>`
+            : `<button class="btn btn-secondary" type="button" style="color:#d93025;border-color:#d93025" data-kitchen-block-user="${u.id}" data-student-name="${esc(u.name)}">Block user</button>`;
+          return `<tr><td><strong>${esc(u.name)}</strong></td><td>${esc(u.email || u.mobile_number || "—")}</td>` +
+            `<td>${rej} / 4</td><td>${statusBadge}${u.blocked_reason ? `<div style="font-size:11px;opacity:.75">${esc(u.blocked_reason)}</div>` : ""}</td>` +
+            `<td>${actionHtml}</td></tr>`;
+        }).join("")
+      : `<tr><td colspan="5">No matching students.</td></tr>`;
+
+    studentsSection.innerHTML =
+      `<div class="card" style="padding:16px">` +
+      `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px">` +
+      `<div><h2 style="margin:0">Student Payment Moderation</h2>` +
+      `<p style="margin:4px 0 0;font-size:12px;opacity:.8">Users are auto-blocked after more than 4 rejected payments. Kitchen can block users; only Admin can unban.</p></div>` +
+      `<input id="kitchen-student-search" type="search" value="${esc(studentSearchTerm)}" placeholder="Search name or email…" style="padding:8px 10px;border-radius:8px;min-width:210px">` +
+      `</div>` +
+      `<div style="overflow-x:auto"><table class="data-table"><thead><tr><th>Student</th><th>Email / Contact</th><th>Payment Rejections</th><th>Status</th><th>Action</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>` +
+      `</div>`;
+  }
+
+  async function loadStudents() {
+    if (demoMode || !studentsSection) return;
+    try {
+      const q = studentSearchTerm.trim() ? `?search=${encodeURIComponent(studentSearchTerm.trim())}` : "";
+      const res = await trayApi.get(`/kitchen/students${q}`);
+      studentRows = Array.isArray(res?.data?.students) ? res.data.students : [];
+      renderStudentsPanel();
+    } catch (_) {}
+  }
+
+  let studentSearchTimer = null;
+  studentsSection?.addEventListener("input", (event) => {
+    if (event.target.id === "kitchen-student-search") {
+      studentSearchTerm = event.target.value;
+      clearTimeout(studentSearchTimer);
+      studentSearchTimer = setTimeout(loadStudents, 250);
+    }
+  });
+
+  studentsSection?.addEventListener("click", async (event) => {
+    const btn = event.target.closest("[data-kitchen-block-user]");
+    if (!btn) return;
+    const uid = Number(btn.dataset.kitchenBlockUser);
+    const uname = btn.dataset.studentName || "this student";
+    const reason = window.prompt(`Block ${uname} and blacklist their mobile number? Reason:`, "Repeated rejected payments");
+    if (reason === null) return;
+    btn.disabled = true;
+    try {
+      await trayApi.post(`/kitchen/users/${uid}/block`, { reason: reason.trim() || "Blocked by kitchen staff" });
+      trayNotify(`${uname} has been blocked. Only an Admin can unban them.`);
+      await Promise.all([loadPendingConfirmations(), loadStudents()]);
+    } catch (error) {
+      btn.disabled = false;
+      trayNotify(errorMessage(error));
+    }
+  });
+
   load();
   loadPendingConfirmations();
+  loadStudents();
   if (!demoMode) {
-    const poll = setInterval(() => { load(); loadPendingConfirmations(); }, 15000);
+    const poll = setInterval(() => { load(); loadPendingConfirmations(); }, 10000);
     window.addEventListener("pagehide", () => clearInterval(poll));
   }
 })();

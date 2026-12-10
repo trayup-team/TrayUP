@@ -89,6 +89,9 @@ services:
         sync: false
       - key: MAIL_USE_TLS
         value: "true"
+      # Free Brevo HTTPS Email API (300 emails/day over port 443 — works on Render Free Tier)
+      - key: BREVO_API_KEY
+        sync: false
       # Free Gmail SMTP (App Password) for registration OTP & recovery emails
       - key: SMTP_EMAIL
         sync: false

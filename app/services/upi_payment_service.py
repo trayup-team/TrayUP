@@ -70,13 +70,13 @@ def _settings(canteen_id="canteen_1"):
         merchant_name = (
             row.second_merchant_display_name
             if row and row.second_merchant_display_name
-            else "TrayUP Canteen 2"
+            else "Nescafe"
         )
     else:
         merchant_name = (
             row.merchant_display_name
             if row and row.merchant_display_name
-            else "TrayUP Canteen"
+            else "Charts and Juice"
         )
 
     return {
@@ -234,15 +234,6 @@ def submit_upi_claim(order_id, student_id, raw_utr=None, payment_app=None):
     return order
 
 
-def submit_upi_payment_claim(order_id, student_id, utr_number=None, payment_app=None):
-    return submit_upi_claim(
-        order_id,
-        student_id,
-        raw_utr=utr_number,
-        payment_app=payment_app,
-    )
-
-
 def confirm_upi_payment(order_id, staff_id, notes=""):
     order = Order.query.filter_by(id=order_id).with_for_update().first()
     if order is None:
@@ -316,7 +307,15 @@ def reject_upi_payment(order_id, staff_id, reason):
         changed_at=now,
         notes=reason or "UPI payment rejected by staff",
     ))
+    rejection_meta = record_payment_rejection(
+        order.student_id,
+        staff_id,
+        order_phone=order.customer_phone,
+        reason=reason,
+        commit=False,
+    )
     db.session.commit()
+    order._rejection_meta = rejection_meta
     sync_order_to_firebase(order)
     return order
 

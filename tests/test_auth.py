@@ -148,14 +148,34 @@ def test_registration_rejects_weak_password(anon_client):
     assert User.query.filter_by(mobile_number="+919876500005").count() == 0
 
 
-def test_student_email_login_is_rejected(anon_client, student):
+def test_student_email_login_succeeds(anon_client, student):
     response = anon_client.post(
         "/api/auth/login",
         json={"email": STUDENT_EMAIL, "password": STUDENT_PASSWORD},
     )
 
-    assert response.status_code == 401
-    assert response.get_json()["error"]["code"] == "INVALID_CREDENTIALS"
+    assert response.status_code == 200
+    body = response.get_json()
+    assert body["success"] is True
+    assert body["data"]["email"] == STUDENT_EMAIL
+    assert body["data"]["role"] == "STUDENT"
+
+
+def test_registration_works_with_email_only_without_mobile(anon_client):
+    response = anon_client.post(
+        "/api/auth/register",
+        json={
+            "name": "Email Only Student",
+            "email": "emailonly@gmail.com",
+            "password": "StrongPass123!",
+        },
+    )
+
+    assert response.status_code == 201
+    data = response.get_json()["data"]
+    assert data["email"] == "emailonly@gmail.com"
+    assert data["mobile_number"] is None
+    assert data["role"] == "STUDENT"
 
 
 def test_staff_can_still_login_with_email(anon_client, app):

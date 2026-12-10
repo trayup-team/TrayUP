@@ -10,8 +10,8 @@
 
   var script = document.currentScript;
   var moduleUrl = script
-    ? new URL("../../../vendor/hairline/hairline.js", script.src)
-    : new URL("./vendor/hairline/hairline.js", window.location.href);
+    ? new URL("../../../vendor/hairline/hairline.mjs", script.src)
+    : new URL("./vendor/hairline/hairline.mjs", window.location.href);
 
   try {
     import(moduleUrl.href)

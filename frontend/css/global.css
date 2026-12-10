@@ -5,11 +5,13 @@
 html {
   min-height: 100%;
   background-color: #f5f1e8;
-  background-image: url("../assets/site-food-background.png");
-  background-position: center;
-  background-size: cover;
-  background-repeat: no-repeat;
-  background-attachment: fixed;
+  background-image:
+    url("../assets/food-doodle-pattern.svg"),
+    radial-gradient(circle at 15% 10%, rgba(255, 248, 225, 0.72) 0%, rgba(245, 241, 232, 0.88) 60%, rgba(235, 240, 231, 0.9) 100%);
+  background-position: 0 0, center;
+  background-size: 280px 280px, cover;
+  background-repeat: repeat, no-repeat;
+  background-attachment: fixed, fixed;
 }
 
 body {

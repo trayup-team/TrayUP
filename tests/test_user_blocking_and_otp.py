@@ -6,7 +6,7 @@ from app.models.menu import MenuItem
 from app.models.order import Order, OrderStatus, PaymentStatus
 from app.models.user import User, UserRole
 from app.services.order_service import create_order
-from app.services.upi_payment_service import submit_upi_payment_claim
+from app.services.upi_payment_service import submit_upi_claim
 from tests.conftest import issue_test_session
 
 
@@ -219,7 +219,7 @@ def test_five_rejected_payments_auto_blocks_user_and_blacklists_number(app):
 
     for attempt in range(1, 6):
         order, _ = create_order(student.id, [{"menu_item_id": item.id, "quantity": 1}])
-        submit_upi_payment_claim(order.id, student.id, utr_number=f"12345678901{attempt}", payment_app="gpay")
+        submit_upi_claim(order.id, student.id, raw_utr=f"12345678901{attempt}", payment_app="gpay")
         resp = kitchen_client.post(
             f"/api/kitchen/orders/{order.id}/reject-payment",
             json={"reason": f"Fake UTR #{attempt}"},

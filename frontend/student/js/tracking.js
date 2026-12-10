@@ -4,6 +4,7 @@
   const products = window.trayDemoData?.products || [];
   const targetOrderId = new URLSearchParams(window.location.search).get("order_id");
   const ordersById = new Map();
+  const seenOrderStates = new Map();
   const collectionTokens = new Map();
   let orders = [];
   let currentPage = 0;
@@ -46,7 +47,30 @@
       </div>`;
   }
 
+  function checkOrderStatusNotifications(list) {
+    list.forEach((order) => {
+      const key = String(order.id ?? order.order_number ?? "");
+      if (!key) return;
+      const pay = String(order.payment_status || order.paymentStatus || "").toLowerCase();
+      const st = String(order.order_status || order.status || "").toLowerCase();
+      const prev = seenOrderStates.get(key);
+      if (prev) {
+        const label = order.order_number || `#${order.id}`;
+        const canteen = order.canteen_name ? ` (${order.canteen_name})` : "";
+        if (prev.pay !== "paid" && pay === "paid") {
+          trayNotify.push?.("Order Confirmed!", `${label}${canteen} payment verified — sent to the kitchen.`, { type: "success", sound: true });
+        } else if (prev.st !== "ready" && st === "ready") {
+          trayNotify.push?.("Order Ready for Pickup!", `${label}${canteen} is ready! Show your QR receipt at the counter.`, { type: "order", sound: true, duration: 7500 });
+        } else if (prev.st !== "preparing" && st === "preparing") {
+          trayNotify.push?.("Preparing Your Order", `${label}${canteen} is now being prepared.`, { type: "info", sound: false });
+        }
+      }
+      seenOrderStates.set(key, { pay, st });
+    });
+  }
+
   function renderOrders() {
+    checkOrderStatusNotifications(orders);
     ordersById.clear();
     orders.forEach((order) => {
       if (order.id != null) ordersById.set(String(order.id), order);

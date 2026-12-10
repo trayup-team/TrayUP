@@ -142,7 +142,7 @@ describe("student games & checkout integration", () => {
     const rewrites = Object.fromEntries(vercel.rewrites.map((r) => [r.source, r.destination]));
     const p = await loadGamesPage({ mode: "free" });
     const hrefs = [...p.doc.querySelectorAll("[data-game-card] a.primary-button")].map((a) => a.getAttribute("href"));
-    assert.equal(hrefs.length, FOUR.length);
+    assert.equal(hrefs.length, 4);
     for (const href of hrefs) {
       const target = href.startsWith("/games/") ? rewrites[href] : href;
       assert.ok(target, `no rewrite for ${href}`);
