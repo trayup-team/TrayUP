@@ -234,6 +234,15 @@ def submit_upi_claim(order_id, student_id, raw_utr=None, payment_app=None):
     return order
 
 
+def submit_upi_payment_claim(order_id, student_id, utr_number=None, payment_app=None):
+    return submit_upi_claim(
+        order_id,
+        student_id,
+        raw_utr=utr_number,
+        payment_app=payment_app,
+    )
+
+
 def confirm_upi_payment(order_id, staff_id, notes=""):
     order = Order.query.filter_by(id=order_id).with_for_update().first()
     if order is None:
