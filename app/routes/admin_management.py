@@ -4,7 +4,11 @@ Every route requires an administrator. Kitchen staff cannot reach any of these.
 """
 
 from flask import Blueprint, jsonify, request
+<<<<<<< HEAD
 from flask_login import login_required
+=======
+from flask_login import current_user, login_required
+>>>>>>> 2113144 (Upgraded code)
 
 from app.models.menu_category import MenuCategory
 from app.models.user import UserRole
@@ -20,6 +24,15 @@ from app.services.category_service import (
 )
 from app.services.errors import OrderError, ServiceValidationError
 from app.extensions import db
+<<<<<<< HEAD
+=======
+from app.services.user_block_service import (
+    block_user,
+    list_students,
+    serialize_student_moderation,
+    unban_user,
+)
+>>>>>>> 2113144 (Upgraded code)
 
 admin_management_bp = Blueprint("admin_management", __name__, url_prefix="/api/admin")
 
@@ -127,3 +140,48 @@ def canteen_settings_update():
     return jsonify(**settings, settings=settings), 200
 
 
+<<<<<<< HEAD
+=======
+# ---------- Student moderation (block & admin-only unban) ----------
+
+@admin_management_bp.get("/students")
+@login_required
+@roles_required(UserRole.ADMIN)
+def admin_list_students():
+    search = request.args.get("search", "")
+    blocked_only = str(request.args.get("blocked", "")).strip().lower() in {"1", "true", "yes"}
+    students = list_students(search=search, blocked_only=blocked_only)
+    return jsonify(success=True, students=students, data={"students": students}), 200
+
+
+@admin_management_bp.post("/users/<int:user_id>/block")
+@login_required
+@roles_required(UserRole.ADMIN)
+def admin_block_user(user_id):
+    data = request.get_json(silent=True)
+    if data is None:
+        data = {}
+    if not isinstance(data, dict):
+        return _invalid_json()
+    reason = data.get("reason", "Blocked by administrator")
+    if not isinstance(reason, str):
+        return error_response("INVALID_REASON", "Reason must be text.", 400)
+    try:
+        user = block_user(user_id, actor_id=current_user.id, reason=reason)
+    except OrderError as exc:
+        return _order_error(exc)
+    serialized = serialize_student_moderation(user)
+    return jsonify(success=True, message="User blocked", user=serialized, data={"user": serialized}), 200
+
+
+@admin_management_bp.post("/users/<int:user_id>/unban")
+@login_required
+@roles_required(UserRole.ADMIN)
+def admin_unban_user(user_id):
+    try:
+        user = unban_user(user_id, admin_id=current_user.id)
+    except OrderError as exc:
+        return _order_error(exc)
+    serialized = serialize_student_moderation(user)
+    return jsonify(success=True, message="User unbanned", user=serialized, data={"user": serialized}), 200
+>>>>>>> 2113144 (Upgraded code)

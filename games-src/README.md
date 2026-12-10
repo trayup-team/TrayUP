@@ -1,6 +1,10 @@
 # Game source projects
 
 - `godot/hopy`: Hopy, a Godot 4.7 project. Its web build is served at `/student/games/godot/hopy/`.
+<<<<<<< HEAD
+=======
+- `godot/snake`: Snake, a Godot 4.7 project. Its web build is served at `/student/games/godot/snake/`. A Web export preset was added here (`export_presets.cfg`) because the upload had none.
+>>>>>>> 2113144 (Upgraded code)
 
 ## Rebuilding the web builds
 

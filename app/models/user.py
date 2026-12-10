@@ -30,6 +30,20 @@ class User(UserMixin, db.Model):
     # Overrides UserMixin.is_active. load_user() rejects inactive users.
     is_active = db.Column(db.Boolean, nullable=False, default=True)
 
+<<<<<<< HEAD
+=======
+    # User blocking and payment rejection tracking.
+    is_blocked = db.Column(db.Boolean, nullable=False, default=False, server_default=sql_false())
+    blocked_at = db.Column(db.DateTime(timezone=True), nullable=True)
+    blocked_reason = db.Column(db.String(255), nullable=True)
+    blocked_by_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    payment_rejection_count = db.Column(db.Integer, nullable=False, default=0, server_default="0")
+    mobile_verified = db.Column(db.Boolean, nullable=False, default=False, server_default=sql_false())
+    email_verified = db.Column(db.Boolean, nullable=False, default=False, server_default=sql_false())
+    auth_provider = db.Column(db.String(32), nullable=False, default="email", server_default="email")
+    google_sub = db.Column(db.String(64), unique=True, nullable=True, index=True)
+
+>>>>>>> 2113144 (Upgraded code)
     created_at = db.Column(db.DateTime(timezone=True), nullable=False, default=utcnow)
     password_changed_at = db.Column(db.DateTime(timezone=True), nullable=True)
 

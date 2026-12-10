@@ -124,6 +124,7 @@ const SAMPLE_WALLETS = [
 ];
 
 describe("student games & checkout integration", () => {
+<<<<<<< HEAD
   const FOUR = ["chrome_dino", "flappy_bird", "snake", "hopy"];
 
   test("Free Play hub lists the four arcade games and makes zero API calls on load", async () => {
@@ -131,6 +132,15 @@ describe("student games & checkout integration", () => {
     assert.equal(p.calls.length, 0);
     const keys = [...p.doc.querySelectorAll("[data-game-card]")].map((el) => el.dataset.gameCard);
     assert.deepEqual(keys, FOUR);
+=======
+  const FIVE = ["chrome_dino", "flappy_bird", "snake", "hopy", "godot_snake"];
+
+  test("Free Play hub lists the five arcade games and makes zero API calls on load", async () => {
+    const p = await loadGamesPage({ mode: "free" });
+    assert.equal(p.calls.length, 0);
+    const keys = [...p.doc.querySelectorAll("[data-game-card]")].map((el) => el.dataset.gameCard);
+    assert.deepEqual(keys, FIVE);
+>>>>>>> 2113144 (Upgraded code)
     assert.match(p.doc.getElementById("game-mode-badge").textContent, /Free Play mode/);
     assert.equal(p.doc.getElementById("wallet-history-section").hidden, true);
     assert.equal(p.doc.querySelector("[data-start-game]"), null);
@@ -142,7 +152,11 @@ describe("student games & checkout integration", () => {
     const rewrites = Object.fromEntries(vercel.rewrites.map((r) => [r.source, r.destination]));
     const p = await loadGamesPage({ mode: "free" });
     const hrefs = [...p.doc.querySelectorAll("[data-game-card] a.primary-button")].map((a) => a.getAttribute("href"));
+<<<<<<< HEAD
     assert.equal(hrefs.length, FOUR.length);
+=======
+    assert.equal(hrefs.length, 5);
+>>>>>>> 2113144 (Upgraded code)
     for (const href of hrefs) {
       const target = href.startsWith("/games/") ? rewrites[href] : href;
       assert.ok(target, `no rewrite for ${href}`);

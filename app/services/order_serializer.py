@@ -145,7 +145,19 @@ def serialize_order(order, raw_token=None, include_qr_svg=False):
 def serialize_order_for_admin(order, student):
     data = serialize_order(order)
     data["student"] = (
+<<<<<<< HEAD
         {"id": student.id, "name": student.name, "email": student.email}
+=======
+        {
+            "id": student.id,
+            "name": student.name,
+            "email": student.email,
+            "mobile_number": student.mobile_number,
+            "is_blocked": bool(getattr(student, "is_blocked", False)),
+            "blocked_reason": getattr(student, "blocked_reason", None),
+            "payment_rejection_count": int(getattr(student, "payment_rejection_count", 0) or 0),
+        }
+>>>>>>> 2113144 (Upgraded code)
         if student is not None
         else None
     )

@@ -19,6 +19,15 @@ from app.services.order_service import payment_window_closed
 from app.services.time_utils import utcnow
 from app.models.order import Order, OrderStatus, PaymentStatus
 from app.services.upi_payment_service import confirm_upi_payment, reject_upi_payment
+<<<<<<< HEAD
+=======
+from app.models.user import User
+from app.services.user_block_service import (
+    block_user,
+    list_students,
+    serialize_student_moderation,
+)
+>>>>>>> 2113144 (Upgraded code)
 
 kitchen_bp = Blueprint("kitchen", __name__, url_prefix="/api/kitchen")
 
@@ -147,7 +156,20 @@ def pending_payment_confirmations():
     ]
     orders = awaiting + pending_active
     return success_response("Pending payment confirmations", {
+<<<<<<< HEAD
         "orders": [serialize_order(order) for order in orders],
+=======
+        "orders": [
+            {
+                **serialize_order(order),
+                "student_id": order.student_id,
+                "student_mobile": (stu := db.session.get(User, order.student_id)).mobile_number if stu else None,
+                "student_is_blocked": bool(getattr(stu, "is_blocked", False)) if stu else False,
+                "student_payment_rejection_count": int(getattr(stu, "payment_rejection_count", 0) or 0) if stu else 0,
+            }
+            for order in orders
+        ],
+>>>>>>> 2113144 (Upgraded code)
     })
 
 
@@ -184,7 +206,20 @@ def reject_payment(order_id):
         )
     except OrderError as exc:
         return _order_error(exc)
+<<<<<<< HEAD
     return success_response("Payment rejected", serialize_order(order))
+=======
+    data = serialize_order(order)
+    meta = getattr(order, "_rejection_meta", None) or {}
+    data["payment_rejection_count"] = meta.get("payment_rejection_count", 0)
+    data["auto_blocked"] = bool(meta.get("auto_blocked", False))
+    msg = (
+        "Payment rejected. Student was automatically blocked after exceeding 4 rejected payments."
+        if data["auto_blocked"]
+        else "Payment rejected"
+    )
+    return success_response(msg, data)
+>>>>>>> 2113144 (Upgraded code)
 
 
 @kitchen_bp.post("/orders/<int:order_id>/cancel")
@@ -213,3 +248,35 @@ def cancel_preparing_order_route(order_id):
     data = serialize_order(order)
     data["refund_required"] = refund_required
     return success_response("Order cancelled", data)
+<<<<<<< HEAD
+=======
+
+
+@kitchen_bp.get("/students")
+@login_required
+@roles_required(*KITCHEN_ACCESS)
+def list_students_for_kitchen():
+    search = request.args.get("search", "")
+    blocked_only = str(request.args.get("blocked", "")).strip().lower() in {"1", "true", "yes"}
+    students = list_students(search=search, blocked_only=blocked_only)
+    return success_response("Students retrieved", {"students": students})
+
+
+@kitchen_bp.post("/users/<int:user_id>/block")
+@login_required
+@roles_required(*KITCHEN_ACCESS)
+def kitchen_block_user(user_id):
+    payload = request.get_json(silent=True)
+    if payload is None:
+        payload = {}
+    if not isinstance(payload, dict):
+        return error_response("INVALID_JSON", "Request body must be a JSON object.", 400)
+    reason = payload.get("reason", "Blocked by kitchen staff")
+    if not isinstance(reason, str):
+        return error_response("INVALID_REASON", "Reason must be text.", 400)
+    try:
+        user = block_user(user_id, actor_id=current_user.id, reason=reason)
+    except OrderError as exc:
+        return _order_error(exc)
+    return success_response("User blocked", {"user": serialize_student_moderation(user)})
+>>>>>>> 2113144 (Upgraded code)

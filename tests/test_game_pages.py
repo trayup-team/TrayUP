@@ -144,5 +144,9 @@ def test_frontend_entry_files_are_not_duplicated_at_repo_root():
         assert not (ROOT / name).exists(), name
         assert (FRONTEND / name).is_file(), name
 
+<<<<<<< HEAD
     for name in ("api.js", "checkout.html", "checkout.js", "checkout_trayup.html", "redesign.css", "famapp-payee-qr.png", "IMAGES.md"):
+=======
+    for name in ("api.js", "checkout.html", "checkout.js", "redesign.css", "famapp-payee-qr.png", "IMAGES.md"):
+>>>>>>> 2113144 (Upgraded code)
         assert not (ROOT / name).exists(), name

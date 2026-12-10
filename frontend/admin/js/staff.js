@@ -5,6 +5,12 @@
 
   const content = document.querySelector(".admin-content");
   let staff = [];
+<<<<<<< HEAD
+=======
+  let students = [];
+  let studentSearch = "";
+  let blockedOnly = false;
+>>>>>>> 2113144 (Upgraded code)
   let me = null;
   let addOpen = false;
   let passwordFor = null;   // id of the row showing the "set password" form
@@ -183,12 +189,90 @@
     bodyTable.append(thead, body);
     table.appendChild(bodyTable);
 
+<<<<<<< HEAD
+=======
+    const studentHeader = el("div", undefined, undefined);
+    studentHeader.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:32px";
+    const controls = el("div", undefined, undefined);
+    controls.style.cssText = "display:flex;gap:10px;align-items:center;flex-wrap:wrap";
+    const searchInput = el("input");
+    searchInput.id = "admin-student-search";
+    searchInput.type = "search";
+    searchInput.placeholder = "Search student name or +91 mobile…";
+    searchInput.value = studentSearch;
+    searchInput.style.cssText = "padding:8px 10px;border-radius:8px;min-width:220px";
+    const filterBtn = el("button", blockedOnly ? "Showing: Blocked only" : "Filter: Blocked only", "btn btn-secondary");
+    filterBtn.type = "button";
+    filterBtn.id = "toggle-blocked-only";
+    controls.append(searchInput, filterBtn);
+    studentHeader.append(el("h2", "Student accounts & blocked users", "admin-title"), controls);
+
+    const sBody = el("tbody", undefined, undefined);
+    const filteredStudents = students.filter((u) => {
+      if (blockedOnly && !u.is_blocked) return false;
+      if (!studentSearch.trim()) return true;
+      const q = studentSearch.trim().toLowerCase();
+      return String(u.name || "").toLowerCase().includes(q)
+        || String(u.mobile_number || "").toLowerCase().includes(q)
+        || String(u.email || "").toLowerCase().includes(q);
+    });
+    if (!filteredStudents.length) {
+      const tr = el("tr");
+      const td = el("td", blockedOnly ? "No blocked students." : "No matching students.", "ui-muted");
+      td.colSpan = 5;
+      tr.appendChild(td);
+      sBody.appendChild(tr);
+    } else {
+      filteredStudents.forEach((u) => {
+        const tr = el("tr");
+        const nameCell = el("td");
+        nameCell.appendChild(el("strong", u.name));
+        const mobCell = el("td", u.mobile_number || "—");
+        const rejCell = el("td", `${Number(u.payment_rejection_count || 0)} / 4`);
+        const statusCell = el("td");
+        statusCell.appendChild(el("span", u.is_blocked ? "Blocked" : "Active", u.is_blocked ? "status danger" : "status"));
+        if (u.blocked_reason) {
+          const rNote = el("div", u.blocked_reason, "ui-muted");
+          rNote.style.fontSize = "12px";
+          statusCell.appendChild(rNote);
+        }
+        const actCell = el("td");
+        if (u.is_blocked) {
+          actCell.appendChild(actionButton("Unban user", { unbanStudent: String(u.id), studentName: u.name }, false));
+        } else {
+          const b = actionButton("Block user", { blockStudent: String(u.id), studentName: u.name }, false);
+          b.style.color = "#d93025";
+          actCell.appendChild(b);
+        }
+        tr.append(nameCell, mobCell, rejCell, statusCell, actCell);
+        sBody.appendChild(tr);
+      });
+    }
+
+    const sTableWrap = el("div", undefined, "card table-card");
+    sTableWrap.style.marginTop = "14px";
+    const sThead = el("thead");
+    const sHeadRow = el("tr");
+    ["Student", "Indian Mobile", "Payment Rejections", "Status", "Actions"].forEach((label) => sHeadRow.appendChild(el("th", label)));
+    sThead.appendChild(sHeadRow);
+    const sTable = el("table", undefined, "data-table");
+    sTable.append(sThead, sBody);
+    sTableWrap.appendChild(sTable);
+
+>>>>>>> 2113144 (Upgraded code)
     content.replaceChildren(
       header,
       el("p", "Kitchen staff can handle orders and collections. Administrators can also manage the menu, staff and reports. Administrators must set up two-factor sign-in before they can open admin pages.", "ui-muted"),
       ...(notice ? [notice] : []),
       ...(addOpen ? [addForm()] : []),
+<<<<<<< HEAD
       table
+=======
+      table,
+      studentHeader,
+      el("p", "Students whose payments are rejected more than 4 times are automatically blocked and their mobile number is blacklisted. Only an administrator can unban them.", "ui-muted"),
+      sTableWrap
+>>>>>>> 2113144 (Upgraded code)
     );
   }
 
@@ -200,8 +284,18 @@
   }
 
   async function reload() {
+<<<<<<< HEAD
     const [list, who] = await Promise.all([trayApi.get("/admin/staff"), trayAuth.currentUser()]);
     staff = list.staff || list.data?.staff || [];
+=======
+    const [list, stuList, who] = await Promise.all([
+      trayApi.get("/admin/staff"),
+      trayApi.get("/admin/students").catch(() => ({ students: [] })),
+      trayAuth.currentUser()
+    ]);
+    staff = list.staff || list.data?.staff || [];
+    students = stuList.students || stuList.data?.students || [];
+>>>>>>> 2113144 (Upgraded code)
     me = who.data || null;
     render();
   }
@@ -261,6 +355,36 @@
     } else if (cancelPassword) {
       passwordFor = null;
       render();
+<<<<<<< HEAD
+=======
+    } else if (event.target.closest("#toggle-blocked-only")) {
+      blockedOnly = !blockedOnly;
+      render();
+    } else if (event.target.closest("[data-block-student]")) {
+      const btn = event.target.closest("[data-block-student]");
+      const uid = Number(btn.dataset.blockStudent);
+      const uname = btn.dataset.studentName || "this student";
+      const reason = window.prompt(`Block ${uname} and blacklist their mobile number? Reason:`, "Repeated rejected payments");
+      if (reason === null) return;
+      run(() => trayApi.post(`/admin/users/${uid}/block`, { reason: reason.trim() || "Blocked by administrator" }),
+        `${uname} has been blocked and their phone number blacklisted.`);
+    } else if (event.target.closest("[data-unban-student]")) {
+      const btn = event.target.closest("[data-unban-student]");
+      const uid = Number(btn.dataset.unbanStudent);
+      const uname = btn.dataset.studentName || "this student";
+      if (!window.confirm(`Unban ${uname}, clear their phone blacklist, and reset their payment rejection count?`)) return;
+      run(() => trayApi.post(`/admin/users/${uid}/unban`, {}),
+        `${uname} has been unbanned and their phone number is allowed again.`);
+    }
+  });
+
+  content.addEventListener("input", (event) => {
+    if (event.target.id === "admin-student-search") {
+      studentSearch = event.target.value;
+      render();
+      const inp = document.getElementById("admin-student-search");
+      if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+>>>>>>> 2113144 (Upgraded code)
     }
   });
 

@@ -142,6 +142,21 @@ class Config:
     MAIL_FROM = os.getenv("MAIL_FROM", "")
     MAIL_USE_TLS = os.getenv("MAIL_USE_TLS", "true").lower() == "true"
 
+<<<<<<< HEAD
+=======
+    # Free SMTP credentials (e.g. Gmail App Password) for registration OTP & recovery emails.
+    SMTP_EMAIL = os.getenv("SMTP_EMAIL", "")
+    SMTP_APP_PASSWORD = os.getenv("SMTP_APP_PASSWORD", "")
+    SMTP_HOST = os.getenv("SMTP_HOST", "")
+    SMTP_PORT = _positive_int_env("SMTP_PORT", 587)
+    SMTP_USE_TLS = os.getenv("SMTP_USE_TLS", "true").lower() == "true"
+
+    # Free Google OAuth 2.0 / OpenID Connect (Continue with Google).
+    GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "")
+    GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET", "")
+    GOOGLE_REDIRECT_URI = os.getenv("GOOGLE_REDIRECT_URI", "")
+
+>>>>>>> 2113144 (Upgraded code)
     _raw_database_url = os.getenv("DATABASE_URL", "sqlite:///canteen.db")
     SQLALCHEMY_DATABASE_URI = normalize_database_url(_raw_database_url, is_production=False)
     SQLALCHEMY_ENGINE_OPTIONS = build_engine_options(SQLALCHEMY_DATABASE_URI, is_production=False)

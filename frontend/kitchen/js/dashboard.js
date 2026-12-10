@@ -224,11 +224,26 @@
           const amount = (Number(order.total_paise || 0) / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 });
           const utr = order.utr_number ? ` · UTR: <code>${esc(order.utr_number)}</code>` : "";
           const canteenInfo = order.canteen_name ? ` · ${esc(order.canteen_name)}` : "";
+<<<<<<< HEAD
           return `<div class="order-ticket" data-pending-order="${safeId}" style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">` +
             `<div><strong>${esc(order.order_number || safeId)}</strong> · ₹${amount}${canteenInfo}` +
             (order.customer_name ? ` · ${esc(order.customer_name)}` : "") + utr + `</div>` +
             `<div style="display:flex;gap:8px"><button class="btn btn-primary" type="button" data-confirm-payment="${safeId}">Confirm payment</button>` +
             `<button class="btn btn-secondary" type="button" data-reject-payment="${safeId}">Reject</button></div></div>`;
+=======
+          const rejCount = Number(order.student_payment_rejection_count || 0);
+          const rejBadge = rejCount > 0 ? ` · <strong style="color:#d93025">Rejections: ${rejCount}/4</strong>` : "";
+          const studentId = Number(order.student_id);
+          const blockBtn = Number.isInteger(studentId) && studentId > 0 && !order.student_is_blocked
+            ? `<button class="btn btn-secondary" type="button" style="color:#d93025;border-color:#d93025" data-block-student="${studentId}" data-student-name="${esc(order.customer_name || "Student")}">Block user</button>`
+            : "";
+          return `<div class="order-ticket" data-pending-order="${safeId}" style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">` +
+            `<div><strong>${esc(order.order_number || safeId)}</strong> · ₹${amount}${canteenInfo}` +
+            (order.customer_name ? ` · ${esc(order.customer_name)}` : "") +
+            (order.student_mobile ? ` (${esc(order.student_mobile)})` : "") + utr + rejBadge + `</div>` +
+            `<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary" type="button" data-confirm-payment="${safeId}">Confirm payment</button>` +
+            `<button class="btn btn-secondary" type="button" data-reject-payment="${safeId}">Reject</button>${blockBtn}</div></div>`;
+>>>>>>> 2113144 (Upgraded code)
         }).join("") + `</div>`;
     } catch (_) {}
   }
@@ -253,13 +268,43 @@
       if (reason === null) return;
       rejectBtn.disabled = true;
       try {
+<<<<<<< HEAD
         await trayApi.post(`/kitchen/orders/${id}/reject-payment`, { reason: reason.trim() || "Payment not received" });
         trayNotify("UPI payment rejected.");
         await Promise.all([load(), loadPendingConfirmations()]);
+=======
+        const res = await trayApi.post(`/kitchen/orders/${id}/reject-payment`, { reason: reason.trim() || "Payment not received" });
+        const autoBlocked = Boolean(res?.data?.auto_blocked);
+        const count = Number(res?.data?.payment_rejection_count || 0);
+        trayNotify(
+          autoBlocked
+            ? `UPI payment rejected (${count} total). User was automatically blocked and their number blacklisted.`
+            : `UPI payment rejected (${count}/4 rejections).`
+        );
+        await Promise.all([load(), loadPendingConfirmations(), loadStudents()]);
+>>>>>>> 2113144 (Upgraded code)
       } catch (error) {
         rejectBtn.disabled = false;
         trayNotify(errorMessage(error));
       }
+<<<<<<< HEAD
+=======
+    } else if (event.target.closest("[data-block-student]")) {
+      const btn = event.target.closest("[data-block-student]");
+      const uid = Number(btn.dataset.blockStudent);
+      const uname = btn.dataset.studentName || "this student";
+      const reason = window.prompt(`Block ${uname} and blacklist their mobile number? Reason:`, "Repeated fake/rejected UPI payments");
+      if (reason === null) return;
+      btn.disabled = true;
+      try {
+        await trayApi.post(`/kitchen/users/${uid}/block`, { reason: reason.trim() || "Blocked by kitchen staff" });
+        trayNotify(`${uname} has been blocked. Only an Admin can unban them.`);
+        await Promise.all([loadPendingConfirmations(), loadStudents()]);
+      } catch (error) {
+        btn.disabled = false;
+        trayNotify(errorMessage(error));
+      }
+>>>>>>> 2113144 (Upgraded code)
     }
   });
 
@@ -286,8 +331,83 @@
       if (staffNameEl && res?.data?.name) staffNameEl.textContent = res.data.name;
     }).catch(() => {});
   }
+<<<<<<< HEAD
   load();
   loadPendingConfirmations();
+=======
+  const studentsSection = document.getElementById("kitchen-students");
+  let studentSearchTerm = "";
+  let studentRows = [];
+
+  function renderStudentsPanel() {
+    if (demoMode || !studentsSection) return;
+    const rowsHtml = studentRows.length
+      ? studentRows.map((u) => {
+          const rej = Number(u.payment_rejection_count || 0);
+          const statusBadge = u.is_blocked
+            ? `<span class="status danger">Blocked</span>`
+            : `<span class="status">Active</span>`;
+          const actionHtml = u.is_blocked
+            ? `<span style="font-size:12px;opacity:.75">Only Admin can unban</span>`
+            : `<button class="btn btn-secondary" type="button" style="color:#d93025;border-color:#d93025" data-kitchen-block-user="${u.id}" data-student-name="${esc(u.name)}">Block user</button>`;
+          return `<tr><td><strong>${esc(u.name)}</strong></td><td>${esc(u.mobile_number || "—")}</td>` +
+            `<td>${rej} / 4</td><td>${statusBadge}${u.blocked_reason ? `<div style="font-size:11px;opacity:.75">${esc(u.blocked_reason)}</div>` : ""}</td>` +
+            `<td>${actionHtml}</td></tr>`;
+        }).join("")
+      : `<tr><td colspan="5">No matching students.</td></tr>`;
+
+    studentsSection.innerHTML =
+      `<div class="card" style="padding:16px">` +
+      `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px">` +
+      `<div><h2 style="margin:0">Student Payment Moderation</h2>` +
+      `<p style="margin:4px 0 0;font-size:12px;opacity:.8">Users are auto-blocked after more than 4 rejected payments. Kitchen can block users; only Admin can unban.</p></div>` +
+      `<input id="kitchen-student-search" type="search" value="${esc(studentSearchTerm)}" placeholder="Search name or mobile…" style="padding:8px 10px;border-radius:8px;min-width:210px">` +
+      `</div>` +
+      `<div style="overflow-x:auto"><table class="data-table"><thead><tr><th>Student</th><th>Mobile</th><th>Payment Rejections</th><th>Status</th><th>Action</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>` +
+      `</div>`;
+  }
+
+  async function loadStudents() {
+    if (demoMode || !studentsSection) return;
+    try {
+      const q = studentSearchTerm.trim() ? `?search=${encodeURIComponent(studentSearchTerm.trim())}` : "";
+      const res = await trayApi.get(`/kitchen/students${q}`);
+      studentRows = Array.isArray(res?.data?.students) ? res.data.students : [];
+      renderStudentsPanel();
+    } catch (_) {}
+  }
+
+  let studentSearchTimer = null;
+  studentsSection?.addEventListener("input", (event) => {
+    if (event.target.id === "kitchen-student-search") {
+      studentSearchTerm = event.target.value;
+      clearTimeout(studentSearchTimer);
+      studentSearchTimer = setTimeout(loadStudents, 250);
+    }
+  });
+
+  studentsSection?.addEventListener("click", async (event) => {
+    const btn = event.target.closest("[data-kitchen-block-user]");
+    if (!btn) return;
+    const uid = Number(btn.dataset.kitchenBlockUser);
+    const uname = btn.dataset.studentName || "this student";
+    const reason = window.prompt(`Block ${uname} and blacklist their mobile number? Reason:`, "Repeated rejected payments");
+    if (reason === null) return;
+    btn.disabled = true;
+    try {
+      await trayApi.post(`/kitchen/users/${uid}/block`, { reason: reason.trim() || "Blocked by kitchen staff" });
+      trayNotify(`${uname} has been blocked. Only an Admin can unban them.`);
+      await Promise.all([loadPendingConfirmations(), loadStudents()]);
+    } catch (error) {
+      btn.disabled = false;
+      trayNotify(errorMessage(error));
+    }
+  });
+
+  load();
+  loadPendingConfirmations();
+  loadStudents();
+>>>>>>> 2113144 (Upgraded code)
   if (!demoMode) {
     const poll = setInterval(() => { load(); loadPendingConfirmations(); }, 15000);
     window.addEventListener("pagehide", () => clearInterval(poll));

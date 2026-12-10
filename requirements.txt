@@ -14,3 +14,7 @@ psycopg[binary]>=3.2.0,<4
 redis>=5.0,<7
 qrcode>=7.4,<9
 requests>=2.32,<3
+<<<<<<< HEAD
+=======
+google-auth>=2.29,<3
+>>>>>>> 2113144 (Upgraded code)

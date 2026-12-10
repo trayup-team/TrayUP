@@ -251,6 +251,7 @@
     if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); toggle(); }
   });
 
+<<<<<<< HEAD
   // Login form (real backend)
   const mobile = $('#mobile'), pass = $('#password'), msg = $('#form-msg'), eye = $('#toggle-pass');
   let lbusy = false;
@@ -262,6 +263,41 @@
     lbusy = true; const b = e.submitter; if (b) b.disabled = true;
     try {
       const response = await trayAuth.loginWithMobile(id.value, pass.value);
+=======
+  // Login form (email or existing student mobile account + Continue with Google)
+  const loginId = $('#login-id'), pass = $('#password'), msg = $('#form-msg'), eye = $('#toggle-pass');
+  const nextPageParam = new URLSearchParams(window.location.search).get('next') || '';
+  const authErrorParam = new URLSearchParams(window.location.search).get('auth_error');
+  if (authErrorParam) {
+    msg.textContent = authErrorParam;
+    try {
+      const cleanUrl = new URL(window.location.href);
+      cleanUrl.searchParams.delete('auth_error');
+      history.replaceState(null, '', cleanUrl.pathname + cleanUrl.search);
+    } catch (_) {}
+  }
+
+  function startGoogleSignIn() {
+    if (!window.trayAuth || !trayAuth.getGoogleStartUrl) return;
+    window.location.href = trayAuth.getGoogleStartUrl(nextPageParam);
+  }
+  ['google-login-btn', 'google-signup-btn'].forEach(btnId => {
+    const el = document.getElementById(btnId);
+    if (el) el.addEventListener('click', startGoogleSignIn);
+  });
+
+  let lbusy = false;
+  $('#f-login').addEventListener('submit', async e => {
+    e.preventDefault(); if (lbusy) return; msg.textContent = '';
+    const id = parseId(loginId.value);
+    if (!id) { msg.textContent = 'Enter a valid email address.'; loginId.focus(); return; }
+    if (pass.value.length < 8) { msg.textContent = 'Use at least 8 characters for your password.'; pass.focus(); return; }
+    lbusy = true; const b = e.submitter; if (b) b.disabled = true;
+    try {
+      const response = id.type === 'email'
+        ? await trayAuth.login(id.value, pass.value)
+        : await trayAuth.loginWithMobile(id.value, pass.value);
+>>>>>>> 2113144 (Upgraded code)
       if (String(response?.data?.role || '').toUpperCase() !== 'STUDENT') {
         await trayAuth.logout();
         msg.textContent = 'This is a staff account. Use the staff sign-in page.';
@@ -271,13 +307,22 @@
         trayStorage.set('trayup-user', response.data);
         trayStorage.set('trayup-student-profile', {
           name: response.data.name,
+<<<<<<< HEAD
           phone: response.data.mobile_number || id.value
+=======
+          email: response.data.email || '',
+          phone: response.data.mobile_number || ''
+>>>>>>> 2113144 (Upgraded code)
         });
       }
       msg.textContent = 'Signed in as ' + response.data.name + '.';
       pass.value = '';
       const returnPages = { 'checkout.html': './checkout.html', 'cart.html': './cart.html' };
+<<<<<<< HEAD
       window.location.href = returnPages[new URLSearchParams(window.location.search).get('next')] || '../index.html';
+=======
+      window.location.href = returnPages[nextPageParam] || '../index.html';
+>>>>>>> 2113144 (Upgraded code)
     } catch (error) {
       msg.textContent = error.status === 429 ? 'Too many attempts. Wait a few minutes and try again.' : (error.message || 'Unable to log in');
     } finally {
@@ -344,18 +389,32 @@
   $('#r-pw').addEventListener('input', e => { const p = e.target.value; let s = 0;
     if (p.length >= 8) s++; if (p.length >= 12) s++; if (/[a-z]/.test(p) && /[A-Z]/.test(p)) s++; if (/\d/.test(p)) s++; if (/[^\w\s]/.test(p)) s++;
     const b = $('#bar'); b.style.width = (p ? Math.max(15, s * 20) : 0) + '%'; b.style.background = s < 3 ? '#f08a6c' : s < 4 ? '#e8b77a' : '#9fd8a8'; });
+<<<<<<< HEAD
   $('#r-mobile').addEventListener('input', e => { const v = e.target.value.trim(); if (!v) return setH('mobile', '');
     setH('mobile', parseMobile(v) ? 'Mobile number looks valid.' : '', parseMobile(v) ? 'ok' : ''); });
+=======
+  $('#r-email').addEventListener('input', e => { const v = e.target.value.trim(); if (!v) return setH('email', 'We’ll send a 6-digit verification OTP to your email.');
+    setH('email', CONTACT_EMAIL.test(v) ? 'Email address looks valid.' : '', CONTACT_EMAIL.test(v) ? 'ok' : ''); });
+>>>>>>> 2113144 (Upgraded code)
   [['r-terms', 'c-terms'], ['r-priv', 'c-priv']].forEach(([i, c]) => $('#' + i).addEventListener('change', () => $('#' + c).classList.remove('bad')));
 
   function validate() {
     let ok = true, first = null; const fail = (el, k, t) => { setH(k, t, 'e'); bad(el, true); ok = false; first = first || el; };
+<<<<<<< HEAD
     const n = $('#r-name'), mobile = $('#r-mobile'), p = $('#r-pw'), p2 = $('#r-pw2');
     [n, mobile, p, p2].forEach(x => bad(x, false)); setH('name', ''); setH('mobile', ''); setH('pw2', '');
     const nm = n.value.trim().replace(/\s+/g, ' ');
     if (!nm) fail(n, 'name', 'Please tell us your name.'); else if (nm.length < 2 || nm.length > 80 || /[<>{}\d]/.test(nm)) fail(n, 'name', 'Please enter your real name (letters only).');
     const mobileValue = parseMobile(mobile.value);
     if (!mobile.value.trim()) fail(mobile, 'mobile', 'Enter your mobile number.'); else if (!mobileValue) fail(mobile, 'mobile', 'Enter a valid mobile number.');
+=======
+    const n = $('#r-name'), emailEl = $('#r-email'), p = $('#r-pw'), p2 = $('#r-pw2');
+    [n, emailEl, p, p2].forEach(x => bad(x, false)); setH('name', ''); setH('email', ''); setH('pw2', '');
+    const nm = n.value.trim().replace(/\s+/g, ' ');
+    if (!nm) fail(n, 'name', 'Please tell us your name.'); else if (nm.length < 2 || nm.length > 80 || /[<>{}\d]/.test(nm)) fail(n, 'name', 'Please enter your real name (letters only).');
+    const em = emailEl.value.trim().toLowerCase();
+    if (!em) fail(emailEl, 'email', 'Enter your personal email address.'); else if (!CONTACT_EMAIL.test(em)) fail(emailEl, 'email', 'Enter a valid email address (e.g. you@gmail.com).');
+>>>>>>> 2113144 (Upgraded code)
     if (p.value.length < 8 || !/[A-Za-z]/.test(p.value) || !/\d/.test(p.value)) fail(p, 'pw', 'Use 8+ characters with at least one letter and one number.'); else setH('pw', 'Looks good.', 'ok');
     if (!p2.value) fail(p2, 'pw2', 'Please confirm your password.'); else if (p2.value !== p.value) fail(p2, 'pw2', 'Passwords don’t match yet.');
     let consent = true; [['r-terms', 'c-terms'], ['r-priv', 'c-priv']].forEach(([a, c]) => { const b = !$('#' + a).checked; $('#' + c).classList.toggle('bad', b); if (b) { consent = false; ok = false; } });
@@ -363,7 +422,11 @@
     if (!ok) { m.textContent = first ? 'Please fix the highlighted fields.' : 'Please accept the Terms and Privacy Policy to continue.';
       if (first && !consent) m.textContent += ' Both consent boxes are required.';
       const f = $('#f-reg'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); first && first.focus(); } else m.textContent = '';
+<<<<<<< HEAD
     return ok ? { name: nm, mobile: mobileValue.value, password: p.value } : null;
+=======
+    return ok ? { name: nm, email: em, password: p.value } : null;
+>>>>>>> 2113144 (Upgraded code)
   }
 
   let cur = null, busy = false, flow = 'register', resetTok = null, tm;
@@ -376,6 +439,7 @@
   const submitting = (form, fn) => E(form).addEventListener('submit', async e => { e.preventDefault(); if (busy) return;
     const b = E(form).querySelector('.btn-primary'); await fn(b, v => { busy = true; load(b, true); return () => { busy = false; load(b, false); }; }); });
 
+<<<<<<< HEAD
   // Register
   E('f-reg').addEventListener('submit', async e => { e.preventDefault(); if (busy) return; const v = validate(); if (!v) return;
     busy = true; load(E('r-go'), true);
@@ -385,6 +449,19 @@
       window.location.href = returnPages[new URLSearchParams(window.location.search).get('next')] || '../index.html';
     } catch (error) {
       E('r-msg').textContent = error.status === 429 ? 'Too many registration attempts. Please try again later.' : (error.message || 'Could not create the account.');
+=======
+
+
+  // Register (Step 1: validate personal email + send 6-digit email OTP)
+  E('f-reg').addEventListener('submit', async e => { e.preventDefault(); if (busy) return; const v = validate(); if (!v) return;
+    busy = true; load(E('r-go'), true); E('r-msg').textContent = '';
+    try {
+      const resp = await trayApi.post('/auth/register/start', { name: v.name, email: v.email, password: v.password });
+      const data = resp?.data || {};
+      startVerify('register', { type: 'email', value: data.email || v.email }, data.resend_in_seconds || 60);
+    } catch (error) {
+      E('r-msg').textContent = error.status === 429 ? (error.message || 'Too many OTP requests. Please wait and try again.') : (error.message || 'Could not send verification email.');
+>>>>>>> 2113144 (Upgraded code)
     } finally {
       busy = false; load(E('r-go'), false);
     }
@@ -398,10 +475,19 @@
     if (r.error) { m.textContent = r.error; return; } startVerify('forgot', id); });
 
   // Shared OTP screen
+<<<<<<< HEAD
   const mask = c => c.value.replace(/(\+91)(\d{2})\d{5}(\d{3})/, '$1 $2•••••$3');
   function startVerify(f, id) { flow = f; cur = id;
     E('vsub').textContent = (f === 'forgot' ? 'If an account matches ' : 'We sent a 6-digit code to ') + mask(id) + (f === 'forgot' ? ', we’ve sent a 6-digit code.' : '.') + ' It expires in 5 minutes.';
     buildOtp(); goView('v-verify'); E('otp').children[0].focus(); cool(); }
+=======
+  const mask = c => c.type === 'email' ? c.value.replace(/(^[^@]{1,2})[^@]*(@.*$)/, '$1•••$2') : c.value.replace(/(\+91)(\d{2})\d{5}(\d{3})/, '$1 $2•••••$3');
+  function startVerify(f, id, cooldownSec = 60) { flow = f; cur = id;
+    const btnText = E('vbtn')?.querySelector('.t');
+    if (btnText) btnText.textContent = f === 'register' ? 'Complete registration' : 'Verify code';
+    E('vsub').textContent = (f === 'forgot' ? 'If an account matches ' : 'We sent a 6-digit OTP to ') + mask(id) + (f === 'forgot' ? ', we’ve sent a 6-digit code.' : '.') + ' It expires in 5 minutes.';
+    buildOtp(); goView('v-verify'); E('otp').children[0].focus(); cool(cooldownSec); }
+>>>>>>> 2113144 (Upgraded code)
   function buildOtp() { const o = E('otp'); o.innerHTML = ''; E('vmsg').textContent = '';
     for (let i = 0; i < 6; i++) { const x = document.createElement('input'); x.type = 'text'; x.inputMode = 'numeric'; x.maxLength = 1; x.autocomplete = i ? 'off' : 'one-time-code'; x.setAttribute('aria-label', 'Digit ' + (i + 1)); o.appendChild(x); }
     const ins = [...o.children];
@@ -410,6 +496,7 @@
       x.onpaste = e => { e.preventDefault(); const t = (e.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, 6); [...t].forEach((c, j) => ins[j].value = c); ins[Math.min(t.length, 5)].focus(); if (t.length === 6) submitOtp(); }; }); }
   async function submitOtp() { if (busy) return; const c = [...E('otp').children].map(x => x.value).join('');
     if (c.length < 6) { E('vmsg').textContent = 'Enter all 6 digits.'; return; }
+<<<<<<< HEAD
     busy = true; load(E('vbtn'), true); const r = await post('/api/' + flow + '/verify', { identifier: cur.value, otp: c }); busy = false; load(E('vbtn'), false);
     if (r.ok) { if (flow === 'register') { window.__reset(); done('Welcome.', 'Your account is verified and ready.'); } else { resetTok = r.resetToken; goView('v-newpw'); } return; }
     E('vmsg').textContent = r.error; [...E('otp').children].forEach(x => x.value = ''); E('otp').children[0].focus(); shake('otp'); }
@@ -419,6 +506,111 @@
     tm = setInterval(() => { n--; E('rs').textContent = n > 0 ? 'Resend in ' + n + 's.' : 'Didn’t get it?'; if (n <= 0) { clearInterval(tm); b.disabled = false; } }, 1000); }
   E('resend').addEventListener('click', async () => { const r = await post('/api/' + flow + '/resend', { identifier: cur.value });
     if (r.error) { E('vmsg').textContent = r.error; return; } buildOtp(); E('otp').children[0].focus(); E('vmsg').textContent = 'A new code has been sent.'; cool(); });
+=======
+    busy = true; load(E('vbtn'), true);
+    const endpoint = flow === 'register' ? '/api/auth/register/verify' : '/api/' + flow + '/verify';
+    const payload = flow === 'register' ? { email: cur.value, otp: c } : { identifier: cur.value, otp: c };
+    const r = await post(endpoint, payload);
+    busy = false; load(E('vbtn'), false);
+    if (r.ok) {
+      await playOtpConfirmation(r);
+      return;
+    }
+    E('vmsg').textContent = r.error;
+    [...E('otp').children].forEach(x => { x.classList.add('otp-err'); x.value = ''; });
+    setTimeout(() => [...E('otp').children].forEach(x => x.classList.remove('otp-err')), 460);
+    E('otp').children[0].focus(); shake('otp'); }
+
+  function playOtpChime() {
+    if (reducedMotion || !AudioContextClass) return;
+    try {
+      const ctx = flickerAudio || new AudioContextClass();
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      const now = ctx.currentTime;
+      [587.33, 880].forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+        gain.gain.setValueAtTime(0.0001, now + idx * 0.11);
+        gain.gain.linearRampToValueAtTime(0.08, now + idx * 0.11 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.11 + 0.34);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(now + idx * 0.11);
+        osc.stop(now + idx * 0.11 + 0.36);
+      });
+    } catch (_) {}
+  }
+
+  let otpRedirectTimer = null;
+  function playOtpConfirmation(r) {
+    return new Promise(resolve => {
+      const inputs = [...E('otp').children];
+      const vbtn = E('vbtn');
+      const vbtnText = vbtn?.querySelector('.t');
+      if (vbtn) vbtn.classList.add('verified');
+      if (vbtnText) vbtnText.textContent = 'Verified ✓';
+      inputs.forEach((inp, idx) => {
+        setTimeout(() => inp.classList.add('otp-hit'), reducedMotion ? 0 : idx * 45);
+      });
+      playOtpChime();
+
+      const finishDelay = reducedMotion ? 120 : 420;
+      setTimeout(() => {
+        if (vbtn) vbtn.classList.remove('verified');
+        if (flow === 'register') {
+          if (window.trayStorage && r.data) {
+            trayStorage.set('trayup-user', r.data);
+            trayStorage.set('trayup-student-profile', {
+              name: r.data.name,
+              email: r.data.email || cur.value,
+              phone: r.data.mobile_number || ''
+            });
+          }
+          const returnPages = { 'checkout.html': './checkout.html', 'cart.html': './cart.html' };
+          const dest = returnPages[new URLSearchParams(window.location.search).get('next')] || '../index.html';
+          const userName = (r.data && r.data.name) ? r.data.name.split(' ')[0] : '';
+          E('otp-ok-phone').textContent = (cur ? mask(cur) : 'Email') + ' · Verified';
+          E('otp-ok-title').textContent = userName ? ('Welcome, ' + userName + '!') : 'OTP Confirmed!';
+          E('otp-ok-sub').textContent = 'Your email address is verified. Opening the menu…';
+          const goBtn = E('otp-ok-go');
+          const proceed = () => {
+            clearTimeout(otpRedirectTimer);
+            window.location.href = dest;
+            resolve();
+          };
+          if (goBtn) goBtn.onclick = proceed;
+          goView('v-otp-ok');
+          otpRedirectTimer = setTimeout(proceed, reducedMotion ? 450 : 1950);
+        } else {
+          resetTok = r.resetToken;
+          E('otp-ok-phone').textContent = (cur ? mask(cur) : 'Account') + ' · Verified';
+          E('otp-ok-title').textContent = 'Code Confirmed!';
+          E('otp-ok-sub').textContent = 'Opening password reset…';
+          const goBtn = E('otp-ok-go');
+          const proceed = () => {
+            clearTimeout(otpRedirectTimer);
+            goView('v-newpw');
+            resolve();
+          };
+          if (goBtn) goBtn.onclick = proceed;
+          goView('v-otp-ok');
+          otpRedirectTimer = setTimeout(proceed, reducedMotion ? 350 : 1450);
+        }
+      }, finishDelay);
+    });
+  }
+  E('vbtn').addEventListener('click', submitOtp);
+  E('back').addEventListener('click', () => { goView(flow === 'register' ? 'v-reg' : 'v-forgot'); });
+  function cool(sec = 60) { let n = Number(sec) || 60; const b = E('resend'); b.disabled = true; clearInterval(tm); E('rs').textContent = 'Resend in ' + n + 's.';
+    tm = setInterval(() => { n--; E('rs').textContent = n > 0 ? 'Resend in ' + n + 's.' : 'Didn’t get it?'; if (n <= 0) { clearInterval(tm); b.disabled = false; } }, 1000); }
+  E('resend').addEventListener('click', async () => {
+    const endpoint = flow === 'register' ? '/api/auth/register/resend' : '/api/' + flow + '/resend';
+    const payload = flow === 'register' ? { email: cur.value } : { identifier: cur.value };
+    const r = await post(endpoint, payload);
+    if (r.error) { E('vmsg').textContent = r.error; return; }
+    buildOtp(); E('otp').children[0].focus(); E('vmsg').textContent = 'A new 6-digit OTP has been sent to your email.'; cool(r.resend_in_seconds || 60); });
+>>>>>>> 2113144 (Upgraded code)
 
   // New password
   const pwOk = () => { const a = E('np1').value, b = E('np2').value, st = { len: a.length >= 8, l: /[A-Za-z]/.test(a), n: /\d/.test(a), m: !!a && a === b };
