@@ -1,15 +1,7 @@
 import hashlib
-<<<<<<< HEAD
 from datetime import datetime, timedelta
 
 from flask import Blueprint, current_app, jsonify, request, session
-=======
-import secrets
-from datetime import datetime, timedelta
-from urllib.parse import urlencode
-
-from flask import Blueprint, current_app, jsonify, redirect, request, session, url_for
->>>>>>> 2113144 (Upgraded code)
 from flask_limiter.util import get_remote_address
 from flask_login import current_user, login_required, login_user, logout_user
 from flask_wtf.csrf import generate_csrf
@@ -34,8 +26,6 @@ from app.services.session_service import (
     start_session,
 )
 from app.services.time_utils import as_utc, utcnow
-<<<<<<< HEAD
-=======
 from app.services.errors import OrderError
 from app.services.google_auth_service import (
     authenticate_google_claims,
@@ -51,7 +41,6 @@ from app.services.registration_otp_service import (
     verify_registration_otp,
 )
 from app.services.user_block_service import is_phone_blocked
->>>>>>> 2113144 (Upgraded code)
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/api/auth")
 
@@ -102,11 +91,8 @@ def serialize_user(user):
         "email": user.email,
         "mobile_number": user.mobile_number,
         "role": user.role,
-<<<<<<< HEAD
-=======
         "email_verified": bool(getattr(user, "email_verified", False)),
         "auth_provider": getattr(user, "auth_provider", "email") or "email",
->>>>>>> 2113144 (Upgraded code)
     }
 
 
@@ -169,25 +155,18 @@ def login():
     else:
         if not isinstance(email, str) or not email.strip():
             return error_response("MISSING_FIELDS", "An email or mobile number is required.", 400)
-<<<<<<< HEAD
-        user = User.query.filter_by(email=email.strip().lower()).first()
-        if user is not None and user.role == UserRole.STUDENT:
-            user = None
-=======
         user = User.query.filter_by(email=normalize_email(email)).first()
->>>>>>> 2113144 (Upgraded code)
 
     if user is None:
         check_password_hash(_DUMMY_HASH, password)
         return invalid_credentials_response()
 
-<<<<<<< HEAD
-    if not user.check_password(password) or not user.is_active:
-=======
     if not user.check_password(password):
         return invalid_credentials_response()
 
-    if getattr(user, "is_blocked", False) or (user.mobile_number and is_phone_blocked(user.mobile_number)):
+    if getattr(user, "is_blocked", False) or (
+        user.mobile_number and is_phone_blocked(user.mobile_number)
+    ):
         return error_response(
             "USER_BLOCKED",
             "Your account has been blocked. Only an administrator can unban your account.",
@@ -195,7 +174,6 @@ def login():
         )
 
     if not user.is_active:
->>>>>>> 2113144 (Upgraded code)
         return invalid_credentials_response()
 
     if user.mfa_enabled:
@@ -323,28 +301,15 @@ def register():
     raw_email = payload.get("email")
 
     # The browser cannot choose a privileged role.
-<<<<<<< HEAD
     if not all(isinstance(value, str) for value in (name, mobile_number, password)):
         return error_response(
             "INVALID_REGISTRATION",
             "Name, mobile number and password are required.",
-=======
-    if not all(isinstance(value, str) for value in (name, password)):
-        return error_response(
-            "INVALID_REGISTRATION",
-            "Name, email address and password are required.",
->>>>>>> 2113144 (Upgraded code)
             400,
         )
 
     name = name.strip()
-<<<<<<< HEAD
     mobile_number = normalize_mobile_number(mobile_number)
-=======
-    if not is_valid_name(name):
-        return error_response("INVALID_REGISTRATION", "Enter your name (up to 100 characters).", 400)
-
->>>>>>> 2113144 (Upgraded code)
     email = None
     if raw_email is not None:
         if not isinstance(raw_email, str):
@@ -354,44 +319,16 @@ def register():
             if not is_valid_email(email):
                 return error_response("INVALID_REGISTRATION", "Enter a valid email address.", 400)
 
-<<<<<<< HEAD
     if not is_valid_name(name):
         return error_response("INVALID_REGISTRATION", "Enter your name (up to 100 characters).", 400)
     if not mobile_number:
         return error_response("INVALID_REGISTRATION", "Enter a valid mobile number.", 400)
-=======
-    normalized_mobile = None
-    if mobile_number is not None:
-        if not isinstance(mobile_number, str):
-            return error_response("INVALID_REGISTRATION", "Enter a valid mobile number.", 400)
-        if mobile_number.strip():
-            normalized_mobile = normalize_mobile_number(mobile_number)
-            if not normalized_mobile:
-                return error_response("INVALID_REGISTRATION", "Enter a valid mobile number.", 400)
-
-    if not email and not normalized_mobile:
-        return error_response(
-            "INVALID_REGISTRATION",
-            "Name, email address and password are required.",
-            400,
-        )
->>>>>>> 2113144 (Upgraded code)
 
     problem = password_problem(password)
     if problem:
         return error_response("INVALID_REGISTRATION", problem, 400)
 
-<<<<<<< HEAD
     if User.query.filter_by(mobile_number=mobile_number).first() is not None:
-=======
-    if normalized_mobile and is_phone_blocked(normalized_mobile):
-        return error_response(
-            "PHONE_BLOCKED",
-            "This mobile number has been blocked and cannot be used. Contact an administrator.",
-            403,
-        )
-    if normalized_mobile and User.query.filter_by(mobile_number=normalized_mobile).first() is not None:
->>>>>>> 2113144 (Upgraded code)
         return mobile_unavailable_response()
     if email and User.query.filter_by(email=email).first() is not None:
         return error_response("EMAIL_UNAVAILABLE", "An account with this email address already exists.", 409)
@@ -399,16 +336,9 @@ def register():
     user = User(
         name=name,
         email=email,
-<<<<<<< HEAD
         mobile_number=mobile_number,
         role=UserRole.STUDENT,
         is_active=True,
-=======
-        mobile_number=normalized_mobile,
-        role=UserRole.STUDENT,
-        is_active=True,
-        auth_provider="email",
->>>>>>> 2113144 (Upgraded code)
     )
     user.set_password(password)
     db.session.add(user)
@@ -417,23 +347,14 @@ def register():
         db.session.commit()
     except IntegrityError:
         db.session.rollback()
-<<<<<<< HEAD
         if User.query.filter_by(mobile_number=mobile_number).first() is not None:
             return mobile_unavailable_response()
-=======
-        if normalized_mobile and User.query.filter_by(mobile_number=normalized_mobile).first() is not None:
-            return mobile_unavailable_response()
-        if email and User.query.filter_by(email=email).first() is not None:
-            return error_response("EMAIL_UNAVAILABLE", "An account with this email address already exists.", 409)
->>>>>>> 2113144 (Upgraded code)
         raise
 
     _finish_login(user, mfa_verified=not user.mfa_required)
     data = serialize_user(user)
     data["csrf_token"] = generate_csrf()
     return success_response("Account created", data, status=201)
-<<<<<<< HEAD
-=======
 
 
 @auth_bp.route("/register/start", methods=["POST"])
@@ -596,4 +517,3 @@ def google_sign_in():
         data,
         status=201 if created else 200,
     )
->>>>>>> 2113144 (Upgraded code)

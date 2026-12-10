@@ -4,11 +4,7 @@ Every route requires an administrator. Kitchen staff cannot reach any of these.
 """
 
 from flask import Blueprint, jsonify, request
-<<<<<<< HEAD
 from flask_login import login_required
-=======
-from flask_login import current_user, login_required
->>>>>>> 2113144 (Upgraded code)
 
 from app.models.menu_category import MenuCategory
 from app.models.user import UserRole
@@ -24,15 +20,12 @@ from app.services.category_service import (
 )
 from app.services.errors import OrderError, ServiceValidationError
 from app.extensions import db
-<<<<<<< HEAD
-=======
 from app.services.user_block_service import (
     block_user,
     list_students,
     serialize_student_moderation,
     unban_user,
 )
->>>>>>> 2113144 (Upgraded code)
 
 admin_management_bp = Blueprint("admin_management", __name__, url_prefix="/api/admin")
 
@@ -140,8 +133,6 @@ def canteen_settings_update():
     return jsonify(**settings, settings=settings), 200
 
 
-<<<<<<< HEAD
-=======
 # ---------- Student moderation (block & admin-only unban) ----------
 
 @admin_management_bp.get("/students")
@@ -184,4 +175,3 @@ def admin_unban_user(user_id):
         return _order_error(exc)
     serialized = serialize_student_moderation(user)
     return jsonify(success=True, message="User unbanned", user=serialized, data={"user": serialized}), 200
->>>>>>> 2113144 (Upgraded code)

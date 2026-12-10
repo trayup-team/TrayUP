@@ -1,10 +1,7 @@
 from app.models.user import User, UserRole
 from app.models.user_session import UserSession
-<<<<<<< HEAD
-=======
 from app.models.blocked_phone import BlockedPhone
 from app.models.registration_otp import RegistrationOtp
->>>>>>> 2113144 (Upgraded code)
 from app.models.canteen import CanteenSettings
 from app.models.menu import MenuItem
 from app.models.menu_category import MenuCategory
@@ -30,12 +27,7 @@ from app.models.pickup import PickupCapacity, PickupReservation, PickupStatus
 from app.models.game_token import GameConfig, GameSession, StudentTokenWallet, TokenTransaction
 
 __all__ = [
-<<<<<<< HEAD
     "User", "UserRole", "UserSession", "CanteenSettings", "MenuItem", "MenuCategory",
-=======
-    "User", "UserRole", "UserSession", "BlockedPhone", "RegistrationOtp",
-    "CanteenSettings", "MenuItem", "MenuCategory",
->>>>>>> 2113144 (Upgraded code)
     "Order", "OrderItem", "OrderStatus", "PaymentStatus", "OrderStatusHistory",
     "CollectionToken", "Payment", "PaymentRecordStatus", "PaymentAttempt", "AttemptStatus",
     "WebhookEvent", "WebhookStatus", "StockReservation", "ReservationStatus",

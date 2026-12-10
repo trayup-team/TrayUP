@@ -474,28 +474,20 @@
   window.addEventListener("blur", clearAppLaunchFallback);
 
   function isMobileDevice() {
-<<<<<<< HEAD
-=======
     try {
       if (navigator.userAgentData && navigator.userAgentData.mobile === true) return true;
     } catch (_) {}
->>>>>>> 2113144 (Upgraded code)
     const ua = navigator.userAgent || "";
     if (/Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(ua)) return true;
     if (navigator.platform === "MacIntel" && (navigator.maxTouchPoints || 0) > 1) return true;
     try {
-<<<<<<< HEAD
       if ((navigator.maxTouchPoints || 0) > 1 && window.matchMedia && window.matchMedia("(pointer: coarse)").matches) {
-=======
-      if ((navigator.maxTouchPoints || 0) > 0 && window.matchMedia && window.matchMedia("(pointer: coarse)").matches) {
->>>>>>> 2113144 (Upgraded code)
         return true;
       }
     } catch (_) {}
     return false;
   }
 
-<<<<<<< HEAD
   function resolveAppUrl(appKey, data) {
     const ua = navigator.userAgent || "";
     const isAndroid = /Android/i.test(ua);
@@ -519,56 +511,12 @@
     if (appKey === "paytm") return data?.paytm_uri || data?.upi_uri || "#";
     if (appKey === "bhim") return data?.bhim_uri || data?.upi_uri || "#";
     return data?.upi_uri || data?.gpay_uri || data?.phonepe_uri || data?.paytm_uri || "#";
-=======
-  function stripReturnUrlParam(rawUri) {
-    if (!rawUri || typeof rawUri !== "string") return "";
-    const qIdx = rawUri.indexOf("?");
-    if (qIdx === -1) return rawUri;
-    const base = rawUri.slice(0, qIdx);
-    const hashIdx = rawUri.indexOf("#", qIdx);
-    const queryPart = hashIdx === -1 ? rawUri.slice(qIdx + 1) : rawUri.slice(qIdx + 1, hashIdx);
-    const hashPart = hashIdx === -1 ? "" : rawUri.slice(hashIdx);
-    const kept = queryPart
-      .split("&")
-      .filter((pair) => pair && !pair.toLowerCase().startsWith("url="));
-    return `${base}${kept.length ? "?" + kept.join("&") : ""}${hashPart}`;
-  }
-
-  function resolveAppUrl(appKey, data) {
-    const ua = navigator.userAgent || "";
-    const isAndroid = /Android/i.test(ua);
-    const upiFallback = stripReturnUrlParam(data?.upi_uri || "");
-
-    // Use direct app-specific UPI deep links without the merchant-only `url=` parameter
-    // or Chrome S.browser_fallback_url redirects so Google Pay, PhonePe, and Paytm open
-    // cleanly on Android and iOS, falling back to the native `upi://pay` chooser if needed.
-    if (appKey === "upi") {
-      return upiFallback || stripReturnUrlParam(data?.gpay_uri || data?.phonepe_uri || data?.paytm_uri || "") || "#";
-    }
-    if (appKey === "gpay") {
-      const primary = isAndroid ? (data?.tez_uri || data?.gpay_uri) : (data?.gpay_uri || data?.tez_uri);
-      return stripReturnUrlParam(primary || "") || upiFallback || "#";
-    }
-    if (appKey === "phonepe") {
-      return stripReturnUrlParam(data?.phonepe_uri || "") || upiFallback || "#";
-    }
-    if (appKey === "paytm") {
-      return stripReturnUrlParam(data?.paytm_uri || "") || upiFallback || "#";
-    }
-    if (appKey === "bhim") {
-      return stripReturnUrlParam(data?.bhim_uri || "") || upiFallback || "#";
-    }
-    return upiFallback || "#";
->>>>>>> 2113144 (Upgraded code)
   }
 
   function wireUpiAppButton(button, appKey, data) {
     if (!button) return;
     const href = resolveAppUrl(appKey, data);
-<<<<<<< HEAD
-=======
     const fallbackUpi = stripReturnUrlParam(data?.upi_uri || "");
->>>>>>> 2113144 (Upgraded code)
     button.href = href;
     button.onclick = (event) => {
       selectedUpiApp = appKey;
@@ -600,24 +548,14 @@
       paymentMessage.textContent = `Opening ${appName}… After completing payment, you will return here to confirm and get your QR receipt.`;
       startPaymentPolling();
       clearAppLaunchFallback();
-<<<<<<< HEAD
       if (appKey !== "upi" && data?.upi_uri && href !== data.upi_uri) {
-=======
-      if (appKey !== "upi" && fallbackUpi && href !== fallbackUpi) {
->>>>>>> 2113144 (Upgraded code)
         appLaunchFallbackTimer = setTimeout(() => {
           appLaunchFallbackTimer = null;
           if (!document.hidden) {
             paymentMessage.textContent = `${appName} didn’t open automatically. Opening your default UPI app chooser…`;
-<<<<<<< HEAD
             window.location.href = data.upi_uri;
           }
         }, 1800);
-=======
-            window.location.href = fallbackUpi;
-          }
-        }, 1400);
->>>>>>> 2113144 (Upgraded code)
       }
     };
   }

@@ -90,8 +90,6 @@ MATRIX = [
     ("POST", "/api/canteen/geofence/verify", PUBLIC),
     ("POST", "/api/auth/login", PUBLIC),
     ("POST", "/api/auth/register", PUBLIC),
-<<<<<<< HEAD
-=======
     ("POST", "/api/auth/register/start", PUBLIC),
     ("POST", "/api/auth/register/verify", PUBLIC),
     ("GET", "/api/auth/google/config", PUBLIC),
@@ -99,7 +97,6 @@ MATRIX = [
     ("GET", "/api/auth/google/callback", PUBLIC),
     ("POST", "/api/auth/google", PUBLIC),
     ("POST", "/api/auth/register/resend", PUBLIC),
->>>>>>> 2113144 (Upgraded code)
     ("POST", "/api/payments/webhook/phonepe", PUBLIC),  # protected by PhonePe's signature
     ("POST", "/api/payments/webhook/phonepe/<canteen_id>", PUBLIC),  # canteen-specific PhonePe signature
     # Any logged-in user
@@ -139,11 +136,8 @@ MATRIX = [
     ("GET", "/api/kitchen/orders/pending-confirmation", KITCHEN_AND_ADMIN),
     ("POST", "/api/kitchen/orders/<int:order_id>/confirm-payment", KITCHEN_AND_ADMIN),
     ("POST", "/api/kitchen/orders/<int:order_id>/reject-payment", KITCHEN_AND_ADMIN),
-<<<<<<< HEAD
-=======
     ("GET", "/api/kitchen/students", KITCHEN_AND_ADMIN),
     ("POST", "/api/kitchen/users/<int:user_id>/block", KITCHEN_AND_ADMIN),
->>>>>>> 2113144 (Upgraded code)
     ("POST", "/api/kitchen/orders/<int:order_id>/cancel", KITCHEN_AND_ADMIN),
     # Admins only
     ("GET", "/api/admin/staff", ADMIN_ONLY),
@@ -175,12 +169,9 @@ MATRIX = [
     ("DELETE", "/api/admin/categories/<int:category_id>", ADMIN_ONLY),
     ("GET", "/api/admin/canteen/settings", ADMIN_ONLY),
     ("PATCH", "/api/admin/canteen/settings", ADMIN_ONLY),
-<<<<<<< HEAD
-=======
     ("GET", "/api/admin/students", ADMIN_ONLY),
     ("POST", "/api/admin/users/<int:user_id>/block", ADMIN_ONLY),
     ("POST", "/api/admin/users/<int:user_id>/unban", ADMIN_ONLY),
->>>>>>> 2113144 (Upgraded code)
     ("GET", "/api/admin/recovery-requests", ADMIN_ONLY),
     ("GET", "/api/admin/rewards/overview", ADMIN_ONLY),
     ("GET", "/api/admin/rewards/wallets", ADMIN_ONLY),

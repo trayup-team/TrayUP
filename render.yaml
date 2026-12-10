@@ -89,8 +89,6 @@ services:
         sync: false
       - key: MAIL_USE_TLS
         value: "true"
-<<<<<<< HEAD
-=======
       # Free Gmail SMTP (App Password) for registration OTP & recovery emails
       - key: SMTP_EMAIL
         sync: false
@@ -103,7 +101,6 @@ services:
         sync: false
       - key: GOOGLE_REDIRECT_URI
         sync: false
->>>>>>> 2113144 (Upgraded code)
       # Optional: set both in Render Environment to auto-seed/update the admin account on deploy.
       - key: ADMIN_EMAIL
         sync: false

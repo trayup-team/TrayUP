@@ -117,18 +117,7 @@
         detailPanel.innerHTML = `<div class="card" style="padding:16px;margin-bottom:16px">` +
           `<div style="display:flex;justify-content:space-between;align-items:center"><strong>Order ${esc(ord.order_number || ord.id)}</strong>` +
           `<button class="btn btn-secondary" type="button" id="close-order-detail">Close</button></div>` +
-<<<<<<< HEAD
           `<p style="margin:8px 0">Student: ${esc(ord.student?.name || ord.customer_name || "Student")} · Status: ${esc(ord.order_status)} · Payment: ${esc(ord.payment_status)}</p>` +
-=======
-          `<p style="margin:8px 0">Student: ${esc(ord.student?.name || ord.customer_name || "Student")}` +
-          (ord.student?.mobile_number ? ` (${esc(ord.student.mobile_number)})` : "") +
-          ` · Status: ${esc(ord.order_status)} · Payment: ${esc(ord.payment_status)}` +
-          ` · Payment rejections: ${Number(ord.student?.payment_rejection_count || 0)}/4` +
-          (ord.student?.is_blocked ? ` · <strong style="color:#d93025">BLOCKED</strong>` : "") + `</p>` +
-          (ord.student?.id ? `<div style="margin:8px 0">` + (ord.student.is_blocked
-            ? `<button class="btn btn-secondary" type="button" data-admin-unban="${ord.student.id}" data-student-name="${esc(ord.student.name || "Student")}">Unban student</button>`
-            : `<button class="btn btn-secondary" type="button" style="color:#d93025;border-color:#d93025" data-admin-block="${ord.student.id}" data-student-name="${esc(ord.student.name || "Student")}">Block student</button>`) + `</div>` : "") +
->>>>>>> 2113144 (Upgraded code)
           (itemsHtml ? `<ul>${itemsHtml}</ul>` : "") +
           (historyHtml ? `<p style="margin-top:8px"><strong>Status history</strong></p><ul>${historyHtml}</ul>` : "") +
           `</div>`;
@@ -152,45 +141,8 @@
     }
   });
 
-<<<<<<< HEAD
   detailPanel?.addEventListener("click", (event) => {
     if (event.target.id === "close-order-detail") detailPanel.innerHTML = "";
-=======
-  detailPanel?.addEventListener("click", async (event) => {
-    if (event.target.id === "close-order-detail") { detailPanel.innerHTML = ""; return; }
-    const blockBtn = event.target.closest("[data-admin-block]");
-    const unbanBtn = event.target.closest("[data-admin-unban]");
-    if (blockBtn) {
-      const uid = Number(blockBtn.dataset.adminBlock);
-      const uname = blockBtn.dataset.studentName || "this student";
-      const reason = window.prompt(`Block ${uname} and blacklist their phone number? Reason:`, "Repeated rejected payments");
-      if (reason === null) return;
-      blockBtn.disabled = true;
-      try {
-        await trayApi.post(`/admin/users/${uid}/block`, { reason: reason.trim() || "Blocked by administrator" });
-        window.trayNotify?.(`${uname} has been blocked.`);
-        detailPanel.innerHTML = "";
-        await load(page);
-      } catch (err) {
-        blockBtn.disabled = false;
-        window.trayNotify?.(err.message || "Could not block user.");
-      }
-    } else if (unbanBtn) {
-      const uid = Number(unbanBtn.dataset.adminUnban);
-      const uname = unbanBtn.dataset.studentName || "this student";
-      if (!window.confirm(`Unban ${uname} and allow their phone number again?`)) return;
-      unbanBtn.disabled = true;
-      try {
-        await trayApi.post(`/admin/users/${uid}/unban`, {});
-        window.trayNotify?.(`${uname} has been unbanned.`);
-        detailPanel.innerHTML = "";
-        await load(page);
-      } catch (err) {
-        unbanBtn.disabled = false;
-        window.trayNotify?.(err.message || "Could not unban user.");
-      }
-    }
->>>>>>> 2113144 (Upgraded code)
   });
 
   await load(1);

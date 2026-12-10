@@ -22,10 +22,7 @@ from app.services.order_service import expire_order, payment_window_closed
 from app.services.pickup_service import release_pickup_places
 from app.services.time_utils import utcnow
 from app.services.upi_service import build_upi_intent_uri, decode_phonepe_callback
-<<<<<<< HEAD
-=======
 from app.services.user_block_service import record_payment_rejection
->>>>>>> 2113144 (Upgraded code)
 
 _UTR_PATTERN = re.compile(r"^\d{12}$")
 _UTR_CLEANER = re.compile(r"[\s-]+")
@@ -310,19 +307,7 @@ def reject_upi_payment(order_id, staff_id, reason):
         changed_at=now,
         notes=reason or "UPI payment rejected by staff",
     ))
-<<<<<<< HEAD
     db.session.commit()
-=======
-    rejection_meta = record_payment_rejection(
-        order.student_id,
-        staff_id,
-        order_phone=order.customer_phone,
-        reason=reason,
-        commit=False,
-    )
-    db.session.commit()
-    order._rejection_meta = rejection_meta
->>>>>>> 2113144 (Upgraded code)
     sync_order_to_firebase(order)
     return order
 

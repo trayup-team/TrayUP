@@ -5,12 +5,9 @@
 
   const content = document.querySelector(".admin-content");
   let staff = [];
-<<<<<<< HEAD
-=======
   let students = [];
   let studentSearch = "";
   let blockedOnly = false;
->>>>>>> 2113144 (Upgraded code)
   let me = null;
   let addOpen = false;
   let passwordFor = null;   // id of the row showing the "set password" form
@@ -189,8 +186,6 @@
     bodyTable.append(thead, body);
     table.appendChild(bodyTable);
 
-<<<<<<< HEAD
-=======
     const studentHeader = el("div", undefined, undefined);
     studentHeader.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:32px";
     const controls = el("div", undefined, undefined);
@@ -259,20 +254,12 @@
     sTable.append(sThead, sBody);
     sTableWrap.appendChild(sTable);
 
->>>>>>> 2113144 (Upgraded code)
     content.replaceChildren(
       header,
       el("p", "Kitchen staff can handle orders and collections. Administrators can also manage the menu, staff and reports. Administrators must set up two-factor sign-in before they can open admin pages.", "ui-muted"),
       ...(notice ? [notice] : []),
       ...(addOpen ? [addForm()] : []),
-<<<<<<< HEAD
       table
-=======
-      table,
-      studentHeader,
-      el("p", "Students whose payments are rejected more than 4 times are automatically blocked and their mobile number is blacklisted. Only an administrator can unban them.", "ui-muted"),
-      sTableWrap
->>>>>>> 2113144 (Upgraded code)
     );
   }
 
@@ -284,18 +271,8 @@
   }
 
   async function reload() {
-<<<<<<< HEAD
     const [list, who] = await Promise.all([trayApi.get("/admin/staff"), trayAuth.currentUser()]);
     staff = list.staff || list.data?.staff || [];
-=======
-    const [list, stuList, who] = await Promise.all([
-      trayApi.get("/admin/staff"),
-      trayApi.get("/admin/students").catch(() => ({ students: [] })),
-      trayAuth.currentUser()
-    ]);
-    staff = list.staff || list.data?.staff || [];
-    students = stuList.students || stuList.data?.students || [];
->>>>>>> 2113144 (Upgraded code)
     me = who.data || null;
     render();
   }
@@ -355,8 +332,6 @@
     } else if (cancelPassword) {
       passwordFor = null;
       render();
-<<<<<<< HEAD
-=======
     } else if (event.target.closest("#toggle-blocked-only")) {
       blockedOnly = !blockedOnly;
       render();
@@ -384,7 +359,6 @@
       render();
       const inp = document.getElementById("admin-student-search");
       if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
->>>>>>> 2113144 (Upgraded code)
     }
   });
 

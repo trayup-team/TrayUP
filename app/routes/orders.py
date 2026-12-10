@@ -9,10 +9,7 @@ from app.responses import error_response, success_response
 from app.services.collection_service import as_utc, get_student_collection_qr
 from app.services.errors import OrderError
 from app.services.geofence_service import enforce_order_geofence
-<<<<<<< HEAD
-=======
 from app.services.user_block_service import is_phone_blocked
->>>>>>> 2113144 (Upgraded code)
 from app.services.order_details import parse_customer_details
 from app.services.order_query_service import (
     get_order_for_student,
@@ -41,8 +38,6 @@ def create_order_route():
     if not isinstance(payload, dict):
         return error_response("INVALID_JSON", "Request body must be a JSON object.", 400)
 
-<<<<<<< HEAD
-=======
     if getattr(current_user, "is_blocked", False) or is_phone_blocked(getattr(current_user, "mobile_number", None)):
         return error_response(
             "USER_BLOCKED",
@@ -56,7 +51,6 @@ def create_order_route():
             403,
         )
 
->>>>>>> 2113144 (Upgraded code)
     geofence_ok, geofence_err = enforce_order_geofence(payload, request.headers, session)
     if not geofence_ok:
         code, message, status = geofence_err
