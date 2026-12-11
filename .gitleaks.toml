@@ -13,4 +13,5 @@ regexes = [
   '''StrongPass123!''',
   '''wrong-password''',
   '''not-the-secret''',
+  '''trayup_geofence_pass_v2''',
 ]
