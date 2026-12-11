@@ -43,6 +43,7 @@ ROLES = [ANON, UserRole.STUDENT, UserRole.KITCHEN, UserRole.ADMIN]
 MATRIX = [
     # Public
     ("GET", "/", PUBLIC),
+    ("GET", "/index.html", PUBLIC),
     ("GET", "/home", PUBLIC),
     ("GET", "/menu", PUBLIC),
     ("GET", "/games", PUBLIC),

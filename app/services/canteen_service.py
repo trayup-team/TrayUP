@@ -1,11 +1,12 @@
 import os
 import re
-from datetime import time
+from datetime import datetime, time, timedelta, timezone
 
 from app.extensions import db
 from app.models.canteen import CanteenSettings
 from app.services.cache_service import canteen_cache, invalidate_canteen_cache
 from app.services.errors import ServiceValidationError
+from app.services.time_utils import utcnow
 from app.services.geofence_service import (
     DEFAULT_GEOFENCE_LAT,
     DEFAULT_GEOFENCE_LNG,
@@ -33,7 +34,14 @@ VALID_CANTEEN_IDS = frozenset({"canteen_1", "canteen_2"})
 DEFAULT_NAME = "Charts and Juice"
 DEFAULT_SECOND_NAME = "Nescafe"
 DEFAULT_OPENS = time(8, 0)
-DEFAULT_CLOSES = time(18, 0)
+DEFAULT_CLOSES = time(17, 0)
+OPEN_WEEKDAYS = frozenset({0, 1, 2, 3, 4, 5})  # Monday to Saturday; Sunday is 6
+_IST = timezone(timedelta(hours=5, minutes=30))
+
+
+def canteen_now() -> datetime:
+    """Current time in India (IST). Shared clock source for hours and slot checks."""
+    return utcnow().astimezone(_IST)
 
 
 def _coerce_time(raw, fallback):
@@ -115,6 +123,26 @@ def get_open_hours():
     """Return (is_accepting_orders, opens_at, closes_at) from the TTL cache."""
     snap = _canteen_snapshot()
     return snap["is_accepting_orders"], snap["opens_at"], snap["closes_at"]
+
+
+def is_open_now(now_ist: datetime | None = None) -> tuple[bool, str | None]:
+    """Return (is_open, closed_reason) using manual toggle, weekday (Mon-Sat), and IST hours."""
+    snap = _canteen_snapshot()
+    if not snap["is_accepting_orders"]:
+        return False, snap["closed_message"] or "The canteen is not accepting new orders right now."
+    now = now_ist if now_ist is not None else canteen_now()
+    if now.weekday() not in OPEN_WEEKDAYS:
+        return False, "The canteen is closed on Sundays. Orders reopen Monday morning."
+    opens_at = snap["opens_at"]
+    closes_at = snap["closes_at"]
+    if not (opens_at <= now.time() < closes_at):
+        open_label = opens_at.strftime("%I:%M %p").lstrip("0")
+        close_label = closes_at.strftime("%I:%M %p").lstrip("0")
+        return (
+            False,
+            f"The canteen is currently closed. Ordering hours are {open_label} to {close_label} (Mon–Sat).",
+        )
+    return True, None
 
 
 def canteen_display_name(canteen_id):
@@ -217,7 +245,7 @@ def get_settings():
         "canteen_name": snap["canteen_name"],
         "name": snap["canteen_name"],
         "opens_at": _format_time(snap["opens_at"]) or "08:00",
-        "closes_at": _format_time(snap["closes_at"]) or "18:00",
+        "closes_at": _format_time(snap["closes_at"]) or "17:00",
         "payment_provider": snap["payment_provider"],
         "merchant_display_name": snap["merchant_display_name"],
         "upi_vpa": effective_vpa,

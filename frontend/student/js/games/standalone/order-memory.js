@@ -240,6 +240,21 @@
       goBtn.textContent = "Try Next Shift";
       goBtn.hidden = false;
       setTimeout(() => card.classList.remove("bad"), 380);
+      if (window.TrayUpGameOver) {
+        setTimeout(() => {
+          window.TrayUpGameOver.show({
+            game: "memory",
+            score: score,
+            best: best,
+            onPlayAgain: () => {
+              score = 0;
+              roundIdx = 0;
+              goBtn.hidden = true;
+              startRound();
+            }
+          });
+        }, 420);
+      }
       return;
     }
 

@@ -42,3 +42,11 @@ def test_vercel_content_security_policy_matches_backend_policy():
     assert headers["Content-Security-Policy"] == build_frontend_policy(
         ["images.unsplash.com"], upgrade_insecure=True
     )
+
+
+def test_root_index_html_redirects_to_frontend_home(client):
+    resp = client.get("/index.html", follow_redirects=False)
+    assert resp.status_code == 302
+    assert resp.headers["Location"].endswith("/frontend/index.html")
+    followed = client.get("/index.html", follow_redirects=True)
+    assert followed.status_code == 200

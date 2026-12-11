@@ -13,18 +13,15 @@ from flask import current_app
 
 from app.extensions import db
 from app.models.order import Order, OrderStatus
-from app.services.canteen_service import get_open_hours
+from app.services.canteen_service import OPEN_WEEKDAYS, canteen_now, get_open_hours, is_open_now
 from app.services.errors import OrderError
 from app.services.time_utils import utcnow
 
 DEFAULT_SLOT_CAPACITY = 15
 SLOT_INTERVAL_MINUTES = 15
 MAX_SLOT_LENGTH = 40
-_IST = timezone(timedelta(hours=5, minutes=30))
-
-
 def _canteen_now() -> datetime:
-    return utcnow().astimezone(_IST)
+    return canteen_now()
 
 _SLOT_PREFIX_RE = re.compile(r"^\[Slot:\s*([^\]]+)\]\s*(.*)$", re.DOTALL)
 _SLOT_FORMAT_RE = re.compile(r"^\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2}$")
@@ -113,11 +110,43 @@ def _active_slot_counts_today() -> dict[str, int]:
     return counts
 
 
+def slot_is_bookable(slot: str, now_ist: datetime, opens_at: time, closes_at: time) -> tuple[bool, str | None]:
+    """Return (bookable, reason) checking Mon-Sat, canteen hours, and that slot has not passed."""
+    if now_ist.weekday() not in OPEN_WEEKDAYS:
+        return False, "The canteen is closed on Sundays. Pickup slots are available Monday to Saturday."
+    start_str, end_str = [p.strip() for p in slot.split("-")]
+    start_t = datetime.strptime(start_str, "%H:%M").time()
+    end_t = datetime.strptime(end_str, "%H:%M").time()
+    if start_t < opens_at or end_t > closes_at:
+        return (
+            False,
+            f"Pickup slot must fall within canteen hours ({opens_at.strftime('%H:%M')} - {closes_at.strftime('%H:%M')}).",
+        )
+    if start_t <= now_ist.time():
+        return (
+            False,
+            f"The {slot} pickup slot has already passed. Please choose an upcoming collection time.",
+        )
+    return True, None
+
+
 def assert_slot_has_capacity(pickup_slot: str | None) -> str | None:
-    """Verify the selected pickup slot has remaining kitchen capacity."""
+    """Verify the selected pickup slot is currently bookable and has remaining kitchen capacity."""
     slot = normalize_pickup_slot(pickup_slot)
     if not slot:
         return None
+    open_now, closed_reason = is_open_now()
+    if not open_now:
+        raise OrderError(
+            "CANTEEN_CLOSED",
+            closed_reason or "The canteen is not accepting new orders right now.",
+            409,
+        )
+    _accepting, opens_at, closes_at = get_open_hours()
+    now_ist = _canteen_now()
+    bookable, reason = slot_is_bookable(slot, now_ist, opens_at, closes_at)
+    if not bookable:
+        raise OrderError("INVALID_PICKUP_SLOT", reason or "Pickup slot is not available.", 400)
     cap = slot_capacity()
     counts = _active_slot_counts_today()
     booked = counts.get(slot, 0)
@@ -131,10 +160,19 @@ def assert_slot_has_capacity(pickup_slot: str | None) -> str | None:
 
 
 def list_pickup_slots() -> dict:
-    """Return available pickup slots and their live booking counts for the canteen day."""
+    """Return upcoming bookable pickup slots and their live booking counts for the canteen day."""
+    open_now, closed_reason = is_open_now()
     _accepting, opens_at, closes_at = get_open_hours()
-
     cap = slot_capacity()
+    if not open_now:
+        return {
+            "is_open": False,
+            "closed_reason": closed_reason,
+            "slot_capacity": cap,
+            "interval_minutes": SLOT_INTERVAL_MINUTES,
+            "slots": [],
+        }
+
     counts = _active_slot_counts_today()
     now_local = _canteen_now()
 
@@ -142,12 +180,21 @@ def list_pickup_slots() -> dict:
     start_dt = datetime.combine(today, opens_at, tzinfo=now_local.tzinfo)
     end_dt = datetime.combine(today, closes_at, tzinfo=now_local.tzinfo)
     if end_dt <= start_dt:
-        end_dt = start_dt + timedelta(hours=10)
+        return {
+            "is_open": False,
+            "closed_reason": "Canteen hours are not configured.",
+            "slot_capacity": cap,
+            "interval_minutes": SLOT_INTERVAL_MINUTES,
+            "slots": [],
+        }
 
     slots = []
     cursor = start_dt
     while cursor + timedelta(minutes=SLOT_INTERVAL_MINUTES) <= end_dt:
         slot_end = cursor + timedelta(minutes=SLOT_INTERVAL_MINUTES)
+        if cursor <= now_local:
+            cursor = slot_end
+            continue
         slot_key = f"{cursor.strftime('%H:%M')} - {slot_end.strftime('%H:%M')}"
         booked = counts.get(slot_key, 0)
         remaining = max(0, cap - booked)
@@ -162,6 +209,8 @@ def list_pickup_slots() -> dict:
         cursor = slot_end
 
     return {
+        "is_open": True,
+        "closed_reason": None,
         "slot_capacity": cap,
         "interval_minutes": SLOT_INTERVAL_MINUTES,
         "slots": slots,

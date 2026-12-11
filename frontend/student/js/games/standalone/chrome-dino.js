@@ -423,8 +423,10 @@
     sensSlider.value = String(sensitivity);
     sensVal.textContent = `${sensitivity} / 10`;
     sensCfg = getSensConfig(sensitivity);
-    sensDetails.textContent =
-      `Jump Buffer: ${sensCfg.jumpBufferMs}ms • Fast-Drop: ${sensCfg.fastDropMult.toFixed(1)}x • Hold-to-Rejump: ${sensCfg.holdRejump ? 'ON' : 'OFF'}`;
+    if (sensDetails) {
+      sensDetails.textContent =
+        `Jump Buffer: ${sensCfg.jumpBufferMs}ms • Fast-Drop: ${sensCfg.fastDropMult.toFixed(1)}x • Hold-to-Rejump: ${sensCfg.holdRejump ? 'ON' : 'OFF'}`;
+    }
     presetBtns.forEach(btn => {
       btn.classList.toggle('active', Number(btn.dataset.val) === sensitivity);
     });
@@ -433,16 +435,34 @@
 
   let ledTimer = null;
   function flashInput(label) {
-    inputLed.classList.add('active');
-    lastActionEl.textContent = `Input: ${label}`;
-    clearTimeout(ledTimer);
-    ledTimer = setTimeout(() => inputLed.classList.remove('active'), 90);
+    if (inputLed) {
+      inputLed.classList.add('active');
+      clearTimeout(ledTimer);
+      ledTimer = setTimeout(() => inputLed.classList.remove('active'), 90);
+    }
+    if (lastActionEl) {
+      lastActionEl.textContent = `Input: ${label}`;
+    }
   }
 
   sensSlider.addEventListener('input', (e) => {
     sensitivity = Number(e.target.value);
     updateSensUI();
   });
+
+  const btnSettings = document.getElementById('btnSettings');
+  const settingsBar = document.getElementById('settingsBar');
+  if (btnSettings && settingsBar) {
+    btnSettings.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = settingsBar.hasAttribute('hidden');
+      if (willOpen) settingsBar.removeAttribute('hidden');
+      else settingsBar.setAttribute('hidden', '');
+      btnSettings.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    });
+    settingsBar.addEventListener('pointerdown', (e) => e.stopPropagation());
+    settingsBar.addEventListener('click', (e) => e.stopPropagation());
+  }
 
   presetBtns.forEach(btn => {
     btn.addEventListener('pointerdown', (e) => {

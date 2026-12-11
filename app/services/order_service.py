@@ -12,7 +12,7 @@ from app.models.order_item import OrderItem
 from app.models.order_status_history import OrderStatusHistory
 from app.models.payment import Payment, PaymentRecordStatus
 from app.services.collection_service import expire_collection_tokens
-from app.services.canteen_service import get_status
+from app.services.canteen_service import get_status, is_open_now
 from app.services.errors import OrderError
 from app.services.order_details import CustomerDetails, request_fingerprint
 from app.services.pickup_service import (
@@ -275,12 +275,11 @@ def create_order(
     # Temporarily disabled: pre-order window enforcement commented out so students can order at any time.
     # pickup_window = require_open_window()
     pickup_window = None
-    canteen = get_status()
-    if not canteen["is_accepting_orders"]:
-        # Show the message the canteen staff wrote, if they wrote one.
+    open_now, closed_reason = is_open_now()
+    if not open_now:
         raise OrderError(
             "CANTEEN_CLOSED",
-            canteen["message"] or "The canteen is not accepting new orders right now.",
+            closed_reason or "The canteen is not accepting new orders right now.",
             409,
         )
 

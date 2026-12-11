@@ -2,6 +2,20 @@
   "use strict";
 
   const LINES = {
+  "memory": [
+    "Wrong tray. The 3rd floor is filing a complaint.",
+    "They asked for chai and you served pure confusion.",
+    "The canteen counter has seen better shifts.",
+    "Order mixed up—your apron has been revoked.",
+    "Even the samosa looked disappointed in that tray.",
+    "Close enough does not work when someone ordered Maggi.",
+    "That tray was a bold improvisation nobody asked for.",
+    "The lunch rush just won by knockout.",
+    "You memorized the order right up until you didn't.",
+    "Customer walked away questioning their lunch choices.",
+    "Three items on the ticket and you invented a fourth.",
+    "The kitchen staff would like a quiet word with you."
+  ],
   "snake": [
     "That was a brave attempt to prove walls are load-bearing.",
     "Your snake has officially retired from your leadership.",
@@ -653,88 +667,107 @@
         position: fixed; inset: 0; z-index: 2147483500;
         display: none; align-items: center; justify-content: center;
         padding: 16px; box-sizing: border-box;
-        background: rgba(7, 11, 18, 0.78);
-        backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+        background: rgba(10, 10, 14, 0.82);
         font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-        color: #f4f7fb;
+        color: #f4efe6;
         touch-action: none; user-select: none; -webkit-user-select: none;
       }
-      .tgo-backdrop.open { display: flex; animation: tgoFadeIn 180ms ease-out; }
-      @keyframes tgoFadeIn { from { opacity: 0; } to { opacity: 1; } }
+      .tgo-backdrop.open { display: flex; }
       .tgo-card {
-        width: min(100%, 420px);
-        background: linear-gradient(180deg, #161f2e 0%, #0f1623 100%);
-        border: 1px solid rgba(255, 255, 255, 0.14);
-        border-radius: 20px;
-        padding: 24px 20px 20px;
-        box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65);
-        text-align: center;
+        width: min(100%, 400px);
+        background: #17161c;
+        border: 3px solid #f4efe6;
+        border-radius: 4px;
+        box-shadow: 8px 8px 0 #000;
+        overflow: hidden;
         box-sizing: border-box;
+        animation: tgoPop 150ms cubic-bezier(0.2, 0.9, 0.3, 1.15);
+      }
+      @keyframes tgoPop {
+        from { transform: scale(0.9); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
+      }
+      .tgo-header {
+        background: #dc2626;
+        border-bottom: 3px solid #000;
+        padding: 12px 18px;
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
       }
       .tgo-title {
-        margin: 0; font-size: 28px; font-weight: 800; letter-spacing: 1.5px;
-        color: #ff6b6b; text-transform: uppercase;
-      }
-      .tgo-sub {
-        margin: 4px 0 0; font-size: 13px; color: rgba(255, 255, 255, 0.62);
-      }
-      .tgo-roast {
-        margin: 16px 0;
-        padding: 14px 16px;
-        border-radius: 14px;
-        background: rgba(255, 255, 255, 0.06);
-        border: 1px solid rgba(255, 255, 255, 0.10);
-        font-size: 16px; line-height: 1.45; font-weight: 600;
-        color: #fff6d6;
-      }
-      .tgo-scores {
-        display: flex; align-items: center; justify-content: center; gap: 12px;
-        margin: 0 0 18px;
-      }
-      .tgo-pill {
-        flex: 1; padding: 10px 12px; border-radius: 12px;
-        background: rgba(255, 255, 255, 0.05);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-      }
-      .tgo-pill-lbl {
-        display: block; font-size: 11px; text-transform: uppercase;
-        letter-spacing: 0.8px; color: rgba(255, 255, 255, 0.58);
-      }
-      .tgo-pill-val {
-        display: block; margin-top: 2px; font-size: 22px; font-weight: 800; color: #ffffff;
+        margin: 0; font-size: 26px; font-weight: 900; letter-spacing: 2px;
+        color: #fffaf0; text-transform: uppercase;
+        text-shadow: 3px 3px 0 #000;
       }
       .tgo-best-tag {
-        display: none; margin: -10px 0 14px;
-        font-size: 12px; font-weight: 800; letter-spacing: 1px;
-        color: #ffe066; text-transform: uppercase;
+        display: none;
+        background: #facc15; color: #111; border: 2px solid #000;
+        box-shadow: 2px 2px 0 #000; padding: 3px 8px;
+        font-size: 11px; font-weight: 900; letter-spacing: 0.8px;
+        text-transform: uppercase; white-space: nowrap;
       }
-      .tgo-best-tag.show { display: block; }
+      .tgo-best-tag.show { display: inline-block; }
+      .tgo-body {
+        padding: 16px 18px 18px;
+        display: flex; flex-direction: column; gap: 13px;
+      }
+      .tgo-sub {
+        margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.5px;
+        color: #9b97a8; text-transform: uppercase; text-align: left;
+      }
+      .tgo-scores {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+      }
+      .tgo-pill {
+        background: #0e0d12; border: 2px solid #302e3a; border-radius: 3px;
+        padding: 8px 10px; text-align: left;
+      }
+      .tgo-pill-lbl {
+        display: block; font-size: 10px; font-weight: 800; text-transform: uppercase;
+        letter-spacing: 1.4px; color: #9b97a8; margin-bottom: 2px;
+      }
+      .tgo-pill-val {
+        display: block; font-size: 26px; font-weight: 900; color: #fffaf0;
+        font-variant-numeric: tabular-nums; line-height: 1.1;
+      }
+      .tgo-pill-best .tgo-pill-val { color: #facc15; }
+      .tgo-roast {
+        background: #222029;
+        border-left: 4px solid #facc15;
+        padding: 10px 12px;
+        text-align: left;
+        font-size: 15px; line-height: 1.4; font-weight: 700;
+        color: #f4efe6;
+      }
       .tgo-actions {
         display: flex; flex-direction: column; gap: 10px;
       }
       .tgo-btn {
         position: relative; overflow: hidden;
-        width: 100%; min-height: 50px; padding: 12px 16px;
-        border-radius: 14px; font-family: inherit;
-        font-size: 16px; font-weight: 800; letter-spacing: 0.4px;
-        cursor: pointer; border: none;
+        width: 100%; height: 46px; padding: 0 16px;
+        border-radius: 3px; border: 3px solid #000;
+        font-family: inherit;
+        font-size: 16px; font-weight: 900; letter-spacing: 1.4px;
+        text-transform: uppercase;
+        cursor: pointer;
         touch-action: none; user-select: none; -webkit-user-select: none;
         -webkit-touch-callout: none;
-        transition: transform 90ms ease;
+        transition: transform 60ms ease, box-shadow 60ms ease, background 100ms ease;
       }
-      .tgo-btn:active { transform: scale(0.985); }
       .tgo-play {
-        background: #5ce68a; color: #091a10;
-        box-shadow: 0 8px 24px rgba(92, 230, 138, 0.28);
+        background: #facc15; color: #111;
+        box-shadow: 0 5px 0 #000;
       }
+      .tgo-play:hover { background: #fde047; }
+      .tgo-play:active { transform: translateY(4px); box-shadow: 0 1px 0 #000; }
       .tgo-exit {
-        background: rgba(255, 92, 92, 0.14);
-        border: 1.5px solid rgba(255, 107, 107, 0.55);
-        color: #ffd6d6;
+        background: #272530; color: #f4efe6;
+        box-shadow: 0 4px 0 #000;
       }
+      .tgo-exit:hover { background: #322f3e; }
+      .tgo-exit:active { transform: translateY(2px); box-shadow: 0 2px 0 #000; }
       .tgo-exit-fill {
         position: absolute; inset: 0; width: 0%;
-        background: linear-gradient(90deg, #e03131, #ff6b6b);
+        background: #dc2626;
         pointer-events: none; z-index: 0;
       }
       .tgo-exit-lbl {
@@ -752,15 +785,24 @@
     const card = document.createElement("div");
     card.className = "tgo-card";
 
+    const header = document.createElement("div");
+    header.className = "tgo-header";
+
     const title = document.createElement("h2");
     title.className = "tgo-title";
-    title.textContent = "Game Over";
+    title.textContent = "GAME OVER";
+
+    newBestEl = document.createElement("span");
+    newBestEl.className = "tgo-best-tag";
+    newBestEl.textContent = "NEW BEST";
+
+    header.append(title, newBestEl);
+
+    const body = document.createElement("div");
+    body.className = "tgo-body";
 
     subEl = document.createElement("p");
     subEl.className = "tgo-sub";
-
-    roastEl = document.createElement("div");
-    roastEl.className = "tgo-roast";
 
     const scores = document.createElement("div");
     scores.className = "tgo-scores";
@@ -768,24 +810,23 @@
     const p1 = document.createElement("div");
     p1.className = "tgo-pill";
     const p1l = document.createElement("span");
-    p1l.className = "tgo-pill-lbl"; p1l.textContent = "Score";
+    p1l.className = "tgo-pill-lbl"; p1l.textContent = "SCORE";
     scoreEl = document.createElement("span");
     scoreEl.className = "tgo-pill-val"; scoreEl.textContent = "0";
     p1.append(p1l, scoreEl);
 
     const p2 = document.createElement("div");
-    p2.className = "tgo-pill";
+    p2.className = "tgo-pill tgo-pill-best";
     const p2l = document.createElement("span");
-    p2l.className = "tgo-pill-lbl"; p2l.textContent = "Best";
+    p2l.className = "tgo-pill-lbl"; p2l.textContent = "BEST";
     bestEl = document.createElement("span");
     bestEl.className = "tgo-pill-val"; bestEl.textContent = "0";
     p2.append(p2l, bestEl);
 
     scores.append(p1, p2);
 
-    newBestEl = document.createElement("div");
-    newBestEl.className = "tgo-best-tag";
-    newBestEl.textContent = "★ New High Score ★";
+    roastEl = document.createElement("div");
+    roastEl.className = "tgo-roast";
 
     const actions = document.createElement("div");
     actions.className = "tgo-actions";
@@ -793,7 +834,7 @@
     playBtn = document.createElement("button");
     playBtn.type = "button";
     playBtn.className = "tgo-btn tgo-play";
-    playBtn.textContent = "Play Again";
+    playBtn.textContent = "PLAY AGAIN";
 
     exitBtn = document.createElement("button");
     exitBtn.type = "button";
@@ -802,11 +843,12 @@
     exitFill.className = "tgo-exit-fill";
     exitLabel = document.createElement("span");
     exitLabel.className = "tgo-exit-lbl";
-    exitLabel.textContent = "Hold 2s to Exit";
+    exitLabel.textContent = "Exit";
     exitBtn.append(exitFill, exitLabel);
 
     actions.append(playBtn, exitBtn);
-    card.append(title, subEl, roastEl, scores, newBestEl, actions);
+    body.append(subEl, scores, roastEl, actions);
+    card.append(header, body);
     root.appendChild(card);
     document.body.appendChild(root);
 
@@ -825,7 +867,7 @@
       holdStart = 0;
       if (holdRaf) { cancelAnimationFrame(holdRaf); holdRaf = 0; }
       exitFill.style.width = "0%";
-      exitLabel.textContent = "Hold 2s to Exit";
+      exitLabel.textContent = "Exit";
     }
 
     function stepHold(now) {
@@ -833,14 +875,12 @@
       const elapsed = now - holdStart;
       const pct = Math.min(100, (elapsed / HOLD_MS) * 100);
       exitFill.style.width = pct.toFixed(1) + "%";
-      const rem = Math.max(0, (HOLD_MS - elapsed) / 1000);
       if (elapsed >= HOLD_MS) {
         holding = false;
         exitLabel.textContent = "Exiting...";
         window.location.href = EXIT_URL;
         return;
       }
-      exitLabel.textContent = "Keep holding... " + rem.toFixed(1) + "s";
       holdRaf = requestAnimationFrame(stepHold);
     }
 
@@ -881,7 +921,7 @@
   function show(opts) {
     ensureDOM();
     const o = opts || {};
-    roastEl.textContent = "“" + nextLine(o.game || "snake") + "”";
+    roastEl.textContent = nextLine(o.game || "snake");
     if (o.subtitle) {
       subEl.textContent = o.subtitle;
       subEl.style.display = "block";
@@ -899,7 +939,7 @@
     shownAt = performance.now();
     visible = true;
     exitFill.style.width = "0%";
-    exitLabel.textContent = "Hold 2s to Exit";
+    exitLabel.textContent = "Exit";
     root.classList.add("open");
   }
 
@@ -909,7 +949,7 @@
     holding = false;
     if (holdRaf) { cancelAnimationFrame(holdRaf); holdRaf = 0; }
     exitFill.style.width = "0%";
-    exitLabel.textContent = "Hold 2s to Exit";
+    exitLabel.textContent = "Exit";
     root.classList.remove("open");
   }
 

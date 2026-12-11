@@ -109,10 +109,8 @@ def canteen_clock_in_preorder_window(monkeypatch):
     (inside the 10:15 to 10:45 window, on 1 Dec 2026). Tests that need another time patch it again."""
     from datetime import datetime, timezone
 
-    from app.services import pickup_service
+    from app.services import canteen_service, pickup_service
 
-    monkeypatch.setattr(
-        pickup_service,
-        "utcnow",
-        lambda: datetime(2026, 12, 1, 4, 50, tzinfo=timezone.utc),
-    )
+    frozen_utc = lambda: datetime(2026, 12, 1, 4, 50, tzinfo=timezone.utc)
+    monkeypatch.setattr(pickup_service, "utcnow", frozen_utc)
+    monkeypatch.setattr(canteen_service, "utcnow", frozen_utc)

@@ -258,6 +258,20 @@
     }
     .retry-btn:hover { background: #fde047; }
     .retry-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #000; }
+    .exit-hold-btn {
+      position: relative; overflow: hidden;
+      width: 100%; height: 42px; cursor: pointer;
+      background: #272530; color: #f4efe6; border: 3px solid #000; border-radius: 3px;
+      box-shadow: 0 4px 0 #000; font-family: inherit;
+      font-size: 15px; font-weight: 900; letter-spacing: 1.4px; text-transform: uppercase;
+      touch-action: none; user-select: none; -webkit-user-select: none;
+    }
+    .exit-hold-btn:hover { background: #322f3e; }
+    .exit-hold-fill {
+      position: absolute; inset: 0; width: 0%; background: #dc2626;
+      pointer-events: none; z-index: 0;
+    }
+    .exit-hold-lbl { position: relative; z-index: 1; }
     .retry-hint {
       font-size: 12px; font-weight: 700; letter-spacing: 0.6px; color: #8c8899;
       text-transform: uppercase;
@@ -341,6 +355,7 @@
           </div>
           <div class="death-roast" id="death-roast"></div>
           <button class="retry-btn" id="btn-retry" type="button">PLAY AGAIN</button>
+          <button class="exit-hold-btn" id="btn-hopy-exit" type="button"><span class="exit-hold-fill" id="hopy-exit-fill"></span><span class="exit-hold-lbl" id="hopy-exit-lbl">Exit</span></button>
           <div class="retry-hint">Press <kbd>SPACE</kbd> to retry</div>
         </div>
       </div>

@@ -924,7 +924,46 @@ const upAll = () => { dragging = false; touchLeft = false; touchRight = false; }
 canvas.addEventListener("pointerup", upAll); canvas.addEventListener("pointercancel", upAll);
 
 document.getElementById("btn-start").addEventListener("click", startGame);
-document.getElementById("btn-retry").addEventListener("click", startGame);
+
+      const btnHopyExit = document.getElementById("btn-hopy-exit");
+      const hopyExitFill = document.getElementById("hopy-exit-fill");
+      const hopyExitLbl = document.getElementById("hopy-exit-lbl");
+      if (btnHopyExit && hopyExitFill && hopyExitLbl) {
+        let hHold = false, hStart = 0, hRaf = 0;
+        const cancelHopyExit = () => {
+          hHold = false; hStart = 0;
+          if (hRaf) { cancelAnimationFrame(hRaf); hRaf = 0; }
+          hopyExitFill.style.width = "0%";
+          hopyExitLbl.textContent = "Exit";
+        };
+        const stepHopyExit = (now) => {
+          if (!hHold) return;
+          const elapsed = now - hStart;
+          hopyExitFill.style.width = Math.min(100, (elapsed / 2000) * 100).toFixed(1) + "%";
+          if (elapsed >= 2000) {
+            hHold = false;
+            hopyExitLbl.textContent = "Exiting...";
+            window.location.href = "/games";
+            return;
+          }
+          hRaf = requestAnimationFrame(stepHopyExit);
+        };
+        btnHopyExit.addEventListener("contextmenu", (e) => e.preventDefault());
+        btnHopyExit.addEventListener("pointerdown", (e) => {
+          e.preventDefault(); e.stopPropagation();
+          if (hHold) return;
+          hHold = true; hStart = performance.now();
+          if (btnHopyExit.setPointerCapture && e.pointerId !== undefined) {
+            try { btnHopyExit.setPointerCapture(e.pointerId); } catch (_) {}
+          }
+          hRaf = requestAnimationFrame(stepHopyExit);
+        });
+        btnHopyExit.addEventListener("pointerup", cancelHopyExit);
+        btnHopyExit.addEventListener("pointercancel", cancelHopyExit);
+        btnHopyExit.addEventListener("pointerleave", cancelHopyExit);
+      }
+
+      document.getElementById("btn-retry").addEventListener("click", startGame);
 document.getElementById("btn-pause").addEventListener("click", () => {
   if (state === "playing") { state = "paused"; screenPause.classList.remove("hidden"); }
 });

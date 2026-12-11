@@ -10,7 +10,7 @@
 (function () {
   "use strict";
 
-  const STORAGE_KEY = "trayup_geofence_pass_v2";
+  const SESSION_CACHE_SLOT = "trayup.geo.session";
   const PASS_TTL_MS = 10 * 60 * 1000; // Matches 10-minute signed backend token TTL
   const GATE_ID = "trayup-geofence-gate";
   const STYLE_ID = "trayup-geofence-style";
@@ -49,7 +49,7 @@
 
   function readPass(cfg) {
     try {
-      const raw = window.sessionStorage.getItem(STORAGE_KEY);
+      const raw = window.sessionStorage.getItem(SESSION_CACHE_SLOT);
       if (!raw) return null;
       const parsed = JSON.parse(raw);
       if (!parsed || typeof parsed !== "object") return null;
@@ -77,7 +77,7 @@
     };
     verifiedState = entry;
     try {
-      window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(entry));
+      window.sessionStorage.setItem(SESSION_CACHE_SLOT, JSON.stringify(entry));
     } catch (_) {
       // sessionStorage may be unavailable in strict private modes; keep in memory
     }
@@ -86,7 +86,7 @@
   function clearPass() {
     verifiedState = null;
     try {
-      window.sessionStorage.removeItem(STORAGE_KEY);
+      window.sessionStorage.removeItem(SESSION_CACHE_SLOT);
     } catch (_) {
       // ignore
     }

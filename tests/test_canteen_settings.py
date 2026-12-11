@@ -39,7 +39,7 @@ def test_settings_default_when_no_row_exists(admin_client):
     assert settings["canteen_name"] == "Charts and Juice"
     assert settings["name"] == "Charts and Juice"
     assert settings["opens_at"] == "08:00"
-    assert settings["closes_at"] == "18:00"
+    assert settings["closes_at"] == "17:00"
     assert settings["is_accepting_orders"] is True
     assert settings["closed_message"] is None
 
@@ -79,7 +79,7 @@ def test_partial_hour_update_keeps_the_other_hour(admin_client):
     response = admin_client.patch("/api/admin/canteen/settings", json={"opens_at": "09:00"})
     assert response.status_code == 200
     assert response.get_json()["settings"]["opens_at"] == "09:00"
-    assert response.get_json()["settings"]["closes_at"] == "18:00"
+    assert response.get_json()["settings"]["closes_at"] == "17:00"
 
 
 @pytest.mark.parametrize("opens,closes", [("18:00", "08:00"), ("09:00", "09:00")])

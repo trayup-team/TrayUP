@@ -28,6 +28,12 @@ def index():
     return redirect(url_for("frontend.serve_frontend", filename="index.html"))
 
 
+@frontend_bp.route("/index.html", methods=["GET"])
+def index_html():
+    # Google sign-in and other flows send students to /index.html; serve the home page there.
+    return redirect(url_for("frontend.serve_frontend", filename="index.html"))
+
+
 @frontend_bp.route("/home", methods=["GET"])
 @frontend_bp.route("/menu", methods=["GET"])
 def clean_home():

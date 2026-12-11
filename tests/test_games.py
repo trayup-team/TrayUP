@@ -146,10 +146,10 @@ def test_open_hours_gate_blocks_closed_start_and_allows_open_start(client, monke
 
 
 def test_submit_allows_two_minute_close_grace_only_for_started_open_session(client, monkeypatch):
-    start = at(17, 59)
+    start = at(16, 59)
     set_game_clock(monkeypatch, start)
     session = start_session(client, "order_memory")
-    set_game_clock(monkeypatch, at(18, 1, 30))
+    set_game_clock(monkeypatch, at(17, 1, 30))
     allowed = post_game(
         client,
         f"/api/games/sessions/{session['session_id']}/submit",
@@ -159,7 +159,7 @@ def test_submit_allows_two_minute_close_grace_only_for_started_open_session(clie
 
     set_game_clock(monkeypatch, start)
     late_session = start_session(client, "order_memory")
-    set_game_clock(monkeypatch, at(18, 2, 1))
+    set_game_clock(monkeypatch, at(17, 2, 1))
     blocked = post_game(
         client,
         f"/api/games/sessions/{late_session['session_id']}/submit",
