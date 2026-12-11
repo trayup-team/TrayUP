@@ -16,6 +16,7 @@ from app.services.kitchen_service import (
 )
 from app.services.order_serializer import serialize_order
 from app.services.order_service import payment_window_closed
+from app.services.realtime_service import publish_order_event
 from app.services.time_utils import utcnow
 from app.extensions import db
 from app.models.order import Order, OrderStatus, PaymentStatus
@@ -90,6 +91,7 @@ def update_order_status(order_id):
     except OrderError as exc:
         return _order_error(exc)
 
+    publish_order_event(order, "order_status_updated", notify_kitchen=True, notify_student=True)
     return success_response("Order status updated", serialize_order(order))
 
 
@@ -128,6 +130,7 @@ def confirm_collection_code():
     except OrderError as exc:
         return _order_error(exc)
 
+    publish_order_event(order, "order_collected", notify_kitchen=True, notify_student=True)
     data = serialize_order(order)
     data["verified_at"] = utcnow().isoformat()
     return success_response("Order collected", data)
@@ -145,8 +148,6 @@ def pending_payment_confirmations():
     if canteen_id in VALID_CANTEEN_IDS:
         query = query.filter(Order.canteen_id == canteen_id)
     rows = query.order_by(Order.created_at.asc(), Order.id.asc()).all()
-    # Show orders where student explicitly tapped 'I Have Paid' first, followed by active non-expired
-    # UPI sessions so staff hearing a Soundbox payment can confirm immediately without waiting.
     awaiting = [o for o in rows if o.payment_status == PaymentStatus.AWAITING_CONFIRMATION]
     pending_active = [
         o for o in rows
@@ -184,6 +185,7 @@ def confirm_payment(order_id):
         )
     except OrderError as exc:
         return _order_error(exc)
+    publish_order_event(order, "payment_confirmed", notify_kitchen=True, notify_student=True)
     return success_response("Payment confirmed", {"order": serialize_order(order)})
 
 
@@ -202,6 +204,7 @@ def reject_payment(order_id):
         )
     except OrderError as exc:
         return _order_error(exc)
+    publish_order_event(order, "payment_rejected", notify_kitchen=False, notify_student=True)
     data = serialize_order(order)
     meta = getattr(order, "_rejection_meta", None) or {}
     data["payment_rejection_count"] = meta.get("payment_rejection_count", 0)
@@ -237,6 +240,7 @@ def cancel_preparing_order_route(order_id):
     except OrderError as exc:
         return _order_error(exc)
 
+    publish_order_event(order, "order_cancelled", notify_kitchen=True, notify_student=True)
     data = serialize_order(order)
     data["refund_required"] = refund_required
     return success_response("Order cancelled", data)

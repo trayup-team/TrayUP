@@ -197,7 +197,7 @@ def test_high_traffic_lookup_indexes_and_7_day_game_session_cleanup(app, student
     old_session = GameSession(
         id="sess-old-8d",
         user_id=student.id,
-        game_type="stack_burger",
+        game_type="order_memory",
         seed="1a2b3c4d",
         started_at=now - timedelta(days=8),
         completed_at=now - timedelta(days=8),

@@ -83,14 +83,14 @@ def wallet_for(user_id, **kwargs):
 
 def test_unauthenticated_cannot_read_wallet_or_start_reward_game(anon_client):
     assert anon_client.get("/api/games/wallet").status_code == 401
-    response = post_game(anon_client, "/api/games/sessions", {"game_type": "stack_burger"})
+    response = post_game(anon_client, "/api/games/sessions", {"game_type": "order_memory"})
     assert response.status_code == 401
 
 
 @pytest.mark.parametrize("role", ["ADMIN", "KITCHEN"])
 def test_staff_roles_cannot_earn_tokens(app, role):
     client, _user = create_role_client(app, role)
-    response = post_game(client, "/api/games/sessions", {"game_type": "stack_burger"})
+    response = post_game(client, "/api/games/sessions", {"game_type": "order_memory"})
     assert response.status_code == 403
     assert response.get_json()["error"]["code"] == "FORBIDDEN"
 
@@ -99,7 +99,7 @@ def test_mismatched_origin_is_rejected(client, monkeypatch):
     set_game_clock(monkeypatch, at(10, 20))
     response = client.post(
         "/api/games/sessions",
-        json={"game_type": "stack_burger"},
+        json={"game_type": "order_memory"},
         headers={"Origin": "https://attacker.example"},
     )
     assert response.status_code == 403
@@ -113,14 +113,14 @@ def test_configured_frontend_origin_is_required_for_reward_posts(app, client, mo
     app.config["GAME_FRONTEND_ORIGIN"] = "https://trayup.example"
     accepted = client.post(
         "/api/games/sessions",
-        json={"game_type": "stack_burger"},
+        json={"game_type": "order_memory"},
         headers={"Origin": "https://trayup.example"},
     )
     assert accepted.status_code == 201, accepted.get_json()
 
     rejected = client.post(
         "/api/games/sessions",
-        json={"game_type": "stack_burger"},
+        json={"game_type": "order_memory"},
         headers={"Origin": "https://not-trayup.example"},
     )
     assert rejected.status_code == 403
@@ -136,34 +136,34 @@ def test_game_page_is_not_frameable_and_guest_gets_free_play(anon_client):
 
 def test_open_hours_gate_blocks_closed_start_and_allows_open_start(client, monkeypatch):
     set_game_clock(monkeypatch, at(7, 59))
-    closed = post_game(client, "/api/games/sessions", {"game_type": "stack_burger"})
+    closed = post_game(client, "/api/games/sessions", {"game_type": "order_memory"})
     assert closed.status_code == 403
     assert closed.get_json()["error"]["code"] == "CANTEEN_CLOSED"
 
     set_game_clock(monkeypatch, at(10, 20))
-    opened = post_game(client, "/api/games/sessions", {"game_type": "stack_burger"})
+    opened = post_game(client, "/api/games/sessions", {"game_type": "order_memory"})
     assert opened.status_code == 201
 
 
 def test_submit_allows_two_minute_close_grace_only_for_started_open_session(client, monkeypatch):
     start = at(17, 59)
     set_game_clock(monkeypatch, start)
-    session = start_session(client, "stack_burger")
+    session = start_session(client, "order_memory")
     set_game_clock(monkeypatch, at(18, 1, 30))
     allowed = post_game(
         client,
         f"/api/games/sessions/{session['session_id']}/submit",
-        stack_payload(),
+        memory_payload(session["seed"]),
     )
     assert allowed.status_code == 200
 
     set_game_clock(monkeypatch, start)
-    late_session = start_session(client, "stack_burger")
+    late_session = start_session(client, "order_memory")
     set_game_clock(monkeypatch, at(18, 2, 1))
     blocked = post_game(
         client,
         f"/api/games/sessions/{late_session['session_id']}/submit",
-        stack_payload(),
+        memory_payload(late_session["seed"]),
     )
     assert blocked.status_code == 403
     assert blocked.get_json()["error"]["code"] == "CANTEEN_CLOSED"
@@ -267,18 +267,19 @@ def test_max_warning_can_be_acknowledged(client, student, monkeypatch):
 def test_session_replay_and_expired_session_are_rejected(client, monkeypatch):
     now = at(10, 20)
     set_game_clock(monkeypatch, now)
-    session = start_session(client, "stack_burger")
-    set_game_clock(monkeypatch, now + timedelta(seconds=10))
+    session = start_session(client, "order_memory")
+    payload = memory_payload(session["seed"])
+    set_game_clock(monkeypatch, now + timedelta(seconds=30))
     url = f"/api/games/sessions/{session['session_id']}/submit"
-    first = post_game(client, url, stack_payload())
+    first = post_game(client, url, payload)
     assert first.status_code == 200
-    second = post_game(client, url, stack_payload())
+    second = post_game(client, url, payload)
     assert second.status_code == 409
 
     set_game_clock(monkeypatch, now)
-    expired = start_session(client, "stack_burger")
+    expired = start_session(client, "order_memory")
     set_game_clock(monkeypatch, now + timedelta(minutes=6))
-    too_late = post_game(client, f"/api/games/sessions/{expired['session_id']}/submit", stack_payload())
+    too_late = post_game(client, f"/api/games/sessions/{expired['session_id']}/submit", memory_payload(expired["seed"]))
     assert too_late.status_code == 409
     assert too_late.get_json()["error"]["code"] == "GAME_SESSION_EXPIRED"
 
@@ -437,7 +438,7 @@ def test_revoked_user_session_cannot_access_reward_endpoints(app, student, monke
 
     assert test_client.get("/api/games/wallet").status_code == 401
     assert test_client.get("/api/games/history").status_code == 401
-    assert post_game(test_client, "/api/games/sessions", {"game_type": "stack_burger"}).status_code == 401
+    assert post_game(test_client, "/api/games/sessions", {"game_type": "order_memory"}).status_code == 401
 
 
 def test_production_mode_without_configured_game_origin_fails_closed(app, client, monkeypatch):
@@ -446,7 +447,7 @@ def test_production_mode_without_configured_game_origin_fails_closed(app, client
     monkeypatch.setitem(app.config, "TESTING", False)
     monkeypatch.setitem(app.config, "IS_PRODUCTION", True)
     monkeypatch.setitem(app.config, "GAME_FRONTEND_ORIGIN", "")
-    res = post_game(client, "/api/games/sessions", {"game_type": "stack_burger"})
+    res = post_game(client, "/api/games/sessions", {"game_type": "order_memory"})
     assert res.status_code == 403
     assert res.get_json()["error"]["code"] == "ORIGIN_FORBIDDEN"
 
@@ -533,18 +534,18 @@ def test_bot_cadence_and_repeated_rejections_trigger_suspicious_lockout(client, 
     now = at(10, 20)
     set_game_clock(monkeypatch, now)
 
-    # Sub-55ms rapid-fire bot taps on stack_burger must be rejected, and 5 rejections lock out new sessions.
+    # Malformed/bot submissions on order_memory must be rejected, and 5 rejections lock out new sessions.
     for idx in range(5):
-        sess = start_session(client, "stack_burger")
+        sess = start_session(client, "order_memory")
         set_game_clock(monkeypatch, now + timedelta(seconds=idx + 2))
         res = post_game(
             client,
             f"/api/games/sessions/{sess['session_id']}/submit",
-            {"taps": [0, 10, 10, 10], "elapsed_ms": 1000},
+            {"selections": [{"round": 0, "item": 99, "elapsed_ms": 10}], "elapsed_ms": 1000},
         )
         assert res.status_code == 400
 
-    blocked = post_game(client, "/api/games/sessions", {"game_type": "stack_burger"})
+    blocked = post_game(client, "/api/games/sessions", {"game_type": "order_memory"})
     assert blocked.status_code == 429
     assert blocked.get_json()["error"]["code"] == "SUSPICIOUS_ACTIVITY"
 
@@ -554,7 +555,7 @@ def test_concurrent_active_session_cap_expires_oldest_session(client, monkeypatc
     ids = []
     for idx in range(4):
         set_game_clock(monkeypatch, now + timedelta(seconds=idx))
-        ids.append(start_session(client, "stack_burger")["session_id"])
+        ids.append(start_session(client, "order_memory")["session_id"])
 
     oldest = db.session.get(GameSession, ids[0])
     newest = db.session.get(GameSession, ids[3])
@@ -699,7 +700,7 @@ def test_admin_rewards_endpoints_rbac_search_toggle_and_audited_adjustment(app, 
     assert overview.status_code == 200
     ov_data = overview.get_json()["data"]
     assert ov_data["summary"]["tokens_currently_held"] == 40
-    assert len(ov_data["games"]) == 6
+    assert len(ov_data["games"]) == 5
 
     wallets_res = admin_client.get(f"/api/admin/rewards/wallets?q={student.mobile_number[-4:]}")
     assert wallets_res.status_code == 200
@@ -733,5 +734,12 @@ def test_admin_rewards_endpoints_rbac_search_toggle_and_audited_adjustment(app, 
     disabled_start = post_game(client, "/api/games/sessions", {"game_type": "dino_runner"})
     assert disabled_start.status_code == 403
     assert disabled_start.get_json()["error"]["code"] == "GAME_DISABLED"
-    enabled_start = post_game(client, "/api/games/sessions", {"game_type": "stack_burger"})
+    enabled_start = post_game(client, "/api/games/sessions", {"game_type": "order_memory"})
     assert enabled_start.status_code == 201
+
+
+def test_removed_stack_burger_is_rejected(client, monkeypatch):
+    set_game_clock(monkeypatch, at(10, 20))
+    res = post_game(client, "/api/games/sessions", {"game_type": "stack_burger"})
+    assert res.status_code == 400
+    assert res.get_json()["error"]["code"] == "INVALID_GAME_TYPE"

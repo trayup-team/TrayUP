@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Geofence Settings — TrayUP Admin</title>
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/admin-panel.css">
+  <link rel="stylesheet" href="../css/admin.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" crossorigin="anonymous">
+</head>
+<body class="admin-shell" data-page="geofence.html">
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <a class="brand" href="../index.html"><span class="brand-mark"></span><span>TrayUP</span></a>
+      <nav id="admin-nav"></nav>
+    </aside>
+    <main class="admin-main">
+      <header class="admin-header">
+        <strong>Geofence settings</strong>
+        <button class="btn btn-secondary" id="logout">Log out</button>
+      </header>
+      <section class="admin-content" id="geofence-root">
+        <h1 class="admin-title">Building Geofence Settings</h1>
+        <p class="muted">CMR University — School of Engineering and Technology (SOET Building), Bengaluru</p>
+        <div class="card" style="margin-top:18px;padding:22px">
+          <div class="empty-state">
+            <h3>Loading geofence configuration…</h3>
+            <p>Authoritative building perimeter and audit history are being loaded from the server.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="../shared/config.js"></script>
+  <script src="../shared/storage.js"></script>
+  <script src="../shared/mode.js"></script>
+  <script src="../shared/admin-ui.js"></script>
+  <script src="../shared/api.js"></script>
+  <script src="../shared/auth.js"></script>
+  <script src="../shared/notifications.js"></script>
+  <script src="../shared/admin-panel.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" crossorigin="anonymous"></script>
+  <script src="./js/geofence.js"></script>
+</body>
+</html>

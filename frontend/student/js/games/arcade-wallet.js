@@ -13,7 +13,6 @@
 
   // Titles for older token rows that still name a game from the previous arcade.
   var LEGACY_GAME_TITLES = {
-    stack_burger: "Stack the Burger",
     order_memory: "Order Memory Rush",
     dino_runner: "Campus Dino Sprint",
     flappy_bird: "Flappy Canteen",

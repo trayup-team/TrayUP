@@ -52,6 +52,7 @@
     rewards: "M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.86L12 17.77 5.82 21 7 14.14 2 9.27l7.1-1.01z",
     staff: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8",
     settings: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1",
+    geofence: "M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10zM12 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
     logout: "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9",
     menuToggle: "M4 7h16M4 12h16M4 17h16",
     close: "M6 6l12 12M18 6L6 18",
@@ -433,6 +434,7 @@
     { key: "refunds", label: "Refunds", href: "refunds.html" },
     { key: "rewards", label: "Rewards", href: "rewards.html" },
     { key: "staff", label: "Staff", href: "staff.html" },
+    { key: "geofence", label: "Geofence", href: "geofence.html" },
     { key: "settings", label: "Settings", href: "settings.html" }
   ];
 

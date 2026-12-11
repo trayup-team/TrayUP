@@ -47,11 +47,11 @@ MATRIX = [
     ("GET", "/menu", PUBLIC),
     ("GET", "/games", PUBLIC),
     ("GET", "/games/", PUBLIC),
+    ("GET", "/games/order-memory", PUBLIC),
     ("GET", "/games/chrome-dino", PUBLIC),
     ("GET", "/games/flappy-bird", PUBLIC),
     ("GET", "/games/hopy", PUBLIC),
     ("GET", "/games/hopy/", PUBLIC),
-    ("GET", "/games/hopy/<path:filename>", PUBLIC),
     ("GET", "/games/snake", PUBLIC),
     ("GET", "/orders", PUBLIC),
     ("GET", "/cart", PUBLIC),
@@ -60,6 +60,7 @@ MATRIX = [
     ("GET", "/profile", PUBLIC),
     ("GET", "/admin", PUBLIC),
     ("GET", "/admin/rewards", PUBLIC),
+    ("GET", "/admin/geofence", PUBLIC),
     ("GET", "/kitchen", PUBLIC),
     ("GET", "/scanner", PUBLIC),
     ("GET", "/frontend/", PUBLIC),
@@ -128,6 +129,8 @@ MATRIX = [
     ("POST", "/api/games/sessions", STUDENT_ONLY),
     ("POST", "/api/games/sessions/<session_id>/submit", STUDENT_ONLY),
     ("POST", "/api/games/wallet/ack-max-warning", STUDENT_ONLY),
+    ("GET", "/api/realtime/orders/events", STUDENT_ONLY),
+    ("GET", "/ws/orders", STUDENT_ONLY),
     # Kitchen staff and admins
     ("GET", "/api/kitchen/orders", KITCHEN_AND_ADMIN),
     ("PATCH", "/api/kitchen/orders/<int:order_id>/status", KITCHEN_AND_ADMIN),
@@ -139,6 +142,8 @@ MATRIX = [
     ("GET", "/api/kitchen/students", KITCHEN_AND_ADMIN),
     ("POST", "/api/kitchen/users/<int:user_id>/block", KITCHEN_AND_ADMIN),
     ("POST", "/api/kitchen/orders/<int:order_id>/cancel", KITCHEN_AND_ADMIN),
+    ("GET", "/api/realtime/kitchen/events", KITCHEN_AND_ADMIN),
+    ("GET", "/ws/kitchen", KITCHEN_AND_ADMIN),
     # Admins only
     ("GET", "/api/admin/staff", ADMIN_ONLY),
     ("POST", "/api/admin/staff", ADMIN_ONLY),
@@ -178,6 +183,10 @@ MATRIX = [
     ("GET", "/api/admin/rewards/wallets/<int:user_id>", ADMIN_ONLY),
     ("POST", "/api/admin/rewards/wallets/<int:user_id>/adjust", ADMIN_ONLY),
     ("PATCH", "/api/admin/rewards/games", ADMIN_ONLY),
+    ("GET", "/api/admin/geofence", ADMIN_ONLY),
+    ("PATCH", "/api/admin/geofence", ADMIN_ONLY),
+    ("POST", "/api/admin/geofence/override", ADMIN_ONLY),
+    ("GET", "/api/admin/geofence/audit", ADMIN_ONLY),
 ]
 
 MATRIX_KEYS = {(method, rule) for method, rule, _ in MATRIX}

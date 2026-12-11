@@ -1,4 +1,5 @@
 from flask import Blueprint, jsonify, request, session
+from flask_login import current_user
 from flask_wtf.csrf import generate_csrf
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
@@ -7,7 +8,13 @@ from app.extensions import db, limiter
 from app.responses import error_response, success_response
 from app.services.canteen_service import get_geofence_settings, get_status
 from app.services.geofence_service import (
+    MSG_OUTSIDE,
+    MSG_POOR_ACCURACY,
+    MSG_STALE_LOCATION,
     clear_verified_session,
+    get_public_geofence_status,
+    issue_location_token,
+    record_geofence_audit,
     store_verified_session,
     verify_coordinates,
 )
@@ -69,7 +76,8 @@ def canteen_status():
 
 @public_bp.get("/canteen/geofence")
 def canteen_geofence():
-    response = jsonify(get_geofence_settings())
+    """Return privacy-hardened geofence status (no coordinates exposed to students)."""
+    response = jsonify(get_public_geofence_status())
     response.headers["Cache-Control"] = "no-store"
     return response, 200
 
@@ -82,38 +90,77 @@ def verify_canteen_geofence():
         return error_response("INVALID_JSON", "Request body must be a JSON object.", 400)
 
     cfg = get_geofence_settings()
-    if not cfg["enabled"]:
-        return success_response("Campus location check is currently disabled.", {
+    public_status = get_public_geofence_status()
+    if not public_status["enabled"]:
+        return success_response("Location verification is currently not required.", {
             "allowed": True,
+            "uncertain": False,
             "enabled": False,
+            "override_active": public_status["override_active"],
             "name": cfg["name"],
             "radius_m": cfg["radius_m"],
+            "version": cfg["version"],
         })
 
     try:
-        result = verify_coordinates(payload.get("lat"), payload.get("lng"), cfg=cfg)
+        result = verify_coordinates(
+            payload.get("lat"),
+            payload.get("lng"),
+            cfg=cfg,
+            accuracy_m=payload.get("accuracy_m", payload.get("accuracy")),
+            reading_timestamp_ms=payload.get("timestamp", payload.get("timestamp_ms")),
+        )
     except ValueError as exc:
         clear_verified_session(session)
         return error_response("INVALID_LOCATION", str(exc), 400)
 
-    if not result["allowed"]:
+    if result.get("uncertain"):
         clear_verified_session(session)
-        dist = int(round(result["distance_m"]))
+        code = result.get("code") or "POOR_ACCURACY"
+        msg = MSG_STALE_LOCATION if code == "STALE_LOCATION" else MSG_POOR_ACCURACY
         return (
             jsonify({
                 "success": False,
-                "message": (
-                    f"Access is restricted to {result['name']} (within {result['radius_m']}m). "
-                    f"You appear to be about {dist}m away."
-                ),
+                "message": msg,
+                "error": {"code": code},
+                "data": result,
+            }),
+            422,
+        )
+
+    if not result["allowed"]:
+        clear_verified_session(session)
+        if result["distance_m"] > 5000:
+            try:
+                record_geofence_audit(
+                    admin_id=None,
+                    action="suspicious_distant_attempt",
+                    status="blocked",
+                    metadata={
+                        "distance_m": result["distance_m"],
+                        "accuracy_m": result.get("accuracy_m"),
+                        "user_id": current_user.id if current_user.is_authenticated else None,
+                        "ip": request.remote_addr,
+                    },
+                    commit=True,
+                )
+            except Exception:
+                db.session.rollback()
+        return (
+            jsonify({
+                "success": False,
+                "message": MSG_OUTSIDE,
                 "error": {"code": "OUTSIDE_GEOFENCE"},
                 "data": result,
             }),
             403,
         )
 
+    subject_id = current_user.id if current_user.is_authenticated else session.get("sid")
+    token = issue_location_token(subject_id, cfg, result["distance_m"])
     store_verified_session(session, cfg, result["lat"], result["lng"], result["distance_m"])
-    return success_response("Location confirmed inside campus.", result)
+    response_data = {**result, "location_token": token}
+    return success_response("Location verified inside the authorized SOET Building area.", response_data)
 
 
 @public_bp.get("/canteen/pickup-slots")

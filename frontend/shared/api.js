@@ -24,8 +24,6 @@
     return error;
   }
 
-  // Used when a failed response has no JSON message, for example a gateway error page from the
-  // hosting proxy or a server crash. The status code is kept in the text so it can be reported.
   function isGatewayStatus(status) {
     return status === 502 || status === 503 || status === 504;
   }
@@ -48,8 +46,6 @@
     }
   }
 
-  // The CSRF token is tied to the server session, so it is fetched once and reused until
-  // the server rejects it (after login/logout, or when it expires). Its body read is timed too.
   function getCsrfToken() {
     assertLiveMode();
     if (!csrfTokenPromise) {
@@ -84,10 +80,20 @@
     if (callerSignal?.aborted) throw requestAbortError();
 
     const headers = { "Accept": "application/json", ...(extraHeaders || {}) };
+    const geoToken = window.trayGeofence?.getToken?.();
+    if (geoToken && headers["X-Location-Token"] === undefined) {
+      headers["X-Location-Token"] = String(geoToken);
+    }
     const geoCoords = window.trayGeofence?.getCoords?.();
     if (geoCoords && Number.isFinite(geoCoords.lat) && Number.isFinite(geoCoords.lng)) {
       if (headers["X-User-Lat"] === undefined) headers["X-User-Lat"] = String(geoCoords.lat);
       if (headers["X-User-Lng"] === undefined) headers["X-User-Lng"] = String(geoCoords.lng);
+      if (Number.isFinite(geoCoords.accuracy_m) && headers["X-User-Accuracy"] === undefined) {
+        headers["X-User-Accuracy"] = String(geoCoords.accuracy_m);
+      }
+      if (Number.isFinite(geoCoords.timestamp) && headers["X-User-Location-Ts"] === undefined) {
+        headers["X-User-Location-Ts"] = String(geoCoords.timestamp);
+      }
     }
     const options = { method, credentials: "include", headers };
     if (body !== undefined) {
@@ -128,8 +134,14 @@
       error.code = data?.error?.code || (isGatewayStatus(response.status) ? "SERVER_UNAVAILABLE" : undefined);
       error.data = data;
       if (
-        response.status === 403 &&
-        (error.code === "LOCATION_REQUIRED" || error.code === "OUTSIDE_GEOFENCE" || error.code === "INVALID_LOCATION")
+        (response.status === 403 || response.status === 422) &&
+        (
+          error.code === "LOCATION_REQUIRED" ||
+          error.code === "OUTSIDE_GEOFENCE" ||
+          error.code === "INVALID_LOCATION" ||
+          error.code === "POOR_ACCURACY" ||
+          error.code === "STALE_LOCATION"
+        )
       ) {
         window.trayGeofence?.forceReverify?.(error.message);
       }
@@ -144,7 +156,6 @@
     try {
       return await send(method, path, body, extraHeaders, callerSignal);
     } catch (error) {
-      // A CSRF rejection happens before the view runs, so retrying once with a fresh token is safe.
       if (unsafeMethods.has(method) && error.code === "CSRF_TOKEN_INVALID" && !callerSignal?.aborted) {
         csrfTokenPromise = null;
         return send(method, path, body, extraHeaders, callerSignal);

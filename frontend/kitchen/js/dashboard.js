@@ -502,7 +502,24 @@
   loadPendingConfirmations();
   loadStudents();
   if (!demoMode) {
-    const poll = setInterval(() => { load(); loadPendingConfirmations(); }, 10000);
-    window.addEventListener("pagehide", () => clearInterval(poll));
+    const rt = window.trayRealtime?.connect?.({
+      channel: "kitchen",
+      onEvent: (ev) => {
+        const d = ev?.data || {};
+        if (ev?.type === "payment_claim_submitted") {
+          const amt = (Number(d.total_paise || 0) / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+          pushKitchenNotification("payment", `New UPI Payment — ₹${amt}`, `${d.order_number || "#" + d.order_id} · ${d.student_name || "Student"}`);
+        } else if (ev?.type === "order_paid" || ev?.type === "payment_confirmed") {
+          pushKitchenNotification("order", `Confirmed Order ${d.order_number || "#" + d.order_id}`, `${d.student_name || "Student"} · Ready to prepare`);
+        }
+        load();
+        loadPendingConfirmations();
+      }
+    });
+    const poll = setInterval(() => { load(); loadPendingConfirmations(); }, 20000);
+    window.addEventListener("pagehide", () => {
+      clearInterval(poll);
+      rt?.close?.();
+    });
   }
 })();

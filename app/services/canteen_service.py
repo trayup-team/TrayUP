@@ -11,6 +11,7 @@ from app.services.geofence_service import (
     DEFAULT_GEOFENCE_LNG,
     DEFAULT_GEOFENCE_NAME,
     DEFAULT_GEOFENCE_RADIUS_M,
+    DEFAULT_MAX_ACCURACY_M,
     MAX_GEOFENCE_RADIUS_M,
     MIN_GEOFENCE_RADIUS_M,
     parse_coordinate,
@@ -71,6 +72,12 @@ def _canteen_snapshot():
                 "geofence_lat": DEFAULT_GEOFENCE_LAT,
                 "geofence_lng": DEFAULT_GEOFENCE_LNG,
                 "geofence_radius_m": DEFAULT_GEOFENCE_RADIUS_M,
+                "geofence_max_accuracy_m": DEFAULT_MAX_ACCURACY_M,
+                "geofence_version": 1,
+                "geofence_updated_at": None,
+                "geofence_updated_by_id": None,
+                "geofence_override_until": None,
+                "geofence_override_reason": None,
             }
         return {
             "exists": True,
@@ -93,6 +100,12 @@ def _canteen_snapshot():
             "geofence_lat": float(settings.geofence_lat) if settings.geofence_lat is not None else DEFAULT_GEOFENCE_LAT,
             "geofence_lng": float(settings.geofence_lng) if settings.geofence_lng is not None else DEFAULT_GEOFENCE_LNG,
             "geofence_radius_m": int(settings.geofence_radius_m) if settings.geofence_radius_m is not None else DEFAULT_GEOFENCE_RADIUS_M,
+            "geofence_max_accuracy_m": int(settings.geofence_max_accuracy_m) if getattr(settings, "geofence_max_accuracy_m", None) is not None else DEFAULT_MAX_ACCURACY_M,
+            "geofence_version": int(settings.geofence_version) if getattr(settings, "geofence_version", None) is not None else 1,
+            "geofence_updated_at": settings.geofence_updated_at.isoformat() if getattr(settings, "geofence_updated_at", None) else None,
+            "geofence_updated_by_id": getattr(settings, "geofence_updated_by_id", None),
+            "geofence_override_until": settings.geofence_override_until.isoformat() if getattr(settings, "geofence_override_until", None) else None,
+            "geofence_override_reason": getattr(settings, "geofence_override_reason", None),
         }
 
     return canteen_cache.get_or_set("settings_snapshot", _load)
@@ -139,6 +152,12 @@ def get_geofence_settings():
         "lat": float(snap["geofence_lat"]),
         "lng": float(snap["geofence_lng"]),
         "radius_m": int(snap["geofence_radius_m"]),
+        "max_accuracy_m": int(snap["geofence_max_accuracy_m"]),
+        "version": int(snap["geofence_version"]),
+        "updated_at": snap["geofence_updated_at"],
+        "updated_by_id": snap["geofence_updated_by_id"],
+        "override_until": snap["geofence_override_until"],
+        "override_reason": snap["geofence_override_reason"],
     }
 
 
@@ -213,6 +232,9 @@ def get_settings():
         "geofence_lat": snap["geofence_lat"],
         "geofence_lng": snap["geofence_lng"],
         "geofence_radius_m": snap["geofence_radius_m"],
+        "geofence_max_accuracy_m": snap["geofence_max_accuracy_m"],
+        "geofence_version": snap["geofence_version"],
+        "geofence_override_until": snap["geofence_override_until"],
     }
 
 
@@ -417,6 +439,13 @@ def update_details(data):
     current.geofence_name = geofence_name
     current.geofence_lat = geofence_lat
     current.geofence_lng = geofence_lng
+    if (
+        current.geofence_enabled != geofence_enabled
+        or current.geofence_lat != geofence_lat
+        or current.geofence_lng != geofence_lng
+        or current.geofence_radius_m != geofence_radius_m
+    ):
+        current.geofence_version = int(getattr(current, "geofence_version", 1) or 1) + 1
     current.geofence_radius_m = geofence_radius_m
     db.session.commit()
     invalidate_canteen_cache()

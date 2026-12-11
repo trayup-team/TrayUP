@@ -1,4 +1,4 @@
-from flask import Blueprint, current_app, make_response, request
+from flask import Blueprint, current_app, make_response, request, session
 from flask_login import current_user, login_required
 
 from app.extensions import csrf, db, limiter
@@ -7,7 +7,9 @@ from app.security.permissions import roles_required
 from app.responses import error_response, success_response
 from app.services.collection_service import build_receipt_token
 from app.services.errors import OrderError
+from app.services.geofence_service import enforce_order_geofence
 from app.services.order_service import expire_order, payment_window_closed
+from app.services.realtime_service import publish_order_event
 from app.services.upi_payment_service import (
     available_payment_methods,
     check_phonepe_order_status,
@@ -98,6 +100,15 @@ def submit_upi_claim_route():
     order_id = payload.get("order_id")
     if isinstance(order_id, bool) or not isinstance(order_id, int) or order_id < 1:
         return error_response("INVALID_ORDER_ID", "order_id must be a positive whole number.", 400)
+    geofence_ok, geofence_err = enforce_order_geofence(
+        payload,
+        request.headers,
+        session,
+        subject_id=current_user.id,
+    )
+    if not geofence_ok:
+        code, message, status = geofence_err
+        return error_response(code, message, status)
     try:
         order = submit_upi_claim(
             order_id,
@@ -107,6 +118,7 @@ def submit_upi_claim_route():
     except OrderError as exc:
         db.session.rollback()
         return _order_error(exc)
+    publish_order_event(order, "payment_claim_submitted", notify_kitchen=True, notify_student=True)
     has_receipt = (
         order.order_status != OrderStatus.CANCELLED
         and order.payment_status == PaymentStatus.PAID
@@ -151,6 +163,7 @@ def complete_sandbox_payment_route():
         notes="Sandbox payment completed",
     ))
     db.session.commit()
+    publish_order_event(order, "order_paid", notify_kitchen=True, notify_student=True)
     return success_response("Sandbox payment completed", {
         "payment_status": order.payment_status,
         "order_status": order.order_status,

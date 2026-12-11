@@ -9,6 +9,7 @@ from app.responses import error_response, success_response
 from app.services.collection_service import as_utc, get_student_collection_qr
 from app.services.errors import OrderError
 from app.services.geofence_service import enforce_order_geofence
+from app.services.realtime_service import publish_order_event
 from app.services.user_block_service import is_phone_blocked
 from app.services.order_details import parse_customer_details
 from app.services.order_query_service import (
@@ -51,7 +52,12 @@ def create_order_route():
             403,
         )
 
-    geofence_ok, geofence_err = enforce_order_geofence(payload, request.headers, session)
+    geofence_ok, geofence_err = enforce_order_geofence(
+        payload,
+        request.headers,
+        session,
+        subject_id=current_user.id,
+    )
     if not geofence_ok:
         code, message, status = geofence_err
         return error_response(code, message, status)
@@ -82,20 +88,25 @@ def create_order_route():
             )
         except OrderError as exc:
             db.session.rollback()
-            # If the order was already confirmed in a concurrent race, return the fresh order
-            # cleanly instead of surfacing a payment error.
             if exc.code == "ORDER_NOT_PAYABLE":
                 fresh = db.session.get(Order, order.id) or order
                 data = serialize_order(fresh, raw_token)
             else:
                 return _order_error(exc)
         except Exception:
-            # Order is already safely committed; log and return it so the client can
-            # fall back to POST /api/payments/upi/initiate without losing the order.
             db.session.rollback()
             current_app.logger.exception("Inline UPI initiation failed for order %s", order.id)
 
     if raw_token is not None:
+        # Order is persisted in DB first; now publish real-time notification.
+        # Only alert kitchen immediately when payment is already verified (e.g. token-covered order).
+        is_paid = order.payment_status == PaymentStatus.PAID
+        publish_order_event(
+            order,
+            "order_paid" if is_paid else "order_created",
+            notify_kitchen=is_paid,
+            notify_student=True,
+        )
         return success_response("Order created successfully", data, 201)
 
     # Retry with the same Idempotency-Key: return the original order.
@@ -125,7 +136,6 @@ def list_my_orders():
 def get_my_order(order_id):
     order = get_order_for_student(current_user.id, order_id)
     if order is None:
-        # Same response whether the order doesn't exist or belongs to someone else.
         return error_response("ORDER_NOT_FOUND", "Order not found.", 404)
 
     return success_response("Order retrieved", serialize_order(order, include_qr_svg=True))
@@ -157,7 +167,6 @@ def get_collection_qr(order_id):
         "expires_at": as_utc(token.expires_at).isoformat(),
         "order_number": order.order_number,
     })
-    # Keep the collection code out of browser and proxy caches.
     response.headers["Cache-Control"] = "no-store"
     return response, status
 
@@ -178,4 +187,5 @@ def cancel_my_unconfirmed_order(order_id):
         order = cancel_unconfirmed_order_by_student(order_id, current_user.id, reason.strip()[:200])
     except OrderError as exc:
         return _order_error(exc)
+    publish_order_event(order, "order_cancelled", notify_kitchen=True, notify_student=True)
     return success_response("Order cancelled", serialize_order(order, include_qr_svg=True))

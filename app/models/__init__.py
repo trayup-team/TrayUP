@@ -38,3 +38,4 @@ __all__ = [
     "PickupCapacity", "PickupReservation", "PickupStatus",
     "StudentTokenWallet", "GameSession", "TokenTransaction", "GameConfig",
 ]
+from app.models.geofence_audit import GeofenceAuditLog, OrderNotificationEvent

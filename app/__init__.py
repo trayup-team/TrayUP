@@ -6,9 +6,10 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 from app.responses import error_response
 from app.cli import register_cli
 from app.config import DEV_SECRET_KEY, config_map, validate_runtime_settings
-from app.extensions import csrf, db, limiter, login_manager, migrate
+from app.extensions import csrf, db, limiter, login_manager, migrate, sock
 from app.models.user import User, UserRole
 from app.routes.admin import admin_bp
+from app.routes.admin_geofence import admin_geofence_bp
 from app.routes.admin_orders import admin_orders_bp
 from app.routes.admin_staff import admin_staff_bp
 from app.routes.admin_management import admin_management_bp
@@ -21,6 +22,7 @@ from app.routes.kitchen import kitchen_bp
 from app.routes.orders import orders_bp
 from app.routes.payments import payments_bp
 from app.routes.public import public_bp
+from app.routes.realtime import realtime_bp, ws_bp
 from app.routes.recovery import recovery_bp
 from app.routes.reports import reports_bp
 from app.routes.games import games_bp
@@ -113,6 +115,7 @@ def create_app(config_name="production"):
     initialize_firebase(app)
     migrate.init_app(app, db)
     csrf.init_app(app)
+    sock.init_app(app)
 
     @app.errorhandler(429)
     def handle_rate_limited(exc):
@@ -129,8 +132,6 @@ def create_app(config_name="production"):
             db.session.rollback()
         except Exception:
             app.logger.exception("Could not roll back the database session while handling a 500 error.")
-        # Unhandled exceptions used to reach the browser as an HTML page, which the storefront
-        # could only show as "Request failed". API callers now get a JSON error with a message.
         orig = getattr(exc, "original_exception", None) or exc
         app.logger.error(
             "Unhandled error on %s %s",
@@ -193,12 +194,15 @@ def create_app(config_name="production"):
     app.register_blueprint(frontend_bp)
     app.register_blueprint(public_bp)
     app.register_blueprint(admin_bp)
+    app.register_blueprint(admin_geofence_bp)
     app.register_blueprint(account_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(orders_bp)
     app.register_blueprint(admin_orders_bp)
     app.register_blueprint(kitchen_bp)
     app.register_blueprint(payments_bp)
+    app.register_blueprint(realtime_bp)
+    app.register_blueprint(ws_bp)
     app.register_blueprint(admin_refunds_bp)
     app.register_blueprint(admin_rewards_bp)
     app.register_blueprint(admin_staff_bp)

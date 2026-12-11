@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>TrayUP Arcade</title>
-  <meta name="description" content="Four free mini-games built for campus breaks.">
+  <meta name="description" content="Five free mini-games built for campus breaks.">
   <link rel="stylesheet" href="../css/global.css?v=customer-design-system-v9">
   <link rel="stylesheet" href="../css/components.css?v=customer-design-system-v9">
   <link rel="stylesheet" href="../css/student.css?v=games-arcade-v2">
   <link rel="stylesheet" href="../css/responsive.css?v=customer-design-system-v9">
   <link rel="stylesheet" href="../vendor/astryx/theme.css">
   <link rel="stylesheet" href="../css/redesign.css?v=storefront-redesign-v2">
-  <link rel="stylesheet" href="../css/games.css?v=games-pages-v2">
+  <link rel="stylesheet" href="../css/games.css?v=games-pages-v3">
 </head>
 <body class="student-page trayup-games-page games-hub" data-game-mode="__GAME_MODE__" data-game-wallet="__GAME_WALLET__" data-game-mode-reason="__GAME_MODE_REASON__">
   <div id="app-header"></div>
@@ -21,7 +21,7 @@
       <div>
         <p class="eyebrow">Free Play</p>
         <h1>TrayUP Arcade</h1>
-        <p>Four mini-games built for campus breaks. Pick one and play right away. Your best scores stay on this device.</p>
+        <p>Five mini-games built for campus breaks. Pick one and play right away. Your best scores stay on this device.</p>
         <p>These games award no tokens. Any balance you already have still works at checkout.</p>
       </div>
       <div class="games-hero-controls">
@@ -60,8 +60,23 @@
     </section>
 
     <section id="game-cards" class="game-cards" aria-label="Arcade games">
+      <article class="game-card" data-game-card="order_memory">
+        <div class="game-card-art memory-art">
+          <img class="game-thumb-pixel" src="/assets/games/order-memory.png" alt="Order Memory Rush pixel art cafe counter" loading="lazy" decoding="async">
+        </div>
+        <div class="game-card-copy">
+          <div class="game-card-top"><p class="eyebrow">Canteen memory</p><span class="game-rate-pill">Free Play</span></div>
+          <h2><a href="/games/order-memory">Order Memory Rush</a></h2>
+          <p>Memorize each student's chai, samosa, Maggi, dosa, idli, and coffee order, then build their serving tray across 6 rounds.</p>
+          <div class="game-card-footer">
+            <a class="primary-button" href="/games/order-memory">Play Order Memory</a>
+          </div>
+        </div>
+      </article>
       <article class="game-card" data-game-card="chrome_dino">
-        <div class="game-card-art dino-art" data-game-figure="terrain" aria-hidden="true"></div>
+        <div class="game-card-art dino-art">
+          <img class="game-thumb-pixel" src="/assets/games/chrome-dino.png" alt="Chrome Dino voxel dinosaur with cacti and pterodactyl" loading="lazy" decoding="async">
+        </div>
         <div class="game-card-copy">
           <div class="game-card-top"><p class="eyebrow">Endless runner</p><span class="game-rate-pill">Free Play</span></div>
           <h2><a href="/games/chrome-dino">Chrome Dino</a></h2>
@@ -72,7 +87,9 @@
         </div>
       </article>
       <article class="game-card" data-game-card="flappy_bird">
-        <div class="game-card-art flappy-art" data-game-figure="rail" aria-hidden="true"></div>
+        <div class="game-card-art flappy-art">
+          <img class="game-thumb-pixel" src="/assets/games/flappy-bird.png" alt="Flappy Bird pixel art logo and green pipes" loading="lazy" decoding="async">
+        </div>
         <div class="game-card-copy">
           <div class="game-card-top"><p class="eyebrow">Precision flight</p><span class="game-rate-pill">Free Play</span></div>
           <h2><a href="/games/flappy-bird">Flappy Bird</a></h2>
@@ -83,7 +100,9 @@
         </div>
       </article>
       <article class="game-card" data-game-card="snake">
-        <div class="game-card-art snake-art" data-game-figure="branches" aria-hidden="true"></div>
+        <div class="game-card-art snake-art">
+          <img class="game-thumb-pixel" src="/assets/games/snake.png" alt="Retro pixel Snake game" loading="lazy" decoding="async">
+        </div>
         <div class="game-card-copy">
           <div class="game-card-top"><p class="eyebrow">Arcade classic</p><span class="game-rate-pill">Free Play</span></div>
           <h2><a href="/games/snake">Snake</a></h2>
@@ -94,13 +113,15 @@
         </div>
       </article>
       <article class="game-card" data-game-card="hopy">
-        <div class="game-card-art hopy-art" data-game-figure="elevator" aria-hidden="true"></div>
+        <div class="game-card-art hopy-art">
+          <img class="game-thumb-pixel" src="/assets/games/hopy.png" alt="Hopy pixel robot vertical jumper" loading="lazy" decoding="async">
+        </div>
         <div class="game-card-copy">
           <div class="game-card-top"><p class="eyebrow">Vertical climber</p><span class="game-rate-pill">Free Play</span></div>
-          <h2><a href="/games/hopy/">Hopy</a></h2>
+          <h2><a href="/games/hopy">Hopy</a></h2>
           <p>Land on platforms to bounce higher and steer around thorns and spike mines. Drunk and inverted-controls modifiers join in as you climb.</p>
           <div class="game-card-footer">
-            <a class="primary-button" href="/games/hopy/">Play Hopy</a>
+            <a class="primary-button" href="/games/hopy">Play Hopy</a>
           </div>
         </div>
       </article>

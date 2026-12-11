@@ -1,26 +1,37 @@
-/* Campus Geofence Gate for TrayUP student pages.
- * - Checks GET /api/canteen/geofence on load.
- * - When enabled === false (default), exits immediately with zero UI.
- * - When enabled === true, locks the page behind a full-screen gate until the
- *   student confirms GPS coordinates inside the configured campus perimeter.
- * - Refusing location access or being outside the perimeter keeps the student
- *   blocked and offers a Leave Website exit.
- * - Exposes window.trayGeofence for api.js header attachment & server-driven re-verification.
+/* Building-Level Geofence Gate for TrayUP student pages.
+ * - Checks GET /api/canteen/geofence on load (privacy-hardened: no coordinates exposed to JS).
+ * - When enabled === false (default or emergency override active), exits cleanly with zero UI.
+ * - When enabled === true, requires high-accuracy GPS verification inside the SOET Building perimeter.
+ * - Accuracy-aware: poor GPS accuracy (422 POOR_ACCURACY) or stale reading (422 STALE_LOCATION)
+ *   prompts a clean retry without granting access.
+ * - Stores short-lived signed location_token from backend in memory/sessionStorage (never localStorage)
+ *   and re-locks immediately if geolocation permission is revoked.
  */
 (function () {
   "use strict";
 
-  const STORAGE_KEY = "trayup_geofence_pass_v1";
-  const PASS_TTL_MS = 15 * 60 * 1000; // 15 minutes client cache; server enforces 30 min session TTL
+  const STORAGE_KEY = "trayup_geofence_pass_v2";
+  const PASS_TTL_MS = 10 * 60 * 1000; // Matches 10-minute signed backend token TTL
   const GATE_ID = "trayup-geofence-gate";
   const STYLE_ID = "trayup-geofence-style";
   const LEAVE_URL = "https://www.google.com";
 
+  const MSG_OUTSIDE =
+    "TrayUP is currently available only within the authorized SOET Building area. " +
+    "Please enter the permitted location and try again.";
+  const MSG_PERMISSION =
+    "Location permission is required to verify your access to TrayUP. " +
+    "Please enable location access and try again.";
+  const MSG_POOR_ACCURACY =
+    "We couldn't accurately verify your location. " +
+    "Please move to an area with a clearer location signal and retry.";
+
   let activeConfig = null;
-  let verifiedCoords = null;
+  let verifiedState = null; // { lat, lng, accuracy_m, timestamp, token, version }
   let isLocked = false;
   let gateEl = null;
   let observer = null;
+  let permissionWatcherBound = false;
   let prevBodyOverflow = "";
   let hasSavedBodyOverflow = false;
 
@@ -32,8 +43,8 @@
     return Boolean(window.trayMode && typeof window.trayMode.isDemo === "function" && window.trayMode.isDemo());
   }
 
-  function fingerprint(cfg) {
-    return `${Number(cfg.lat).toFixed(6)},${Number(cfg.lng).toFixed(6)},${parseInt(cfg.radius_m, 10)}`;
+  function configKey(cfg) {
+    return `v${parseInt(cfg.version || 1, 10)},r${parseInt(cfg.radius_m || 60, 10)},a${parseInt(cfg.max_accuracy_m || 30, 10)}`;
   }
 
   function readPass(cfg) {
@@ -42,27 +53,29 @@
       if (!raw) return null;
       const parsed = JSON.parse(raw);
       if (!parsed || typeof parsed !== "object") return null;
-      if (parsed.fp !== fingerprint(cfg)) return null;
+      if (parsed.key !== configKey(cfg)) return null;
       if (typeof parsed.ts !== "number" || Date.now() - parsed.ts > PASS_TTL_MS || parsed.ts > Date.now() + 60000) {
         return null;
       }
-      if (typeof parsed.lat !== "number" || typeof parsed.lng !== "number") return null;
-      if (!Number.isFinite(parsed.lat) || !Number.isFinite(parsed.lng)) return null;
+      if (!parsed.token || typeof parsed.token !== "string") return null;
       return parsed;
     } catch (_) {
       return null;
     }
   }
 
-  function writePass(cfg, lat, lng, distanceM) {
+  function writePass(cfg, data, lat, lng, accuracyM, readingTs) {
     const entry = {
-      fp: fingerprint(cfg),
+      key: configKey(cfg),
       ts: Date.now(),
+      token: data.location_token || null,
       lat: Number(lat),
       lng: Number(lng),
-      distance_m: typeof distanceM === "number" ? distanceM : 0
+      accuracy_m: Number.isFinite(accuracyM) ? Number(accuracyM) : null,
+      reading_ts: Number.isFinite(readingTs) ? Number(readingTs) : Date.now(),
+      distance_m: typeof data.distance_m === "number" ? data.distance_m : 0
     };
-    verifiedCoords = { lat: entry.lat, lng: entry.lng };
+    verifiedState = entry;
     try {
       window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(entry));
     } catch (_) {
@@ -71,7 +84,7 @@
   }
 
   function clearPass() {
-    verifiedCoords = null;
+    verifiedState = null;
     try {
       window.sessionStorage.removeItem(STORAGE_KEY);
     } catch (_) {
@@ -86,9 +99,10 @@
     style.textContent = [
       `#${GATE_ID}{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;background:rgba(10,14,22,0.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#f8fafc;}`,
       `#${GATE_ID} *{box-sizing:border-box;}`,
-      `#${GATE_ID} .tgf-card{width:100%;max-width:420px;background:#111827;border:1px solid rgba(255,255,255,0.12);border-radius:18px;padding:26px 22px;box-shadow:0 24px 60px rgba(0,0,0,0.55);text-align:center;}`,
+      `#${GATE_ID} .tgf-card{width:100%;max-width:440px;background:#111827;border:1px solid rgba(255,255,255,0.12);border-radius:18px;padding:28px 24px;box-shadow:0 24px 60px rgba(0,0,0,0.55);text-align:center;}`,
       `#${GATE_ID} .tgf-icon{width:56px;height:56px;margin:0 auto 14px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;background:rgba(249,115,22,0.16);color:#fb923c;border:1px solid rgba(249,115,22,0.35);}`,
       `#${GATE_ID} .tgf-icon.tgf-denied{background:rgba(239,68,68,0.16);color:#f87171;border-color:rgba(239,68,68,0.4);}`,
+      `#${GATE_ID} .tgf-icon.tgf-warn{background:rgba(245,158,11,0.16);color:#fbbf24;border-color:rgba(245,158,11,0.4);}`,
       `#${GATE_ID} .tgf-title{margin:0 0 10px;font-size:20px;font-weight:700;line-height:1.25;color:#ffffff;}`,
       `#${GATE_ID} .tgf-desc{margin:0 0 18px;font-size:14px;line-height:1.55;color:#cbd5e1;}`,
       `#${GATE_ID} .tgf-meta{margin:0 0 18px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.05);font-size:12.5px;line-height:1.45;color:#94a3b8;}`,
@@ -128,7 +142,7 @@
       gateEl.id = GATE_ID;
       gateEl.setAttribute("role", "dialog");
       gateEl.setAttribute("aria-modal", "true");
-      gateEl.setAttribute("aria-label", "Campus location verification");
+      gateEl.setAttribute("aria-label", "Building location verification");
     }
     const parent = document.body || document.documentElement;
     if (!parent.contains(gateEl)) {
@@ -174,7 +188,9 @@
     card.className = "tgf-card";
 
     const icon = document.createElement("div");
-    icon.className = opts.denied ? "tgf-icon tgf-denied" : "tgf-icon";
+    icon.className = opts.tone === "warn"
+      ? "tgf-icon tgf-warn"
+      : (opts.denied ? "tgf-icon tgf-denied" : "tgf-icon");
     icon.setAttribute("aria-hidden", "true");
     icon.textContent = opts.icon || "\uD83D\uDCCD";
     card.appendChild(icon);
@@ -216,24 +232,24 @@
 
   function showPrompt(customMessage) {
     const placeName = (activeConfig && activeConfig.name) || "CMR University SOET Building";
-    const radius = (activeConfig && activeConfig.radius_m) || 200;
+    const radius = (activeConfig && activeConfig.radius_m) || 60;
     renderCard({
       icon: "\uD83D\uDCCD",
-      title: "Confirm Campus Location",
+      title: "Verify Building Location",
       description:
         customMessage ||
-        `TrayUP is only available inside ${placeName}. Confirm your GPS location to access the website and place orders.`,
-      meta: `Allowed zone: ${placeName} (within ${radius}m). Refusing location access will block entry to TrayUP.`,
+        `TrayUP is available inside ${placeName} (all floors). Share your location to browse and place orders.`,
+      meta: `Authorized area: ${placeName} (within ${radius} m). Location is used only for access verification.`,
       buttons: [
         {
-          label: "Confirm My Location",
+          label: "Verify My Location",
           variant: "tgf-btn-primary",
           onClick: requestAndVerifyLocation
         },
         {
-          label: "Refuse & Leave Website",
+          label: "Leave Website",
           variant: "tgf-btn-ghost",
-          onClick: showRefusedScreen
+          onClick: showPermissionDeniedScreen
         }
       ]
     });
@@ -242,11 +258,11 @@
   function showVerifying(statusText) {
     renderCard({
       icon: "\uD83D\uDCE1",
-      title: "Checking Your Location...",
-      description: statusText || "Getting your GPS coordinates and verifying you are inside campus.",
+      title: "Verifying Your Location...",
+      description: statusText || "Obtaining a high-accuracy GPS reading for the SOET Building area.",
       buttons: [
         {
-          label: "Verifying...",
+          label: "Checking Location...",
           variant: "tgf-btn-primary",
           disabled: true
         }
@@ -254,25 +270,51 @@
     });
   }
 
-  function showRefusedScreen() {
+  function showPermissionDeniedScreen() {
     clearPass();
-    const placeName = (activeConfig && activeConfig.name) || "CMR University SOET Building";
     renderCard({
       icon: "\uD83D\uDEAB",
       denied: true,
-      title: "Access Blocked",
-      description: `You refused location access. Only students physically inside ${placeName} can use TrayUP.`,
-      meta: "If you are inside the building, tap Retry and allow location permission when your browser asks.",
+      title: "Location Permission Required",
+      description: MSG_PERMISSION,
+      meta: "Enable location permission in your browser site settings, then tap Retry Location Check.",
       buttons: [
+        {
+          label: "Retry Location Check",
+          variant: "tgf-btn-primary",
+          onClick: requestAndVerifyLocation
+        },
         {
           label: "Leave Website",
           variant: "tgf-btn-danger",
           onClick: leaveWebsite
-        },
+        }
+      ]
+    });
+  }
+
+  function showPoorAccuracyScreen(message, accuracyM, maxAccM) {
+    clearPass();
+    const accText =
+      typeof accuracyM === "number" && Number.isFinite(accuracyM)
+        ? `Reported GPS accuracy: ±${Math.round(accuracyM)} m (required: ≤${maxAccM || 30} m). Move near a window or corridor for a clearer signal.`
+        : "Move near a window or enable High Accuracy / Precise Location in device settings and retry.";
+    renderCard({
+      icon: "\uD83D\uDCF6",
+      tone: "warn",
+      title: "Weak Location Signal",
+      description: message || MSG_POOR_ACCURACY,
+      meta: accText,
+      buttons: [
         {
           label: "Retry Location Check",
-          variant: "tgf-btn-ghost",
+          variant: "tgf-btn-primary",
           onClick: requestAndVerifyLocation
+        },
+        {
+          label: "Leave Website",
+          variant: "tgf-btn-ghost",
+          onClick: leaveWebsite
         }
       ]
     });
@@ -280,29 +322,26 @@
 
   function showOutsideScreen(message, distanceM, radiusM) {
     clearPass();
-    const placeName = (activeConfig && activeConfig.name) || "CMR University SOET Building";
     const distText =
       typeof distanceM === "number" && Number.isFinite(distanceM)
-        ? `Measured distance: ~${Math.round(distanceM)}m away (allowed radius: ${radiusM || 200}m).`
-        : `Allowed zone: ${placeName}.`;
+        ? `Measured distance: ~${Math.round(distanceM)} m from the authorized SOET Building zone (limit: ${radiusM || 60} m).`
+        : "Authorized area: CMR University SOET Building.";
     renderCard({
       icon: "\uD83D\uDEAB",
       denied: true,
-      title: "Outside Campus Zone",
-      description:
-        message ||
-        `You are outside ${placeName}. TrayUP can only be accessed and ordered from inside the building.`,
+      title: "Outside Authorized Building Area",
+      description: message || MSG_OUTSIDE,
       meta: distText,
       buttons: [
+        {
+          label: "Re-check My Location",
+          variant: "tgf-btn-primary",
+          onClick: requestAndVerifyLocation
+        },
         {
           label: "Leave Website",
           variant: "tgf-btn-danger",
           onClick: leaveWebsite
-        },
-        {
-          label: "Re-check My Location",
-          variant: "tgf-btn-ghost",
-          onClick: requestAndVerifyLocation
         }
       ]
     });
@@ -314,7 +353,7 @@
       icon: "\u26A0\uFE0F",
       denied: true,
       title: title || "Location Check Failed",
-      description: message || "Could not verify your GPS location. Please enable Location/GPS on your phone and retry.",
+      description: message || MSG_POOR_ACCURACY,
       buttons: [
         {
           label: "Try Again",
@@ -344,7 +383,7 @@
     return data.csrf_token;
   }
 
-  async function postVerify(lat, lng, isRetry) {
+  async function postVerify(lat, lng, accuracyM, timestampMs, isRetry) {
     const base = getApiBaseUrl();
     const csrfToken = await fetchCsrfToken();
     const res = await fetch(`${base}/canteen/geofence/verify`, {
@@ -355,11 +394,16 @@
         "Content-Type": "application/json",
         "X-CSRFToken": csrfToken
       },
-      body: JSON.stringify({ lat, lng })
+      body: JSON.stringify({
+        lat,
+        lng,
+        accuracy_m: Number.isFinite(accuracyM) ? accuracyM : null,
+        timestamp: Number.isFinite(timestampMs) ? timestampMs : Date.now()
+      })
     });
     const data = await res.json().catch(() => null);
     if (res.status === 400 && data && data.error && data.error.code === "CSRF_TOKEN_INVALID" && !isRetry) {
-      return postVerify(lat, lng, true);
+      return postVerify(lat, lng, accuracyM, timestampMs, true);
     }
     return { status: res.status, ok: res.ok, data };
   }
@@ -367,38 +411,48 @@
   function requestAndVerifyLocation() {
     if (!navigator.geolocation || typeof navigator.geolocation.getCurrentPosition !== "function") {
       showErrorScreen(
-        "Location Unsupported",
-        "Your browser does not support GPS location. Open TrayUP on a modern mobile browser with Location enabled."
+        "Geolocation Not Supported",
+        "Your browser does not support GPS location verification. Open TrayUP on a modern browser with Location enabled."
       );
       return;
     }
 
-    showVerifying("Waiting for your browser to share GPS location...");
+    showVerifying("Waiting for your browser to share high-accuracy location...");
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
         const lat = pos && pos.coords ? pos.coords.latitude : NaN;
         const lng = pos && pos.coords ? pos.coords.longitude : NaN;
+        const accuracyM = pos && pos.coords && typeof pos.coords.accuracy === "number" ? pos.coords.accuracy : NaN;
+        const readingTs = pos && typeof pos.timestamp === "number" ? pos.timestamp : Date.now();
         if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
-          showErrorScreen("Invalid GPS Reading", "Received an invalid GPS coordinate. Please try again.");
+          showErrorScreen("Invalid Location Reading", MSG_POOR_ACCURACY);
           return;
         }
-        showVerifying("Verifying you are inside campus...");
+        showVerifying("Confirming your position inside the SOET Building area...");
         try {
-          const result = await postVerify(lat, lng, false);
-          if (result.ok && result.data && result.data.data && result.data.data.allowed) {
-            if (result.data.data.enabled === false) {
+          const result = await postVerify(lat, lng, accuracyM, readingTs, false);
+          const payload = (result.data && result.data.data) || {};
+          if (result.ok && payload.allowed) {
+            if (payload.enabled === false || payload.override_active) {
               clearPass();
               unmountGate();
               return;
             }
-            writePass(activeConfig, lat, lng, result.data.data.distance_m);
+            writePass(activeConfig, payload, lat, lng, accuracyM, readingTs);
             unmountGate();
             return;
           }
+          if (result.status === 422) {
+            showPoorAccuracyScreen(
+              (result.data && result.data.message) || MSG_POOR_ACCURACY,
+              payload.accuracy_m,
+              payload.max_accuracy_m || (activeConfig && activeConfig.max_accuracy_m)
+            );
+            return;
+          }
           if (result.status === 403) {
-            const payload = (result.data && result.data.data) || {};
             showOutsideScreen(
-              (result.data && result.data.message) || undefined,
+              (result.data && result.data.message) || MSG_OUTSIDE,
               payload.distance_m,
               payload.radius_m || (activeConfig && activeConfig.radius_m)
             );
@@ -406,40 +460,54 @@
           }
           showErrorScreen(
             "Verification Failed",
-            (result.data && result.data.message) || "Server could not verify your location. Please try again."
+            (result.data && result.data.message) || MSG_POOR_ACCURACY
           );
         } catch (_) {
           showErrorScreen(
             "Connection Error",
-            "Could not reach the TrayUP server to verify your location. Check your internet and try again."
+            "Could not reach the TrayUP server to verify your location. Check your internet connection and retry."
           );
         }
       },
       (err) => {
         if (err && err.code === 1) {
-          showRefusedScreen();
+          showPermissionDeniedScreen();
         } else if (err && err.code === 3) {
-          showErrorScreen(
-            "GPS Timed Out",
-            "Your phone took too long to get a GPS lock. Move near a window or turn on High Accuracy Location and retry."
+          showPoorAccuracyScreen(
+            "Location lookup timed out before a reliable GPS reading was received. Please move near a window and retry.",
+            NaN,
+            activeConfig && activeConfig.max_accuracy_m
           );
         } else {
-          showErrorScreen(
-            "Location Unavailable",
-            "Could not read your GPS position. Make sure Location / GPS is turned ON in your device settings."
-          );
+          showErrorScreen("Location Unavailable", MSG_PERMISSION);
         }
       },
       {
         enableHighAccuracy: true,
         timeout: 15000,
-        maximumAge: 0
+        maximumAge: 15000
       }
     );
   }
 
+  function bindPermissionWatcher() {
+    if (permissionWatcherBound || !navigator.permissions || typeof navigator.permissions.query !== "function") {
+      return;
+    }
+    permissionWatcherBound = true;
+    navigator.permissions.query({ name: "geolocation" }).then((status) => {
+      status.addEventListener("change", () => {
+        if (status.state === "denied" && activeConfig && activeConfig.enabled) {
+          clearPass();
+          showPermissionDeniedScreen();
+        }
+      });
+    }).catch(() => {});
+  }
+
   async function init() {
     if (isDemoMode()) return;
+    bindPermissionWatcher();
     try {
       const base = getApiBaseUrl();
       const res = await fetch(`${base}/canteen/geofence`, {
@@ -458,7 +526,7 @@
       activeConfig = cfg;
       const cached = readPass(cfg);
       if (cached) {
-        verifiedCoords = { lat: cached.lat, lng: cached.lng };
+        verifiedState = cached;
         return;
       }
       showPrompt();
@@ -468,7 +536,17 @@
   }
 
   window.trayGeofence = {
-    getCoords: () => (verifiedCoords ? { lat: verifiedCoords.lat, lng: verifiedCoords.lng } : null),
+    getCoords: () => (
+      verifiedState && Number.isFinite(verifiedState.lat) && Number.isFinite(verifiedState.lng)
+        ? {
+            lat: verifiedState.lat,
+            lng: verifiedState.lng,
+            accuracy_m: verifiedState.accuracy_m,
+            timestamp: verifiedState.reading_ts
+          }
+        : null
+    ),
+    getToken: () => (verifiedState && verifiedState.token ? verifiedState.token : null),
     clearPass,
     forceReverify: (message) => {
       clearPass();

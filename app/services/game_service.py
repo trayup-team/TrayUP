@@ -40,12 +40,6 @@ GAME_TYPES = frozenset(ALL_GAME_TYPES)
 
 GAME_CATALOG = (
     {
-        "game_type": "stack_burger",
-        "title": "Stack the Burger",
-        "category": "Timing Challenge",
-        "reward_rule": "1 token per 5 layers (max 10/round)",
-    },
-    {
         "game_type": "order_memory",
         "title": "Order Memory Rush",
         "category": "Memory Challenge",
@@ -470,10 +464,6 @@ def _memory_score(seed, payload):
 
 
 def _evaluate_game_submission(game_type, seed, payload, actual_elapsed_ms):
-    if game_type == "stack_burger":
-        if int(payload.get("elapsed_ms", -1)) > actual_elapsed_ms + 1500:
-            raise GameError("INVALID_GAME_INPUT", "The submitted duration exceeds the server session time.", 400)
-        return _stack_score(seed, payload, actual_elapsed_ms)
     if game_type == "order_memory":
         if int(payload.get("elapsed_ms", -1)) > actual_elapsed_ms + 1500:
             raise GameError("INVALID_GAME_INPUT", "The submitted duration exceeds the server session time.", 400)

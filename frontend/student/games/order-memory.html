@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Order Memory Rush — TrayUP Arcade</title>
+  <link rel="stylesheet" href="/css/order-memory.css">
+</head>
+<body>
+  <a class="arcade-back" href="/games">&larr; All games</a>
+  <main class="cabinet">
+    <div class="awning" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <div class="title-wrap">
+        <h1>Order Memory Rush</h1>
+        <span>TrayUP Canteen Counter &middot; 6 Rounds</span>
+      </div>
+      <div class="top-right">
+        <span class="pill gold" title="1 token per 3 correct items (max 10)">
+          <span id="hud-tokens">0</span> TKN
+        </span>
+        <button id="sound-btn" class="sound-btn" type="button">SFX On</button>
+      </div>
+    </header>
+
+    <section class="scene">
+      <div class="customer-bar" aria-live="polite">
+        <div class="avatar" id="customer-avatar" aria-hidden="true"></div>
+        <div class="speech">
+          <div class="speech-head">
+            <span class="customer-name" id="customer-name">Aarav (3rd Floor)</span>
+            <span class="round-tag" id="round-tag">Round 1 / 6</span>
+          </div>
+          <div class="ticket-slots" id="ticket-slots">
+            <span class="t-chip">Hit "Open Counter" to take the first order!</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="counter">
+        <div class="counter-top">
+          <span id="counter-msg">Watch the student's order, then build their tray.</span>
+          <span class="streak-badge" id="streak-badge">Score: 0 &middot; Best: 0</span>
+        </div>
+        <div class="steel-tray" id="steel-tray">
+          <span class="tray-empty">Your serving tray is empty</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="shelf" id="shelf" aria-label="Canteen items"></section>
+
+    <footer class="bottom">
+      <button id="go-btn" class="go-btn" type="button">Open Counter</button>
+      <div class="score-mini" id="hint-mini">
+        Tap or press 1&ndash;6<br>3 right = 1 Token
+      </div>
+    </footer>
+  </main>
+
+  <script src="/shared/config.js"></script>
+  <script src="/shared/geofence.js"></script>
+  <script src="/student/js/games/standalone/order-memory.js"></script>
+</body>
+</html>

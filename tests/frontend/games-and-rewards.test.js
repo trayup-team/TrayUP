@@ -107,7 +107,6 @@ const SAMPLE_OVERVIEW = {
     full_wallets_count: 1
   },
   games: [
-    { game_type: "stack_burger", title: "Stack the Burger", category: "Timing", reward_rule: "5 layers = 1 token", is_enabled: true, completed_sessions: 12, rejected_sessions: 0, avg_score: 18.5, max_score: 42, tokens_awarded: 36 },
     { game_type: "order_memory", title: "Order Memory Rush", category: "Memory", reward_rule: "3 picks = 1 token", is_enabled: true, completed_sessions: 8, rejected_sessions: 1, avg_score: 15, max_score: 33, tokens_awarded: 40 },
     { game_type: "dino_runner", title: "Chrome Dino Runner", category: "Reflex", reward_rule: "50 pts = 1 token", is_enabled: true, completed_sessions: 20, rejected_sessions: 2, avg_score: 210, max_score: 620, tokens_awarded: 80 },
     { game_type: "flappy_bird", title: "Flappy Canteen", category: "Arcade", reward_rule: "3 pipes = 1 token", is_enabled: true, completed_sessions: 10, rejected_sessions: 0, avg_score: 9, max_score: 24, tokens_awarded: 30 },
@@ -124,13 +123,13 @@ const SAMPLE_WALLETS = [
 ];
 
 describe("student games & checkout integration", () => {
-  const FOUR = ["chrome_dino", "flappy_bird", "snake", "hopy"];
+  const FIVE = ["order_memory", "chrome_dino", "flappy_bird", "snake", "hopy"];
 
   test("Free Play hub lists the four arcade games and makes zero API calls on load", async () => {
     const p = await loadGamesPage({ mode: "free" });
     assert.equal(p.calls.length, 0);
     const keys = [...p.doc.querySelectorAll("[data-game-card]")].map((el) => el.dataset.gameCard);
-    assert.deepEqual(keys, FOUR);
+    assert.deepEqual(keys, FIVE);
     assert.match(p.doc.getElementById("game-mode-badge").textContent, /Free Play mode/);
     assert.equal(p.doc.getElementById("wallet-history-section").hidden, true);
     assert.equal(p.doc.querySelector("[data-start-game]"), null);
@@ -142,7 +141,7 @@ describe("student games & checkout integration", () => {
     const rewrites = Object.fromEntries(vercel.rewrites.map((r) => [r.source, r.destination]));
     const p = await loadGamesPage({ mode: "free" });
     const hrefs = [...p.doc.querySelectorAll("[data-game-card] a.primary-button")].map((a) => a.getAttribute("href"));
-    assert.equal(hrefs.length, 4);
+    assert.equal(hrefs.length, 5);
     for (const href of hrefs) {
       const target = href.startsWith("/games/") ? rewrites[href] : href;
       assert.ok(target, `no rewrite for ${href}`);

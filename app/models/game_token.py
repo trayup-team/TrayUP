@@ -3,7 +3,6 @@ from datetime import datetime, timezone
 from app.extensions import db
 
 ALL_GAME_TYPES = (
-    "stack_burger",
     "order_memory",
     "dino_runner",
     "flappy_bird",

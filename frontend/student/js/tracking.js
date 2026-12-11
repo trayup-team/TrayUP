@@ -390,8 +390,28 @@
   });
 
   load(1);
-  livePollTimer = setInterval(refreshActiveOrdersSilently, 10000);
-  window.addEventListener("pagehide", () => clearInterval(livePollTimer));
+  const rtOrders = window.trayRealtime?.connect?.({
+    channel: "orders",
+    onEvent: (ev) => {
+      const d = ev?.data || {};
+      const st = String(d.order_status || "").toLowerCase();
+      if (st === "ready") {
+        window.trayNotify?.(`Order ${d.order_number || ""} is READY for pickup!`);
+      } else if (st === "preparing") {
+        window.trayNotify?.(`Order ${d.order_number || ""} is now being prepared.`);
+      } else if (ev?.type === "payment_confirmed") {
+        window.trayNotify?.(`Payment confirmed for ${d.order_number || "your order"}!`);
+      } else if (ev?.type === "payment_rejected") {
+        window.trayNotify?.(`Payment was rejected for ${d.order_number || "your order"}. Please check with the counter.`);
+      }
+      refreshActiveOrdersSilently();
+    }
+  });
+  livePollTimer = setInterval(refreshActiveOrdersSilently, 20000);
+  window.addEventListener("pagehide", () => {
+    clearInterval(livePollTimer);
+    rtOrders?.close?.();
+  });
   document.addEventListener("error", (event) => {
     const img = event.target;
     if (img instanceof HTMLImageElement && img.classList.contains("order-food-image")) {

@@ -1,9 +1,0 @@
-# Godot 4+ .gitignore
-.godot/
-build/
-export/
-*.translation
-
-# OS files
-.DS_Store
-Thumbs.db

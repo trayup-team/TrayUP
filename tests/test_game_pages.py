@@ -7,13 +7,13 @@ FRONTEND = ROOT / "frontend"
 
 # key -> hub href (absolute, so it works from /games and /student/games.html alike)
 ARCADE = {
+    "order_memory": "/games/order-memory",
     "chrome_dino": "/games/chrome-dino",
     "flappy_bird": "/games/flappy-bird",
     "snake": "/games/snake",
-    "hopy": "/games/hopy/",
+    "hopy": "/games/hopy",
 }
-STANDALONE_SLUGS = ["chrome-dino", "flappy-bird", "snake"]
-GODOT_DIRS = ["student/games/godot/hopy"]
+STANDALONE_SLUGS = ["order-memory", "chrome-dino", "flappy-bird", "snake", "hopy"]
 RETIRED_PAGES = [
     "stack-the-burger", "order-memory-rush", "campus-dino-sprint",
     "flappy-canteen", "campus-snake", "hopy-cyber-jumper",
@@ -53,7 +53,7 @@ def test_hub_lists_exactly_the_five_arcade_games():
 
 def test_retired_games_are_gone_from_the_hub_and_the_tree():
     hub = _read("student/games.html")
-    for old_key in ["stack_burger", "order_memory", "dino_runner", "snake_classic", "hopy_jumper"]:
+    for old_key in ["stack_burger", "dino_runner", "snake_classic", "hopy_jumper"]:
         assert f'data-game-card="{old_key}"' not in hub, old_key
     for slug in RETIRED_PAGES:
         assert not (FRONTEND / "student/games" / f"{slug}.html").exists(), slug
@@ -106,31 +106,28 @@ def test_every_hub_link_resolves_to_a_real_file_or_rewrite():
             assert (FRONTEND / href.lstrip("/")).is_file(), (key, href)
 
 
-def test_godot_builds_are_complete_and_csp_safe():
-    for folder in GODOT_DIRS:
-        base = FRONTEND / folder
-        for name in ["index.html", "index.js", "index.wasm", "index.pck", "index.manifest.json"]:
-            assert (base / name).is_file(), (folder, name)
-        html = (base / "index.html").read_text(encoding="utf-8")
-        assert not INLINE_SCRIPT.search(html), folder
-        assert not EVENT_ATTRIBUTE.search(html), folder
-        assert '<script src="index.js"' in html, folder
-        assert re.search(r'<script src="[a-z-]+-boot\.js"', html), folder
-
-
-def test_hopy_popout_buttons_are_delegated_not_inline():
-    html = _read("student/games/godot/hopy/index.html")
-    assert 'data-action="launch-tab"' in html
-    assert 'data-action="dismiss-popout"' in html
-    boot = _read("student/games/godot/hopy/hopy-boot.js")
-    assert "launch-tab" in boot and "dismiss-popout" in boot
-
-
-def test_game_sources_are_kept_and_build_outputs_are_not():
-    assert (ROOT / "games-src/godot/hopy/project.godot").is_file()
-    for folder in ["games-src/godot/hopy"]:
-        assert not (ROOT / folder / ".godot").exists(), folder
-    assert "games-src/" in _read_repo(".vercelignore")
+def test_hopy_standalone_assets_exist_and_godot_bloat_is_removed():
+    hopy_assets = FRONTEND / "assets/games/hopy"
+    for rel in [
+        "sprites/robot.png",
+        "sprites/platform.png",
+        "sprites/spring.png",
+        "sprites/thorn.png",
+        "sprites/crumble.png",
+        "sprites/dancing_meme.gif",
+        "sprites/laughing_cat.webp",
+        "audio/start.mp3",
+        "audio/quack.mp3",
+        "audio/hee.mp3",
+        "audio/aaye.mp3",
+        "audio/drunk.mp3",
+        "audio/siren.mp3",
+        "audio/fall.mp3",
+        "audio/cat.mp3",
+    ]:
+        assert (hopy_assets / rel).is_file(), rel
+    assert not (FRONTEND / "student/games/godot").exists()
+    assert not (ROOT / "games-src").exists()
 
 
 def test_frontend_directories_are_not_duplicated_at_repo_root():

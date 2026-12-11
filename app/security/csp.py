@@ -12,7 +12,7 @@ two rules cannot drift apart.
 from app.security.url_rules import normalize_allowed_hosts
 
 SCRIPT_HOSTS = ["https://cdnjs.cloudflare.com"]
-STYLE_HOSTS = ["https://fonts.googleapis.com"]
+STYLE_HOSTS = ["https://fonts.googleapis.com", "https://cdnjs.cloudflare.com"]
 FONT_HOSTS = ["https://fonts.gstatic.com"]
 
 API_POLICY = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'"
@@ -26,14 +26,14 @@ def _render(directives):
 
 
 def build_frontend_policy(image_hosts, upgrade_insecure=False):
-    image_sources = ["'self'", "data:"] + [f"https://{host}" for host in sorted(normalize_allowed_hosts(image_hosts))]
+    image_sources = ["'self'", "data:", "https://tile.openstreetmap.org", "https://cdnjs.cloudflare.com"] + [f"https://{host}" for host in sorted(normalize_allowed_hosts(image_hosts))]
     directives = [
         ("default-src", ["'self'"]),
         ("script-src", ["'self'", "'wasm-unsafe-eval'", *SCRIPT_HOSTS]),
         ("style-src", ["'self'", "'unsafe-inline'", *STYLE_HOSTS]),
         ("img-src", image_sources),
         ("font-src", ["'self'", "data:", *FONT_HOSTS]),
-        ("connect-src", ["'self'"]),
+        ("connect-src", ["'self'", "wss:"] if upgrade_insecure else ["'self'", "ws:", "wss:"]),
         ("frame-src", ["'self'"]),
         ("frame-ancestors", ["'none'"]),
         ("base-uri", ["'self'"]),

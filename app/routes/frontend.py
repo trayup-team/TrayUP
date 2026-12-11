@@ -45,6 +45,11 @@ def clean_games():
     return redirect(url_for("frontend.games_page"))
 
 
+@frontend_bp.route("/games/order-memory", methods=["GET"])
+def game_order_memory():
+    return send_from_directory(FRONTEND_DIR, "student/games/order-memory.html")
+
+
 @frontend_bp.route("/games/chrome-dino", methods=["GET"])
 def game_chrome_dino():
     return send_from_directory(FRONTEND_DIR, "student/games/chrome-dino.html")
@@ -61,18 +66,9 @@ def game_snake():
 
 
 @frontend_bp.route("/games/hopy", methods=["GET"])
-def game_hopy_redirect():
-    return redirect("/games/hopy/", code=307)
-
-
 @frontend_bp.route("/games/hopy/", methods=["GET"])
-def game_hopy_index():
-    return send_from_directory(os.path.join(FRONTEND_DIR, "student", "games", "godot", "hopy"), "index.html")
-
-
-@frontend_bp.route("/games/hopy/<path:filename>", methods=["GET"])
-def game_hopy_asset(filename):
-    return send_from_directory(os.path.join(FRONTEND_DIR, "student", "games", "godot", "hopy"), filename)
+def game_hopy():
+    return send_from_directory(FRONTEND_DIR, "student/games/hopy.html")
 
 
 
@@ -134,6 +130,11 @@ def clean_admin():
 @frontend_bp.route("/admin/rewards", methods=["GET"])
 def clean_admin_rewards():
     return redirect(url_for("frontend.serve_frontend", filename="admin/rewards.html"))
+
+
+@frontend_bp.route("/admin/geofence", methods=["GET"])
+def clean_admin_geofence():
+    return redirect(url_for("frontend.serve_frontend", filename="admin/geofence.html"))
 
 
 @frontend_bp.route("/kitchen", methods=["GET"])

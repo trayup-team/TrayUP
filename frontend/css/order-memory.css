@@ -1,0 +1,511 @@
+:root {
+  --cream: #fff8eb;
+  --paper: #fffdf8;
+  --wood: #e8cfa6;
+  --wood-dark: #c99f68;
+  --ink: #2c1d14;
+  --muted: #6f5646;
+  --awning-a: #d94e2a;
+  --awning-b: #fff6e6;
+  --chai: #f5c26b;
+  --samosa: #f29d38;
+  --maggi: #f7d147;
+  --dosa: #e09145;
+  --idli: #94d2bd;
+  --coffee: #c08552;
+  --good: #2a9d5c;
+  --bad: #d63b2f;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(#e7d3b3 1.2px, transparent 1.2px) 0 0 / 18px 18px,
+    #f5e8d0;
+  color: var(--ink);
+  font-family: "Trebuchet MS", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 52px 12px 16px;
+}
+
+.arcade-back {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  z-index: 2147483000;
+  font: 700 12px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  padding: 7px 11px;
+  border-radius: 8px;
+  background: #fffdf8;
+  border: 2px solid var(--ink);
+  box-shadow: 0 2px 0 var(--ink);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.arcade-back:hover {
+  background: #ffe484;
+}
+
+.cabinet {
+  width: 100%;
+  max-width: 540px;
+  background: var(--cream);
+  border: 3px solid var(--ink);
+  border-radius: 22px;
+  box-shadow: 0 8px 0 var(--ink);
+  overflow: hidden;
+}
+
+/* Cafe Awning Header */
+.awning {
+  height: 18px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--awning-a) 0 28px,
+    var(--awning-b) 28px 56px
+  );
+  border-bottom: 3px solid var(--ink);
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px 10px;
+  gap: 10px;
+}
+
+.title-wrap h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.title-wrap span {
+  display: inline-block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.top-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pill {
+  background: #fff;
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 12.5px;
+  font-weight: 800;
+  box-shadow: 0 2px 0 var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.pill.gold {
+  background: #ffe484;
+}
+
+.sound-btn {
+  background: #fff;
+  border: 2.5px solid var(--ink);
+  border-radius: 10px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: 0 2px 0 var(--ink);
+}
+
+.sound-btn:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+/* Customer & Ticket Rail */
+.scene {
+  padding: 0 18px 14px;
+}
+
+.customer-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--paper);
+  border: 2.5px solid var(--ink);
+  border-radius: 16px;
+  padding: 12px 14px;
+  box-shadow: 0 4px 0 rgba(44, 29, 20, 0.14);
+  position: relative;
+}
+
+.avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  border: 2.5px solid var(--ink);
+  background: #ffd166;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.avatar svg {
+  width: 34px;
+  height: 34px;
+}
+
+.speech {
+  flex: 1;
+  min-width: 0;
+}
+
+.speech-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+.customer-name {
+  font-size: 13px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.round-tag {
+  font-size: 11.5px;
+  font-weight: 800;
+  background: #f3e4cc;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 2px 9px;
+}
+
+.round-tag.watch {
+  background: #ffe08a;
+}
+
+.round-tag.play {
+  background: #b7efc5;
+}
+
+.round-tag.over {
+  background: #ffadad;
+}
+
+.ticket-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 32px;
+  align-items: center;
+}
+
+.t-chip {
+  font-size: 12.5px;
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: 9px;
+  border: 2px solid var(--ink);
+  background: #fff;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.t-chip.lit {
+  background: #ffbe55;
+  transform: scale(1.1) rotate(-1.5deg);
+}
+
+.t-chip.done {
+  background: #b7efc5;
+}
+
+.t-chip.wrong {
+  background: #ffadad;
+}
+
+.t-chip.mystery {
+  background: #f6efe2;
+  border-style: dashed;
+  color: var(--muted);
+  min-width: 32px;
+  text-align: center;
+}
+
+.t-chip.mystery.next {
+  background: #fff;
+  border-style: solid;
+  color: var(--ink);
+}
+
+/* Wooden Serving Counter & Steel Tray */
+.counter {
+  margin-top: 12px;
+  background: linear-gradient(180deg, var(--wood) 0%, var(--wood-dark) 100%);
+  border: 2.5px solid var(--ink);
+  border-radius: 16px;
+  padding: 12px 14px;
+  position: relative;
+}
+
+.counter-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.streak-badge {
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 11.5px;
+  font-weight: 900;
+}
+
+.steel-tray {
+  background: #eef2f5;
+  border: 2.5px solid var(--ink);
+  border-radius: 14px;
+  min-height: 66px;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  box-shadow: inset 0 -4px 0 #cfd8df;
+  transition: transform 0.35s ease, opacity 0.25s ease;
+}
+
+.steel-tray.served {
+  transform: translateX(40px);
+  opacity: 0.25;
+}
+
+.tray-empty {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #6b7b88;
+}
+
+.tray-plate {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 4px 10px 4px 6px;
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: 0 2px 0 var(--ink);
+  animation: popIn 0.2s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.tray-plate svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* Food Shelf Buttons */
+.shelf {
+  padding: 0 18px 16px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 11px;
+}
+
+.food-card {
+  position: relative;
+  background: #fff;
+  border: 2.5px solid var(--ink);
+  border-radius: 16px;
+  padding: 12px 8px 10px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 5px 0 var(--ink);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.12s ease;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.food-card:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 0 var(--ink);
+}
+
+.food-card:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+.food-card:disabled {
+  cursor: default;
+  opacity: 0.78;
+}
+
+.food-card.lit {
+  opacity: 1;
+  transform: translateY(-4px) scale(1.04);
+  box-shadow: 0 8px 0 var(--ink);
+  background: #fff1b8;
+}
+
+.food-card.good {
+  background: #c7f9cc;
+}
+
+.food-card.bad {
+  background: #ffccd5;
+  animation: wiggle 0.28s ease;
+}
+
+.icon-badge {
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  border: 2px solid var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon-badge svg {
+  width: 40px;
+  height: 40px;
+}
+
+.food-label {
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--ink);
+}
+
+.key-cap {
+  position: absolute;
+  top: 6px;
+  right: 7px;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: var(--cream);
+  border: 1.5px solid var(--ink);
+  font-size: 11px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Footer Controls */
+.bottom {
+  padding: 0 18px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.go-btn {
+  flex: 1;
+  background: var(--awning-a);
+  color: #fff;
+  border: 2.5px solid var(--ink);
+  border-radius: 14px;
+  padding: 13px 18px;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  box-shadow: 0 4px 0 var(--ink);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.go-btn:hover {
+  background: #c4401f;
+}
+
+.go-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+.score-mini {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--muted);
+  text-align: right;
+  line-height: 1.35;
+}
+
+@keyframes popIn {
+  0% {
+    transform: scale(0.5) translateY(-8px);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes wiggle {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-5px) rotate(-2deg);
+  }
+  75% {
+    transform: translateX(5px) rotate(2deg);
+  }
+}
+
+@media (max-width: 440px) {
+  .topbar {
+    padding: 12px 14px 8px;
+  }
+  .scene,
+  .shelf,
+  .bottom {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  .icon-badge {
+    width: 46px;
+    height: 46px;
+  }
+  .icon-badge svg {
+    width: 34px;
+    height: 34px;
+  }
+}
