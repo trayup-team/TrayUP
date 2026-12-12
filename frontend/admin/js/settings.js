@@ -145,10 +145,10 @@
     const message = ui.el("input", { name: "closed_message", maxlength: 200, value: settings.closed_message || "", placeholder: "Shown to students when ordering is closed, e.g. Closed for exams" });
     return ui.el("form", { id: "status-form", class: "card", style: "padding:18px;margin-top:18px;max-width:720px" }, [
       ui.el("h2", { style: "font-size:18px;margin:0 0 8px", text: "App & Service Controls" }),
-      ui.el("p", { class: "ui-muted", text: open ? "Master ordering is ON. You can also pause Payments or Games individually below." : "Master ordering is OFF: ordering, payments, and games are paused. Students who already paid will still receive their orders." }),
+      ui.el("p", { class: "ui-muted", text: open ? "Students can place orders right now. You can also pause Payments or Games individually below." : "Master ordering is OFF: ordering, payments, and games are paused. Students who already paid will still receive their orders." }),
       ui.el("label", { class: "ui-field" }, ["Message when closed", message, statusErrors.closed_message ? ui.el("span", { class: "ui-error", text: statusErrors.closed_message }) : null]),
       ui.el("div", { class: "ui-row-actions", style: "margin-top:14px;display:flex;flex-wrap:wrap;gap:10px" }, [
-        ui.el("button", { class: "btn btn-primary", type: "submit", name: "is_accepting_orders", value: open ? "false" : "true", text: open ? "Stop taking orders (Master Off)" : "Start taking orders (Master On)" }),
+        ui.el("button", { class: "btn btn-primary", type: "submit", name: "is_accepting_orders", value: open ? "false" : "true", text: open ? "Stop taking orders" : "Start taking orders" }),
         ui.el("button", { class: "btn btn-secondary", type: "button", "data-feature-toggle": "payments_enabled", "data-next-value": paymentsOn ? "false" : "true", text: paymentsOn ? "Turn off payments" : "Turn on payments" }),
         ui.el("button", { class: "btn btn-secondary", type: "button", "data-feature-toggle": "games_enabled", "data-next-value": gamesOn ? "false" : "true", text: gamesOn ? "Turn off games" : "Turn on games" })
       ]),
