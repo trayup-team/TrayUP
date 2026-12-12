@@ -205,6 +205,36 @@ def test_google_signin_creates_links_rejects_invalid_and_protects_staff(app):
     assert cb.status_code == 302
     assert "auth_error=" in cb.headers["Location"]
 
+    # 7. OAuth redirect callback creates new student, establishes session, and preserves ?google_auth=1
+    oauth_client = app.test_client()
+    start_res = oauth_client.get("/api/auth/google/start")
+    assert start_res.status_code == 302
+    from urllib.parse import parse_qs, urlsplit
+    state_val = parse_qs(urlsplit(start_res.headers["Location"]).query)["state"][0]
+    redirect_claims = {
+        "iss": "https://accounts.google.com",
+        "aud": "test-google-client-id.apps.googleusercontent.com",
+        "sub": "google-sub-redirect-99",
+        "email": "meera.google@gmail.com",
+        "email_verified": True,
+        "name": "Meera Nair",
+    }
+    with patch("app.routes.auth.exchange_google_code", return_value=redirect_claims):
+        cb_ok = oauth_client.get(f"/api/auth/google/callback?state={state_val}&code=valid-code")
+        assert cb_ok.status_code == 302
+        assert cb_ok.headers["Location"].endswith("/index.html?google_auth=1")
+
+    idx_res = oauth_client.get("/index.html?google_auth=1")
+    assert idx_res.status_code == 302
+    assert idx_res.headers["Location"].endswith("/frontend/index.html?google_auth=1")
+
+    me_res = oauth_client.get("/api/auth/me")
+    assert me_res.status_code == 200
+    me_data = me_res.get_json()["data"]
+    assert me_data["email"] == "meera.google@gmail.com"
+    assert me_data["auth_provider"] == "google"
+    assert User.query.filter_by(email="meera.google@gmail.com").count() == 1
+
 
 # ---------- Auto-block after >4 rejected payments + phone blacklist + admin-only unban ----------
 

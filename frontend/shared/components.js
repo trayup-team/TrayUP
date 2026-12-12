@@ -60,9 +60,25 @@
   }
 
   async function syncAuth() {
-    if (typeof trayApi === "undefined" || !trayApi.get) return;
+    let response;
     try {
-      const response = await trayApi.get("/auth/me");
+      if (typeof trayApi !== "undefined" && trayApi.get) {
+        response = await trayApi.get("/auth/me");
+      } else if (typeof fetch === "function") {
+        const res = await fetch("/api/auth/me", {
+          credentials: "include",
+          headers: { Accept: "application/json" }
+        });
+        if (res.status === 401) {
+          const err = new Error("Unauthorized");
+          err.status = 401;
+          throw err;
+        }
+        if (!res.ok) return;
+        response = await res.json();
+      } else {
+        return;
+      }
       const user = response?.data;
       try {
         window.sessionStorage?.setItem("trayup-auth-synced-at", String(Date.now()));
@@ -72,10 +88,16 @@
           trayStorage.set("trayup-user", user);
           trayStorage.set("trayup-student-profile", {
             name: user.name,
-            phone: user.mobile_number
+            email: user.email || "",
+            phone: user.mobile_number || ""
           });
         }
         updateNavAuth(user);
+        if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
+          try {
+            window.dispatchEvent(new CustomEvent("trayup:auth-synced", { detail: { user } }));
+          } catch (_) {}
+        }
       } else {
         if (typeof trayStorage !== "undefined") trayStorage.remove("trayup-user");
         updateNavAuth(null);
@@ -91,7 +113,32 @@
     }
   }
 
+  function consumeGoogleAuthFlag() {
+    if (typeof window === "undefined" || !window.location) return false;
+    try {
+      const params = new URLSearchParams(window.location.search || "");
+      if (params.get("google_auth") !== "1") return false;
+      params.delete("google_auth");
+      if (typeof history !== "undefined" && typeof history.replaceState === "function") {
+        const cleanQuery = params.toString();
+        const nextUrl = window.location.pathname + (cleanQuery ? `?${cleanQuery}` : "") + (window.location.hash || "");
+        history.replaceState(null, "", nextUrl);
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   function autoSyncAuthIfNeeded() {
+    const fromGoogleAuth = consumeGoogleAuthFlag();
+    if (fromGoogleAuth) {
+      try {
+        window.sessionStorage?.removeItem("trayup-auth-synced-at");
+      } catch (_) {}
+      syncAuth();
+      return;
+    }
     if (!getAuthenticatedUser()) return;
     try {
       const last = Number(window.sessionStorage?.getItem("trayup-auth-synced-at") || 0);

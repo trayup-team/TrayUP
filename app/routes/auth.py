@@ -514,7 +514,9 @@ def google_callback():
         return redirect(f"/student/login.html?{params}")
 
     _finish_login(user, mfa_verified=True)
-    return redirect(next_path if next_path in _SAFE_NEXT_MAP.values() else "/index.html")
+    target = next_path if next_path in _SAFE_NEXT_MAP.values() else "/index.html"
+    sep = "&" if "?" in target else "?"
+    return redirect(f"{target}{sep}google_auth=1")
 
 
 @auth_bp.route("/google", methods=["POST"])

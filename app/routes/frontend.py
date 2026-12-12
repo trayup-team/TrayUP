@@ -2,7 +2,7 @@ import html
 import json
 import os
 
-from flask import Blueprint, Response, current_app, redirect, send_from_directory, url_for
+from flask import Blueprint, Response, current_app, redirect, request, send_from_directory, url_for
 from flask_login import current_user
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -31,7 +31,11 @@ def index():
 @frontend_bp.route("/index.html", methods=["GET"])
 def index_html():
     # Google sign-in and other flows send students to /index.html; serve the home page there.
-    return redirect(url_for("frontend.serve_frontend", filename="index.html"))
+    target = url_for("frontend.serve_frontend", filename="index.html")
+    query = request.query_string.decode("utf-8", errors="ignore")
+    if query:
+        return redirect(f"{target}?{query}")
+    return redirect(target)
 
 
 @frontend_bp.route("/home", methods=["GET"])
