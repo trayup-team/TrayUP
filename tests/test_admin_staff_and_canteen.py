@@ -157,10 +157,10 @@ def test_closing_the_canteen_stops_orders_and_shows_the_admin_message(app, admin
         "is_accepting_orders": False, "closed_message": "Closed for exams until Monday",
     })
     assert closed.status_code == 200
-    assert closed.get_json() == {"is_accepting_orders": False, "message": "Closed for exams until Monday"}
+    assert closed.get_json() == {"is_accepting_orders": False, "is_open": False, "payments_enabled": True, "games_enabled": True, "effective_payments_enabled": False, "effective_games_enabled": False, "message": "Closed for exams until Monday"}
 
     public = app.test_client().get("/api/canteen/status").get_json()
-    assert public == {"is_accepting_orders": False, "message": "Closed for exams until Monday"}
+    assert public == {"is_accepting_orders": False, "is_open": False, "payments_enabled": True, "games_enabled": True, "effective_payments_enabled": False, "effective_games_enabled": False, "message": "Closed for exams until Monday"}
 
     order = client.post(
         "/api/orders",

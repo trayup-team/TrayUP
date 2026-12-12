@@ -900,8 +900,24 @@
       if (!status) return;
       const open = status.is_open !== undefined ? Boolean(status.is_open) : Boolean(status.is_accepting_orders !== false);
       if (!open) {
-        const msg = status.closed_message || status.closed_reason || "The canteen is currently closed for online orders.";
-        banner.innerHTML = `<div><strong>Canteen is currently closed</strong><span>${escapeHtml(msg)}</span></div>`;
+        const msg = status.message || status.closed_message || status.closed_reason || "We're not taking new orders, payments, or games at the moment. Check back in a bit.";
+        banner.innerHTML = `
+          <div class="canteen-status-media">
+            <picture>
+              <source media="(max-width: 559px)" srcset="/assets/cat-closed-v.jpg" />
+              <img src="/assets/cat-closed-h.jpg" alt="Canteen is closed right now" />
+            </picture>
+          </div>
+          <strong class="canteen-status-title">Canteen is closed right now</strong>
+          <p class="canteen-status-desc">${escapeHtml(msg)}</p>
+          <p class="canteen-status-paid">Already paid? Your order is still being made and will be ready for pickup as usual.</p>
+          <div class="canteen-status-actions">
+            <a href="/student/orders.html" class="canteen-status-btn canteen-status-btn-primary">Check My Order</a>
+            <button type="button" class="canteen-status-btn canteen-status-btn-secondary" data-canteen-reload>Reload</button>
+          </div>
+        `;
+        const reloadBtn = banner.querySelector("[data-canteen-reload]");
+        if (reloadBtn) reloadBtn.addEventListener("click", () => window.location.reload());
         banner.hidden = false;
       } else {
         banner.hidden = true;

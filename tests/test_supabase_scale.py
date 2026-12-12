@@ -160,7 +160,7 @@ def test_public_menu_category_and_canteen_endpoints_use_ttl_cache_and_invalidate
     close_res = admin.patch("/api/admin/canteen/status", json={"is_accepting_orders": False, "closed_message": "Break"})
     assert close_res.status_code == 200
     status_after = anon_client.get("/api/canteen/status").get_json()
-    assert status_after == {"is_accepting_orders": False, "message": "Break"}
+    assert status_after == {"is_accepting_orders": False, "is_open": False, "payments_enabled": True, "games_enabled": True, "effective_payments_enabled": False, "effective_games_enabled": False, "message": "Break"}
 
     # 3. Categories: cached with 0 SQL queries on repeat, invalidated on category create/update/delete
     cat_res = admin.post("/api/admin/categories", json={"name": "Specials", "sort_order": 1})

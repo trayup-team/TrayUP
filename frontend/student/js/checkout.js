@@ -948,13 +948,43 @@
         : await fetch("/api/canteen/status", { headers: { Accept: "application/json" } }).then((r) => (r.ok ? r.json() : null));
       if (!status) return;
       const open = status.is_open !== undefined ? Boolean(status.is_open) : Boolean(status.is_accepting_orders !== false);
-      if (!open) {
-        const msg = status.closed_message || status.closed_reason || "The canteen is currently closed for online orders.";
-        banner.innerHTML = `<div><strong>Canteen is currently closed</strong><span>${escapeHtml(msg)}</span></div>`;
+      const paymentsOpen = status.effective_payments_enabled !== undefined
+        ? Boolean(status.effective_payments_enabled)
+        : (open && status.payments_enabled !== false);
+      const claimBtn = document.getElementById("submit-payment-claim");
+      if (!open || !paymentsOpen) {
+        const isClosed = !open;
+        const imgH = isClosed ? "/assets/cat-closed-h.jpg" : "/assets/cat-payments-h.jpg";
+        const imgV = isClosed ? "/assets/cat-closed-v.jpg" : "/assets/cat-payments-v.jpg";
+        const title = isClosed ? "Canteen is closed right now" : "Payments are paused";
+        const msg = isClosed
+          ? (status.message || status.closed_message || status.closed_reason || "We're not taking new orders, payments, or games at the moment. Check back in a bit.")
+          : "UPI payments are turned off for a bit. Try again in a few minutes.";
+        const paidNote = isClosed
+          ? "Already paid? Your order is still being made and will be ready for pickup as usual."
+          : "Already paid earlier? You're all set - your order stays in the kitchen queue.";
+        banner.innerHTML = `
+          <div class="canteen-status-media">
+            <picture>
+              <source media="(max-width: 559px)" srcset="${imgV}" />
+              <img src="${imgH}" alt="${escapeHtml(title)}" />
+            </picture>
+          </div>
+          <strong class="canteen-status-title">${escapeHtml(title)}</strong>
+          <p class="canteen-status-desc">${escapeHtml(msg)}</p>
+          <p class="canteen-status-paid">${escapeHtml(paidNote)}</p>
+          <div class="canteen-status-actions">
+            <a href="/student/orders.html" class="canteen-status-btn canteen-status-btn-primary">My Orders</a>
+            <a href="/index.html" class="canteen-status-btn canteen-status-btn-secondary">Back to Menu</a>
+          </div>
+        `;
         banner.hidden = false;
         if (submitBtn && !isPaymentReturn) {
           submitBtn.disabled = true;
-          submitBtn.textContent = "Canteen Closed";
+          submitBtn.textContent = !open ? "Canteen Closed" : "Payments Paused";
+        }
+        if (claimBtn) {
+          claimBtn.disabled = true;
         }
       } else {
         banner.hidden = true;

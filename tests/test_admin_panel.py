@@ -379,7 +379,7 @@ def test_canteen_details_are_saved_while_public_status_stays_minimal(owner_clien
     )
 
     public = anon_client.get("/api/canteen/status").get_json()
-    assert public == {"is_accepting_orders": True, "message": None}
+    assert public == {"is_accepting_orders": True, "is_open": True, "payments_enabled": True, "games_enabled": True, "effective_payments_enabled": True, "effective_games_enabled": True, "message": None}
 
 
 def test_hours_cannot_be_cleared(owner_client):

@@ -17,7 +17,7 @@ from app.models.game_token import (
     TokenTransaction,
 )
 from app.services.cache_service import canteen_cache
-from app.services.canteen_service import get_open_hours
+from app.services.canteen_service import are_games_enabled, get_feature_flags, get_open_hours, is_accepting_orders
 from app.services.errors import GameError
 from app.services.game_simulators import (
     verify_dino_score,
@@ -162,7 +162,7 @@ def _settings_hours():
 def is_game_open(now=None):
     now = as_utc(now or utcnow())
     accepting, opens_at, closes_at = _settings_hours()
-    if not accepting:
+    if not accepting or not get_feature_flags()["games_enabled"]:
         return False
     local = now.astimezone(IST)
     local_time = local.timetz().replace(tzinfo=None)
@@ -299,6 +299,10 @@ def _has_suspicious_reject_burst(user_id, now):
 def start_session(user_id, game_type):
     if not isinstance(game_type, str) or game_type not in GAME_TYPES:
         raise GameError("INVALID_GAME_TYPE", "Choose a supported game.", 400)
+    games_ok, games_reason = are_games_enabled()
+    if not games_ok:
+        code = "CANTEEN_CLOSED" if not is_accepting_orders() else "GAMES_DISABLED"
+        raise GameError(code, games_reason, 403)
     if not is_game_enabled(game_type):
         raise GameError("GAME_DISABLED", "This game is temporarily disabled by the canteen administrator.", 403)
 
@@ -501,6 +505,14 @@ def submit_session(user_id, session_id, payload):
         row.completed_at = now
         db.session.commit()
         raise GameError("GAME_SESSION_EXPIRED", "This game session expired. Start another round.", 409)
+
+    games_ok, games_reason = are_games_enabled()
+    if not games_ok:
+        row.status = "rejected"
+        row.completed_at = now
+        db.session.commit()
+        code = "CANTEEN_CLOSED" if not is_accepting_orders() else "GAMES_DISABLED"
+        raise GameError(code, games_reason, 403)
 
     if not is_game_enabled(row.game_type):
         row.status = "rejected"

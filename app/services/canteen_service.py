@@ -5,6 +5,7 @@ from datetime import datetime, time, timedelta, timezone
 
 from app.extensions import db
 from app.models.canteen import CanteenSettings
+from app.models.game_token import GameConfig
 from app.services.cache_service import canteen_cache, invalidate_canteen_cache
 from app.services.errors import ServiceValidationError
 from app.services.time_utils import utcnow
@@ -21,7 +22,9 @@ from app.services.geofence_service import (
 
 SINGLETON_ID = 1
 CLOSED_MESSAGE_MAX_LENGTH = 200
-ALLOWED_FIELDS = frozenset({"is_accepting_orders", "closed_message"})
+ALLOWED_FIELDS = frozenset({"is_accepting_orders", "closed_message", "payments_enabled", "games_enabled"})
+FEATURE_PAYMENTS_KEY = "__feature_payments__"
+FEATURE_GAMES_KEY = "__feature_games__"
 NAME_MAX_LENGTH_DETAILS = 120
 HOURS_PATTERN = re.compile(r"^([01]\d|2[0-3]):([0-5]\d)$")
 DETAIL_FIELDS = frozenset({
@@ -151,11 +154,58 @@ def get_public_canteens():
     return outlets
 
 
+def get_feature_flags():
+    """Return independent admin toggles for payments and games (default True)."""
+    def _load_flags():
+        rows = GameConfig.query.filter(
+            GameConfig.game_type.in_([FEATURE_PAYMENTS_KEY, FEATURE_GAMES_KEY])
+        ).all()
+        by_key = {row.game_type: bool(row.is_enabled) for row in rows}
+        return {
+            "payments_enabled": by_key.get(FEATURE_PAYMENTS_KEY, True),
+            "games_enabled": by_key.get(FEATURE_GAMES_KEY, True),
+        }
+
+    return canteen_cache.get_or_set("feature_flags", _load_flags)
+
+
+def are_payments_enabled():
+    """Return (enabled, reason). Master ordering OFF also stops payments."""
+    open_now, closed_reason = is_open_now()
+    if not open_now:
+        return False, closed_reason or "The canteen is closed. Payments are paused."
+    flags = get_feature_flags()
+    if not flags["payments_enabled"]:
+        return False, "Payments are temporarily turned off by the canteen admin."
+    return True, None
+
+
+def are_games_enabled():
+    """Return (enabled, reason). Master ordering OFF also stops games."""
+    open_now, closed_reason = is_open_now()
+    if not open_now:
+        return False, closed_reason or "The canteen is closed. Games are currently paused."
+    flags = get_feature_flags()
+    if not flags["games_enabled"]:
+        return False, "Games are temporarily turned off by the canteen admin."
+    return True, None
+
+
 def get_status():
     snap = _canteen_snapshot()
-    if snap["is_accepting_orders"]:
-        return {"is_accepting_orders": True, "message": None}
-    return {"is_accepting_orders": False, "message": snap["closed_message"]}
+    flags = get_feature_flags()
+    ordering_on = bool(snap["is_accepting_orders"])
+    payments_on = bool(flags["payments_enabled"])
+    games_on = bool(flags["games_enabled"])
+    return {
+        "is_accepting_orders": ordering_on,
+        "is_open": ordering_on,
+        "payments_enabled": payments_on,
+        "games_enabled": games_on,
+        "effective_payments_enabled": ordering_on and payments_on,
+        "effective_games_enabled": ordering_on and games_on,
+        "message": None if ordering_on else snap["closed_message"],
+    }
 
 
 def is_accepting_orders():
@@ -179,13 +229,29 @@ def get_geofence_settings():
     }
 
 
+def _set_feature_flag(key: str, enabled: bool) -> None:
+    row = db.session.get(GameConfig, key)
+    if row is None:
+        row = GameConfig(game_type=key, is_enabled=bool(enabled))
+        db.session.add(row)
+    else:
+        row.is_enabled = bool(enabled)
+
+
 def update_status(data):
     errors = {}
     unknown = sorted(set(data) - ALLOWED_FIELDS)
     if unknown:
         errors["unknown_fields"] = f"Unsupported fields: {', '.join(unknown)}."
-    if "is_accepting_orders" not in data or not isinstance(data.get("is_accepting_orders"), bool):
+    has_toggle = any(k in data for k in ("is_accepting_orders", "payments_enabled", "games_enabled"))
+    if not has_toggle:
         errors["is_accepting_orders"] = "This field is required and must be true or false."
+    if "is_accepting_orders" in data and not isinstance(data.get("is_accepting_orders"), bool):
+        errors["is_accepting_orders"] = "This field is required and must be true or false."
+    if "payments_enabled" in data and not isinstance(data.get("payments_enabled"), bool):
+        errors["payments_enabled"] = "Must be true or false."
+    if "games_enabled" in data and not isinstance(data.get("games_enabled"), bool):
+        errors["games_enabled"] = "Must be true or false."
     message = data.get("closed_message")
     if message is not None and not isinstance(message, str):
         errors["closed_message"] = "Must be a string."
@@ -197,9 +263,17 @@ def update_status(data):
     if settings is None:
         settings = CanteenSettings(id=SINGLETON_ID)
         db.session.add(settings)
-    settings.is_accepting_orders = data["is_accepting_orders"]
-    cleaned = message.strip() if isinstance(message, str) and message.strip() else None
-    settings.closed_message = None if settings.is_accepting_orders else cleaned
+    if "is_accepting_orders" in data:
+        settings.is_accepting_orders = data["is_accepting_orders"]
+        cleaned = message.strip() if isinstance(message, str) and message.strip() else None
+        settings.closed_message = None if settings.is_accepting_orders else cleaned
+    elif "closed_message" in data and not settings.is_accepting_orders:
+        cleaned = message.strip() if isinstance(message, str) and message.strip() else None
+        settings.closed_message = cleaned
+    if "payments_enabled" in data:
+        _set_feature_flag(FEATURE_PAYMENTS_KEY, data["payments_enabled"])
+    if "games_enabled" in data:
+        _set_feature_flag(FEATURE_GAMES_KEY, data["games_enabled"])
     db.session.commit()
     invalidate_canteen_cache()
     return get_status()

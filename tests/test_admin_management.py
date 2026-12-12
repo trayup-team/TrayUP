@@ -195,7 +195,7 @@ def test_canteen_details_are_admin_only(kitchen_client, client):
 
 
 def test_public_status_shape_is_unchanged(anon_client):
-    assert set(anon_client.get("/api/canteen/status").get_json()) == {"is_accepting_orders", "message"}
+    assert set(anon_client.get("/api/canteen/status").get_json()) == {"is_accepting_orders", "is_open", "payments_enabled", "games_enabled", "effective_payments_enabled", "effective_games_enabled", "message"}
 
 
 # ---------- Staff accounts ----------

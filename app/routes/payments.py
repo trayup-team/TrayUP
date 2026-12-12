@@ -8,6 +8,7 @@ from app.security.permissions import roles_required
 from app.responses import error_response, success_response
 from app.services.collection_service import build_receipt_token
 from app.services.errors import OrderError
+from app.services.canteen_service import are_payments_enabled, is_accepting_orders
 from app.services.geofence_service import enforce_order_geofence
 from app.services.order_service import expire_order, payment_window_closed
 from app.services.realtime_service import publish_order_event
@@ -30,6 +31,14 @@ payments_bp = Blueprint("payments", __name__, url_prefix="/api/payments")
 
 def _order_error(exc):
     return error_response(exc.code, exc.message, exc.status)
+
+
+def _check_payments_allowed():
+    ok, reason = are_payments_enabled()
+    if ok:
+        return None
+    code = "PAYMENTS_DISABLED" if is_accepting_orders() else "CANTEEN_CLOSED"
+    return error_response(code, reason or "Payments are currently disabled.", 409)
 
 
 @payments_bp.get("/methods")
@@ -57,6 +66,9 @@ def payment_methods_route():
 @roles_required(UserRole.STUDENT)
 @limiter.limit("10 per minute")
 def initiate_upi_route():
+    blocked = _check_payments_allowed()
+    if blocked is not None:
+        return blocked
     payload = request.get_json(silent=True)
     if not isinstance(payload, dict):
         return error_response("INVALID_JSON", "Request body must be a JSON object.", 400)
@@ -79,6 +91,9 @@ def initiate_upi_route():
 @login_required
 @roles_required(UserRole.STUDENT)
 def upi_qr_route(order_id):
+    blocked = _check_payments_allowed()
+    if blocked is not None:
+        return blocked
     try:
         svg = upi_qr_for_order(order_id, current_user.id)
     except OrderError as exc:
@@ -95,6 +110,9 @@ def upi_qr_route(order_id):
 @roles_required(UserRole.STUDENT)
 @limiter.limit("10 per minute")
 def submit_upi_claim_route():
+    blocked = _check_payments_allowed()
+    if blocked is not None:
+        return blocked
     payload = request.get_json(silent=True)
     if not isinstance(payload, dict):
         return error_response("INVALID_JSON", "Request body must be a JSON object.", 400)

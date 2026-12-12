@@ -158,6 +158,9 @@
       `#${GATE_ID}{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;background:rgba(10,14,22,0.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#f8fafc;}`,
       `#${GATE_ID} *{box-sizing:border-box;}`,
       `#${GATE_ID} .tgf-card{width:100%;max-width:440px;background:#111827;border:1px solid rgba(255,255,255,0.12);border-radius:18px;padding:28px 24px;box-shadow:0 24px 60px rgba(0,0,0,0.55);text-align:center;}`,
+      `#${GATE_ID} .tgf-media{width:100%;aspect-ratio:3/2;background:#000;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,0.16);margin:0 auto 14px;}`,
+      `#${GATE_ID} .tgf-media img{width:100%;height:100%;object-fit:cover;object-position:center bottom;display:block;}`,
+      `@media (max-width:559px){#${GATE_ID} .tgf-media{aspect-ratio:4/5;max-width:260px;}}`,
       `#${GATE_ID} .tgf-icon{width:56px;height:56px;margin:0 auto 14px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;background:rgba(249,115,22,0.16);color:#fb923c;border:1px solid rgba(249,115,22,0.35);}`,
       `#${GATE_ID} .tgf-icon.tgf-denied{background:rgba(239,68,68,0.16);color:#f87171;border-color:rgba(239,68,68,0.4);}`,
       `#${GATE_ID} .tgf-icon.tgf-warn{background:rgba(245,158,11,0.16);color:#fbbf24;border-color:rgba(245,158,11,0.4);}`,
@@ -257,13 +260,31 @@
     const card = document.createElement("div");
     card.className = "tgf-card";
 
-    const icon = document.createElement("div");
-    icon.className = opts.tone === "warn"
-      ? "tgf-icon tgf-warn"
-      : (opts.denied ? "tgf-icon tgf-denied" : "tgf-icon");
-    icon.setAttribute("aria-hidden", "true");
-    icon.textContent = opts.icon || "LOC";
-    card.appendChild(icon);
+    if (opts.imageHoriz) {
+      const media = document.createElement("div");
+      media.className = "tgf-media";
+      const pic = document.createElement("picture");
+      if (opts.imageVert) {
+        const src = document.createElement("source");
+        src.media = "(max-width: 559px)";
+        src.srcset = opts.imageVert;
+        pic.appendChild(src);
+      }
+      const img = document.createElement("img");
+      img.src = opts.imageHoriz;
+      img.alt = opts.title || "TrayUP notice";
+      pic.appendChild(img);
+      media.appendChild(pic);
+      card.appendChild(media);
+    } else {
+      const icon = document.createElement("div");
+      icon.className = opts.tone === "warn"
+        ? "tgf-icon tgf-warn"
+        : (opts.denied ? "tgf-icon tgf-denied" : "tgf-icon");
+      icon.setAttribute("aria-hidden", "true");
+      icon.textContent = opts.icon || "LOC";
+      card.appendChild(icon);
+    }
 
     const title = document.createElement("h2");
     title.className = "tgf-title";
@@ -735,8 +756,59 @@
     }).catch(() => {});
   }
 
+  async function checkGamesDisabledGate() {
+    if (typeof window === "undefined" || !window.location) return false;
+    const p = window.location.pathname || "";
+    if (!p.includes("/games/") && !p.endsWith("/games") && !p.endsWith("/games.html")) return false;
+    try {
+      const base = getApiBaseUrl();
+      const res = await fetch(`${base}/canteen/status`, {
+        credentials: "include",
+        headers: { "Accept": "application/json" },
+        cache: "no-store"
+      });
+      if (!res.ok) return false;
+      const st = await res.json().catch(() => null);
+      if (!st) return false;
+      const gamesAllowed = st.effective_games_enabled !== undefined
+        ? Boolean(st.effective_games_enabled)
+        : (st.is_accepting_orders !== false && st.games_enabled !== false);
+      if (!gamesAllowed) {
+        const isClosed = st.is_accepting_orders === false;
+        const reason = isClosed
+          ? (st.message || "We're not taking new orders, payments, or games at the moment. Check back in a bit.")
+          : "Games are turned off right now, but you can still order food from the menu.";
+        renderCard({
+          imageHoriz: isClosed ? "/assets/cat-closed-h.jpg" : "/assets/cat-games-h.jpg",
+          imageVert: isClosed ? "/assets/cat-closed-v.jpg" : "/assets/cat-games-v.jpg",
+          denied: true,
+          title: isClosed ? "Canteen is closed right now" : "Games are on a break",
+          description: reason,
+          meta: isClosed
+            ? "Already paid? Your order is still being made and will be ready for pickup as usual."
+            : "",
+          buttons: [
+            {
+              label: isClosed ? "Check My Order" : "Back to Menu",
+              variant: "tgf-btn-primary",
+              onClick: () => { window.location.href = isClosed ? "/student/orders.html" : "/index.html"; }
+            },
+            {
+              label: "Reload",
+              variant: "tgf-btn-secondary",
+              onClick: () => { window.location.reload(); }
+            }
+          ]
+        });
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
   async function init() {
     if (isDemoMode()) return;
+    if (await checkGamesDisabledGate()) return;
     const browserHasGeo = hasBrowserGeolocation();
     if (browserHasGeo) {
       bindPermissionWatcher();

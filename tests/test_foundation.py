@@ -41,6 +41,11 @@ def test_canteen_defaults_to_open_and_admin_can_close_and_reopen(app, admin_clie
     client = app.test_client()
     assert client.get("/api/canteen/status").get_json() == {
         "is_accepting_orders": True,
+        "is_open": True,
+        "payments_enabled": True,
+        "games_enabled": True,
+        "effective_payments_enabled": True,
+        "effective_games_enabled": True,
         "message": None,
     }
 
@@ -51,6 +56,11 @@ def test_canteen_defaults_to_open_and_admin_can_close_and_reopen(app, admin_clie
     assert closed.status_code == 200
     assert client.get("/api/canteen/status").get_json() == {
         "is_accepting_orders": False,
+        "is_open": False,
+        "payments_enabled": True,
+        "games_enabled": True,
+        "effective_payments_enabled": False,
+        "effective_games_enabled": False,
         "message": "Closed for maintenance",
     }
 
@@ -61,6 +71,11 @@ def test_canteen_defaults_to_open_and_admin_can_close_and_reopen(app, admin_clie
     assert reopened.status_code == 200
     assert client.get("/api/canteen/status").get_json() == {
         "is_accepting_orders": True,
+        "is_open": True,
+        "payments_enabled": True,
+        "games_enabled": True,
+        "effective_payments_enabled": True,
+        "effective_games_enabled": True,
         "message": None,
     }
 

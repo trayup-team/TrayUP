@@ -188,3 +188,77 @@ def test_yesterday_slot_orders_do_not_reduce_today_capacity(app, student_client,
         json=_create_order_payload(item_id, pickup_slot="12:30 - 12:45"),
     )
     assert res.status_code == 201
+
+
+def test_independent_admin_toggles_for_ordering_payments_and_games(app, student_client, menu):
+    with app.app_context():
+        admin = make_user("admin-toggles@test.com", UserRole.ADMIN)
+        kitchen = make_user("kitchen-toggles@test.com", UserRole.KITCHEN)
+        samosa_id = menu["samosa"].id
+        tea_id = menu["tea"].id
+        admin_client = login_as(app.test_client(), admin)
+        kitchen_client = login_as(app.test_client(), kitchen)
+
+    # Create two orders while everything is ON: one stays unpaid, one is paid
+    unpaid_res = student_client.post("/api/orders", json=_create_order_payload(samosa_id))
+    assert unpaid_res.status_code == 201
+    unpaid_id = unpaid_res.get_json()["data"]["id"]
+
+    paid_res = student_client.post("/api/orders", json=_create_order_payload(tea_id))
+    assert paid_res.status_code == 201
+    paid_id = paid_res.get_json()["data"]["id"]
+    pay_done = student_client.post("/api/payments/sandbox/complete", json={"order_id": paid_id})
+    assert pay_done.status_code == 200
+
+    # 1. Turn OFF payments only -> blocks UPI initiate & UTR claim, while ordering & games stay ON
+    res = admin_client.patch("/api/admin/canteen/status", json={"payments_enabled": False})
+    assert res.status_code == 200
+    assert res.get_json()["payments_enabled"] is False
+    assert res.get_json()["is_accepting_orders"] is True
+
+    init_blocked = student_client.post("/api/payments/upi/initiate", json={"order_id": unpaid_id})
+    assert init_blocked.status_code == 409
+    assert init_blocked.get_json()["error"]["code"] == "PAYMENTS_DISABLED"
+
+    claim_blocked = student_client.post(
+        "/api/payments/upi/submit-claim",
+        json={"order_id": unpaid_id, "utr_number": "123456789012", "payment_app": "gpay"},
+    )
+    assert claim_blocked.status_code == 409
+    assert claim_blocked.get_json()["error"]["code"] == "PAYMENTS_DISABLED"
+
+    # Re-enable payments, turn OFF games only -> blocks games, while ordering stays ON
+    assert admin_client.patch(
+        "/api/admin/canteen/status", json={"payments_enabled": True, "games_enabled": False}
+    ).status_code == 200
+    game_blocked = student_client.post(
+        "/api/games/sessions",
+        json={"game_type": "order_memory"},
+        headers={"Origin": "http://localhost"},
+    )
+    assert game_blocked.status_code == 403
+    assert game_blocked.get_json()["error"]["code"] == "GAMES_DISABLED"
+
+    # 2. Turn OFF Master Ordering -> stops ordering, payments, and games
+    assert admin_client.patch(
+        "/api/admin/canteen/status",
+        json={"is_accepting_orders": False, "games_enabled": True, "closed_message": "Closed for break"},
+    ).status_code == 200
+
+    assert student_client.post("/api/orders", json=_create_order_payload(samosa_id)).status_code == 409
+    pay_closed = student_client.post("/api/payments/upi/initiate", json={"order_id": unpaid_id})
+    assert pay_closed.status_code == 409
+    assert pay_closed.get_json()["error"]["code"] == "CANTEEN_CLOSED"
+    game_closed = student_client.post(
+        "/api/games/sessions",
+        json={"game_type": "order_memory"},
+        headers={"Origin": "http://localhost"},
+    )
+    assert game_closed.status_code == 403
+    assert game_closed.get_json()["error"]["code"] == "CANTEEN_CLOSED"
+
+    # Already-paid order still moves through kitchen to READY so the student receives their food!
+    prep_res = kitchen_client.patch(f"/api/kitchen/orders/{paid_id}/status", json={"status": "PREPARING"})
+    assert prep_res.status_code == 200
+    ready_res = kitchen_client.patch(f"/api/kitchen/orders/{paid_id}/status", json={"status": "READY"})
+    assert ready_res.status_code == 200

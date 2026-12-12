@@ -124,7 +124,7 @@ def test_order_acceptance_and_closed_message_are_persistent(admin_client, anon_c
 
 
 def test_public_status_shape_remains_minimal(anon_client):
-    assert set(anon_client.get("/api/canteen/status").get_json()) == {"is_accepting_orders", "message"}
+    assert set(anon_client.get("/api/canteen/status").get_json()) == {"is_accepting_orders", "is_open", "payments_enabled", "games_enabled", "effective_payments_enabled", "effective_games_enabled", "message"}
 
 
 def test_kitchen_staff_cannot_read_or_change_settings(kitchen_client):
