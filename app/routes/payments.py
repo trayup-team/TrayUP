@@ -1,3 +1,4 @@
+# Flask API/page route handlers for payments.
 from flask import Blueprint, current_app, make_response, request, session
 from flask_login import current_user, login_required
 

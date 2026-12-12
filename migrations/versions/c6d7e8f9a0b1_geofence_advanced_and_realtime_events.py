@@ -1,3 +1,4 @@
+# Alembic database migration script: c6d7e8f9a0b1 geofence advanced and realtime events.
 """Add advanced geofence controls, audit log, and durable realtime order events
 
 Revision ID: c6d7e8f9a0b1

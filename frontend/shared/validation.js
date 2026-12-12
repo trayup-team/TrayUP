@@ -1,3 +1,4 @@
+/* Client-side script for TrayUP shared (validation). */
 (function () {
   window.trayValidation = {
     required(value) {

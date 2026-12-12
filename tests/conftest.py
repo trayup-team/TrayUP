@@ -1,3 +1,4 @@
+# Pytest automated test suite for conftest.
 from tests.session_helpers import issue_test_session
 import pytest
 from flask import g, has_app_context

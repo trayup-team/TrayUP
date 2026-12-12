@@ -1,3 +1,4 @@
+# Alembic database migration script: c4e0f1388b33 add payments payment attempts webhook.
 """add payments payment_attempts webhook_events
 
 Revision ID: c4e0f1388b33

@@ -1,3 +1,4 @@
+# Business logic service for cache service.
 """Thread-safe in-memory TTL cache for read-heavy public endpoints.
 
 Designed to shield Supabase Free Tier connections under 10,000+ daily requests while keeping

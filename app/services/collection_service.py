@@ -1,3 +1,4 @@
+# Business logic service for collection service.
 import hashlib
 import hmac
 import json

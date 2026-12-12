@@ -1,3 +1,4 @@
+# Pytest automated test suite for session helpers.
 """Create real server-side sessions for tests.
 
 Session-based tests need a live user_sessions row, the same as a real login produces.

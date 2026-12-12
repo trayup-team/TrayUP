@@ -1,3 +1,4 @@
+# Security and validation utilities for totp.
 """Time-based one-time passwords (RFC 6238) using only the standard library.
 
 Codes are 6 digits, derived from HMAC-SHA1 over a 30-second time step. Verification

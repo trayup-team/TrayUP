@@ -1,3 +1,4 @@
+# TrayUP backend core module: responses.
 from flask import jsonify
 
 

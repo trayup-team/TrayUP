@@ -1,3 +1,4 @@
+# Alembic database migration script: a9f8e7d6c5b4 deactivate demo accounts.
 """deactivate_demo_accounts
 
 Revision ID: a9f8e7d6c5b4

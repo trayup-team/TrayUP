@@ -1,3 +1,4 @@
+# Business logic service for order serializer.
 import json
 
 from app.models.order import OrderStatus, PaymentStatus

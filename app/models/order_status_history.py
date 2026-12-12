@@ -1,3 +1,4 @@
+# SQLAlchemy database model for order status history.
 from app.extensions import db
 from app.models.order import utcnow
 

@@ -1,3 +1,4 @@
+# Business logic service for game service.
 """Server-authoritative game sessions and TrayUP token wallet rules."""
 
 import math

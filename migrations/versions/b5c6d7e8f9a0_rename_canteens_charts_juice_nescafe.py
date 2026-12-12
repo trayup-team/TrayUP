@@ -1,3 +1,4 @@
+# Alembic database migration script: b5c6d7e8f9a0 rename canteens charts juice nescafe.
 """Rename default canteens to Charts and Juice and Nescafe
 
 Revision ID: b5c6d7e8f9a0

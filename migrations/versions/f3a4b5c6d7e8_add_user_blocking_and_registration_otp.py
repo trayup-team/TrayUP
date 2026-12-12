@@ -1,3 +1,4 @@
+# Alembic database migration script: f3a4b5c6d7e8 add user blocking and registration otp.
 """Add user blocking, payment rejection tracking, blocked_phones, and registration_otps tables."""
 
 from alembic import op

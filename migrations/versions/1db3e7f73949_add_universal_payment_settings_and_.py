@@ -1,3 +1,4 @@
+# Alembic database migration script: 1db3e7f73949 add universal payment settings and.
 """add_universal_payment_settings_and_fields
 
 Revision ID: 1db3e7f73949

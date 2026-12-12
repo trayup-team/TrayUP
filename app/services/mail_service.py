@@ -1,3 +1,4 @@
+# Business logic service for mail service.
 """Outgoing email for registration OTPs and password recovery.
 
 Supports free Gmail SMTP (via SMTP_EMAIL + SMTP_APP_PASSWORD) as well as any standard

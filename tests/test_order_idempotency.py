@@ -1,3 +1,4 @@
+# Pytest automated test suite for test order idempotency.
 """A reused Idempotency-Key may only return the order it was first used for, and only while it is live."""
 from app.extensions import db
 from app.models.order import Order, OrderStatus

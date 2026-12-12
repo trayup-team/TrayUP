@@ -1,3 +1,4 @@
+# Alembic database migration script: 4d9e1f2a3b5c add menu catalog fields.
 """add diet, ingredients and preparation details to menu items
 
 Revision ID: 4d9e1f2a3b5c

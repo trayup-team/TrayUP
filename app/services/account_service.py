@@ -1,3 +1,4 @@
+# Business logic service for account service.
 """Changes to the signed-in account's own password and email.
 
 Both changes require the current password, so a stolen session cookie alone cannot take over an

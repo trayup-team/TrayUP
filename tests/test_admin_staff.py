@@ -1,3 +1,4 @@
+# Pytest automated test suite for test admin staff.
 import pytest
 
 from tests.session_helpers import issue_test_session

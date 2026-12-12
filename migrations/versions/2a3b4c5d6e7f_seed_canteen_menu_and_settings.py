@@ -1,3 +1,4 @@
+# Alembic database migration script: 2a3b4c5d6e7f seed canteen menu and settings.
 """seed_canteen_menu_and_settings
 
 Revision ID: 2a3b4c5d6e7f

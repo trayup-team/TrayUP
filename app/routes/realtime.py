@@ -1,3 +1,4 @@
+# Flask API/page route handlers for realtime.
 """Authenticated real-time WebSocket endpoints and missed-event reconciliation APIs."""
 
 import json

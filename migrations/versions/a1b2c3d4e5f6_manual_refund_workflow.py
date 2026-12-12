@@ -1,3 +1,4 @@
+# Alembic database migration script: a1b2c3d4e5f6 manual refund workflow.
 """support manual refund records
 
 Revision ID: a1b2c3d4e5f6

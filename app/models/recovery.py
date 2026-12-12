@@ -1,3 +1,4 @@
+# SQLAlchemy database model for recovery.
 from app.extensions import db
 from app.services.time_utils import utcnow
 

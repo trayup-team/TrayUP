@@ -1,3 +1,4 @@
+# SQLAlchemy database model for geofence audit.
 """Immutable geofence audit log and durable real-time order notification events."""
 
 from datetime import datetime, timezone

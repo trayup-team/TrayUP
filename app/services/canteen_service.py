@@ -1,3 +1,4 @@
+# Business logic service for canteen service.
 import os
 import re
 from datetime import datetime, time, timedelta, timezone

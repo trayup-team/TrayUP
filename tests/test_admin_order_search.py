@@ -1,3 +1,4 @@
+# Pytest automated test suite for test admin order search.
 import pytest
 
 from app.extensions import db

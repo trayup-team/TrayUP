@@ -1,3 +1,4 @@
+# Flask API/page route handlers for account.
 """Signed-in account: profile, password and email changes, and session controls.
 
 Every route needs a live session. Administrators also need their second factor (enforced for all

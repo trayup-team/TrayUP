@@ -1,3 +1,4 @@
+# SQLAlchemy database model for game token.
 from datetime import datetime, timezone
 
 from app.extensions import db

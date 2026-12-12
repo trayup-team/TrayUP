@@ -1,3 +1,4 @@
+/* Client-side script for TrayUP student (product). */
 (function () {
   document.getElementById("app-header").innerHTML = trayComponents.header();
 
@@ -247,7 +248,7 @@
     const ratingElement = document.getElementById("product-rating");
     if (Number.isFinite(rating) && rating > 0 && reviewCount > 0) {
       ratingElement.hidden = false;
-      ratingElement.textContent = `★ ${rating.toFixed(1)} (${reviewCount})`;
+      ratingElement.textContent = `${rating.toFixed(1)} (${reviewCount})`;
     } else {
       ratingElement.hidden = true;
     }

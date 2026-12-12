@@ -1,3 +1,4 @@
+# Flask API/page route handlers for public.
 from flask import Blueprint, jsonify, request, session
 from flask_login import current_user
 from flask_wtf.csrf import generate_csrf

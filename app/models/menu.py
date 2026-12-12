@@ -1,3 +1,4 @@
+# SQLAlchemy database model for menu.
 from datetime import datetime, timezone
 
 from sqlalchemy import JSON

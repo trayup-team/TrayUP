@@ -1,3 +1,4 @@
+# Alembic database migration script: d8e9f0a1b2c3 add presence verification.
 """add presence verification (live QR tokens, redemptions, single-use sessions)
 
 Revision ID: d8e9f0a1b2c3

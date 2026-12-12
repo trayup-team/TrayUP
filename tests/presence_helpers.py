@@ -1,3 +1,4 @@
+# Pytest automated test suite for presence helpers.
 """Compatibility helpers for order tests after removing GPS/presence verification."""
 from app.services.order_service import create_order as _create_order
 

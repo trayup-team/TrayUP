@@ -1,3 +1,4 @@
+# SQLAlchemy database model for user.
 from datetime import datetime, timezone
 
 from flask_login import UserMixin

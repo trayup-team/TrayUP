@@ -1,3 +1,4 @@
+# Business logic service for mfa service.
 """Two-factor (TOTP) enrollment and verification.
 
 Failed codes are counted on the user row, not in the browser session. A client that drops

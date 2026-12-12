@@ -1,3 +1,4 @@
+# Pytest automated test suite for test auth.
 from app.extensions import db
 from app.models.user import User
 from tests.presence_helpers import presence_headers_for

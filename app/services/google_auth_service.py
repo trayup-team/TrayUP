@@ -1,3 +1,4 @@
+# Business logic service for google auth service.
 """Free Google OAuth 2.0 / OpenID Connect authentication for TrayUP students.
 
 Verifies Google ID tokens strictly on the backend (signature, issuer, audience,

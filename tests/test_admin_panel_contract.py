@@ -1,3 +1,4 @@
+# Pytest automated test suite for test admin panel contract.
 """Static checks that the admin panel's pages are wired to real backend routes.
 
 Reads every API call made by the admin scripts and matches it against the Flask route table (read from

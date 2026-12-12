@@ -1,3 +1,4 @@
+# Pytest automated test suite for test admin menu management.
 """Admin menu deletion and category management."""
 import pytest
 

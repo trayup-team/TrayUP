@@ -1,3 +1,4 @@
+# Pytest automated test suite for test error responses.
 def test_unhandled_api_error_returns_json_with_message(app):
     # Let Flask turn the exception into its 500 response instead of re-raising it in the test.
     app.config["PROPAGATE_EXCEPTIONS"] = False

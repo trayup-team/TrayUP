@@ -1,3 +1,4 @@
+/* Client-side script for TrayUP shared (utilities). */
 (function () {
   window.trayUtils = {
     escapeHtml(value) {

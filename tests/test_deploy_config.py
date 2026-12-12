@@ -1,3 +1,4 @@
+# Pytest automated test suite for test deploy config.
 """Deployment settings that drift silently.
 
 The blueprint and the Vercel rewrite are read as text, so these checks need no YAML parser and no

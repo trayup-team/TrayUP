@@ -1,3 +1,4 @@
+# Pytest automated test suite for test supabase scale.
 """Tests for Supabase PostgreSQL pooler configuration, read-heavy TTL caching, indexes, and 7-day retention."""
 
 from concurrent.futures import ThreadPoolExecutor

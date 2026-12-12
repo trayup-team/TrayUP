@@ -1,3 +1,4 @@
+# Pytest automated test suite for test payment security audit.
 """Comprehensive payment security, amount-locking, and verification audit tests.
 
 Covers all 18 required scenarios (TEST 1 through TEST 18) plus PhonePe state/currency/

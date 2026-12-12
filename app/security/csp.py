@@ -1,3 +1,4 @@
+# Security and validation utilities for csp.
 """Content-Security-Policy builders.
 
 Pages are served without inline script: every script is a same-origin file or a

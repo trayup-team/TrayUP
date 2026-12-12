@@ -1,3 +1,4 @@
+# Pytest automated test suite for test pickup windows.
 """Pre-order windows and the per-item limit for each pickup session.
 
 The conftest fixture runs every test at 10:20 AM IST. Tests here move the clock themselves.

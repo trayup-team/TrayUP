@@ -1,3 +1,4 @@
+/* Client-side script for TrayUP shared (demo data). */
 (function () {
   const image = (id) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=900&q=82`;
 

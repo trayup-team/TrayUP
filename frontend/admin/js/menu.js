@@ -1,3 +1,4 @@
+/* Client-side script for TrayUP admin (menu). */
 (function () {
   "use strict";
 

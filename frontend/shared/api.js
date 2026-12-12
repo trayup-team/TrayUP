@@ -1,3 +1,4 @@
+/* Client-side script for TrayUP shared (api). */
 (function () {
   const baseUrl = window.TRAYUP_CONFIG?.apiBaseUrl || "/api";
   const unsafeMethods = new Set(["POST", "PATCH", "PUT", "DELETE"]);

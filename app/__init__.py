@@ -1,3 +1,4 @@
+# TrayUP backend core module: init.
 from flask import Flask, jsonify, request
 from flask_login import current_user
 from flask_wtf.csrf import CSRFError

@@ -1,3 +1,4 @@
+# Business logic service for menu service.
 from flask import current_app
 from datetime import timedelta
 

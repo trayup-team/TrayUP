@@ -1,3 +1,4 @@
+# Pytest automated test suite for test user blocking and otp.
 """Tests for Indian mobile OTP registration, >4 payment rejection auto-ban, phone blacklist, and admin-only unban."""
 
 from app.extensions import db

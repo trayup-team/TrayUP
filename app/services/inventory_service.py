@@ -1,3 +1,4 @@
+# Business logic service for inventory service.
 """Stock holds and sales.
 
 Lifecycle of a tracked item in one order:

@@ -1,3 +1,4 @@
+# Alembic database migration script: e5f6a7b8c9d0 add multi canteen support.
 """add multi canteen support for direct vendor upi
 
 Revision ID: e5f6a7b8c9d0

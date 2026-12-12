@@ -1,3 +1,4 @@
+# Alembic database migration script: 3b4c5d6e7f8a seed admin user.
 """seed_admin_user
 
 Revision ID: 3b4c5d6e7f8a

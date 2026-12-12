@@ -1,3 +1,4 @@
+# Alembic database migration script: 2b3c4d5e6f70 add menu categories.
 """add persistent menu categories (idempotent for historical branch reconciliation)"""
 from alembic import op
 import sqlalchemy as sa

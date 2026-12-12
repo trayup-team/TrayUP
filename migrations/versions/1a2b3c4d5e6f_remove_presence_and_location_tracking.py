@@ -1,3 +1,4 @@
+# Alembic database migration script: 1a2b3c4d5e6f remove presence and location tracking.
 """remove QR/GPS presence verification tables
 
 Revision ID: 1a2b3c4d5e6f

@@ -1,3 +1,4 @@
+# Alembic database migration script: 3c4d5e6f7081 add canteen name and hours.
 """add canteen name and operating hours (idempotent for historical branch reconciliation)"""
 from alembic import op
 import sqlalchemy as sa

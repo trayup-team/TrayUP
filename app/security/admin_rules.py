@@ -1,3 +1,4 @@
+# Security and validation utilities for admin rules.
 """Pure validation rules for canteen details.
 
 This module does not import Flask or the database, so the rules can be tested on their own.

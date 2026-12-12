@@ -1,3 +1,4 @@
+# Alembic database migration script: 5e6f7a8b9c0d add password recovery.
 """add active password recovery tables; idempotent with legacy recovery revision"""
 from alembic import op
 import sqlalchemy as sa

@@ -1,3 +1,4 @@
+# Pytest automated test suite for test security primitives.
 """Unit tests for pure security helpers. These need no database or request context."""
 
 import base64

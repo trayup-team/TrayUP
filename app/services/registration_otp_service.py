@@ -1,3 +1,4 @@
+# Business logic service for registration otp service.
 """Email + 6-digit OTP verification flow for new student account registration."""
 
 from datetime import timedelta

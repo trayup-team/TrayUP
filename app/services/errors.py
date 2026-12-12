@@ -1,3 +1,4 @@
+# Business logic service for errors.
 class OrderError(Exception):
     """Raised for expected, user-facing order failures.
 

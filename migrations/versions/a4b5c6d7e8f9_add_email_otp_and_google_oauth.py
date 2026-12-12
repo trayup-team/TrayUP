@@ -1,3 +1,4 @@
+# Alembic database migration script: a4b5c6d7e8f9 add email otp and google oauth.
 """Add email verification, Google OAuth fields, and email-based registration OTP support.
 
 Revision ID: a4b5c6d7e8f9

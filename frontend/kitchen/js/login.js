@@ -1,3 +1,4 @@
+/* Client-side script for TrayUP kitchen (login). */
 (function () {
   const form = document.getElementById("login-form");
   const demoEntry = document.getElementById("demo-entry");

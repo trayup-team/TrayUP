@@ -1,3 +1,4 @@
+# Alembic database migration script: d4e5f6a7b8c9 add pickup sessions.
 """add pickup sessions: per-item places per pickup time, and the pickup time on each order
 
 Revision ID: d4e5f6a7b8c9

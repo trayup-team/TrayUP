@@ -1,3 +1,4 @@
+/* Client-side script for TrayUP admin (login). */
 (function () {
   const loginForm = document.getElementById("login-form");
   const mfaForm = document.getElementById("mfa-form");

@@ -1,3 +1,4 @@
+# Business logic service for admin rewards service.
 """Administrator rewards analytics, wallet lookup, ledger audit, and game toggles."""
 
 from datetime import timedelta

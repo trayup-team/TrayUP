@@ -1,3 +1,4 @@
+# Flask API/page route handlers for reports.
 from flask import Blueprint, current_app, request
 from flask_login import login_required
 

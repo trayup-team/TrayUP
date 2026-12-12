@@ -1,3 +1,4 @@
+# Alembic database migration script: 1c2d3e4f5a6b add game token rewards.
 """Add dual-mode games and student token rewards.
 
 Revision ID: 1c2d3e4f5a6b

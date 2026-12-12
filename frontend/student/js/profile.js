@@ -1,3 +1,4 @@
+/* Client-side script for TrayUP student (profile). */
 (function () {
   document.getElementById("app-header").innerHTML = trayComponents.header();
 

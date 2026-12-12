@@ -1,3 +1,4 @@
+# Business logic service for report service.
 from datetime import datetime, time, timedelta, timezone
 
 from flask import current_app

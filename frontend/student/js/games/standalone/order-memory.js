@@ -1,3 +1,4 @@
+/* Client-side script for TrayUP student (order memory). */
 (function () {
   "use strict";
 
@@ -155,7 +156,7 @@
       } else if (mode === "play") {
         if (pos < inputIdx) {
           span.className = "t-chip done";
-          span.textContent = `✓ ${ITEMS[itemIdx].name}`;
+          span.textContent = `OK ${ITEMS[itemIdx].name}`;
         } else {
           span.className = "t-chip mystery" + (pos === inputIdx ? " next" : "");
           span.textContent = `#${pos + 1}`;

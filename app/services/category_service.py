@@ -1,3 +1,4 @@
+# Business logic service for category service.
 """Persistent, administrator-managed menu categories."""
 from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError

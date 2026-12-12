@@ -1,3 +1,4 @@
+# Alembic database migration script: 3e4f5a6b7c8d add supabase high traffic indexes.
 """Add high-traffic lookup indexes for Supabase Free Tier scale.
 
 Revision ID: 3e4f5a6b7c8d

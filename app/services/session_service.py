@@ -1,3 +1,4 @@
+# Business logic service for session service.
 """Server-side login sessions.
 
 Flask-Login stores the user id in a signed cookie, which the server cannot revoke. This

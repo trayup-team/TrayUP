@@ -1,3 +1,4 @@
+# Pytest automated test suite for test order expiry.
 """Scheduled expiry of unpaid orders: correctness, batching, monitoring and the CLI.
 
 Creating any order runs the lazy sweep, so these tests create every order first and only

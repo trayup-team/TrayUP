@@ -1,3 +1,4 @@
+# Pytest automated test suite for test migrations.
 """Database migrations: fresh installs, upgrades, downgrades and model/schema consistency.
 
 Every test runs against a new, empty database. SQLite always runs. Set

@@ -1,3 +1,4 @@
+# Pytest automated test suite for test report dates.
 """Report date windows: a canteen day includes every order placed on it, including late evening."""
 from datetime import datetime, timezone
 

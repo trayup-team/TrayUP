@@ -1,3 +1,4 @@
+/* Client-side script for TrayUP shared (components). */
 (function () {
   const componentScript = Array.from(document.scripts).find((script) =>
     (script.getAttribute("src") || "").includes("shared/components.js")
@@ -135,6 +136,7 @@
     if (fromGoogleAuth) {
       try {
         window.sessionStorage?.removeItem("trayup-auth-synced-at");
+        window.sessionStorage?.setItem("trayup-post-login-perms", "1");
       } catch (_) {}
       syncAuth();
       return;

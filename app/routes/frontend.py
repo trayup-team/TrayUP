@@ -1,3 +1,4 @@
+# Flask API/page route handlers for frontend.
 import html
 import json
 import os

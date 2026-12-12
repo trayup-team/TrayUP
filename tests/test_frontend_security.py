@@ -1,3 +1,4 @@
+# Pytest automated test suite for test frontend security.
 """Static checks on the frontend: no inline script or inline event handlers, and the
 Vercel header matches the policy the backend builds."""
 

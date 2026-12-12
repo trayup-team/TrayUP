@@ -1,3 +1,4 @@
+# Alembic database migration script: d1e2f3a4b5c6 fix menu images and add new items.
 """fix mismatched menu images, add new menu items, and split across canteen_1 and canteen_2"""
 from datetime import datetime, timezone
 from alembic import op

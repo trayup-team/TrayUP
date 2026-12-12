@@ -1,3 +1,4 @@
+# Flask API/page route handlers for admin management.
 """Admin-only management endpoints: menu categories, canteen details and staff accounts.
 
 Every route requires an administrator. Kitchen staff cannot reach any of these.

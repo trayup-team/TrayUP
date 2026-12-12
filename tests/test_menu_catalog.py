@@ -1,3 +1,4 @@
+# Pytest automated test suite for test menu catalog.
 import pytest
 
 from app.extensions import db

@@ -1,3 +1,4 @@
+# Alembic database migration script: c8d9e0f1a2b3 add tissue menu item.
 """add Tissue menu item costing 1 rupee"""
 from datetime import datetime, timezone
 from alembic import op

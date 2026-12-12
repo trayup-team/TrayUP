@@ -1,3 +1,4 @@
+# Application entry point for running the TrayUP Flask server.
 import os
 import sys
 from pathlib import Path

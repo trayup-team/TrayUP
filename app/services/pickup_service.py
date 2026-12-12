@@ -1,3 +1,4 @@
+# Business logic service for pickup service.
 """Pre-order windows and per-item limits for each pickup session.
 
 Rules, in canteen local time (CANTEEN_UTC_OFFSET_MINUTES, IST by default):

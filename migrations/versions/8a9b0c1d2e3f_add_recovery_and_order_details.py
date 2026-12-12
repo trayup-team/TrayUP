@@ -1,3 +1,4 @@
+# Alembic database migration script: 8a9b0c1d2e3f add recovery and order details.
 """add account recovery request and password recovery challenge tables
 
 Revision ID: 8a9b0c1d2e3f

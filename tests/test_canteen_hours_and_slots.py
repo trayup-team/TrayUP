@@ -1,3 +1,4 @@
+# Pytest automated test suite for test canteen hours and slots.
 """Tests for admin-only canteen open/close control and pickup slot enforcement."""
 from datetime import datetime, timedelta, timezone
 
@@ -136,3 +137,54 @@ def test_list_pickup_slots_filters_past_slots_and_hides_when_admin_closes(app, m
         closed_data = pickup_slot_service.list_pickup_slots()
         assert closed_data["is_open"] is False
         assert closed_data["slots"] == []
+
+
+def test_fake_slot_tag_in_instructions_is_stripped():
+    assert pickup_slot_service.encode_instructions_with_slot("[Slot: 12:30 - 12:45] no onions", None) == "no onions"
+    assert pickup_slot_service.encode_instructions_with_slot("[slot: 09:00 - 09:15]", None) is None
+    assert (
+        pickup_slot_service.encode_instructions_with_slot("[Slot: 09:00 - 09:15] less spicy", "12:30 - 12:45")
+        == "[Slot: 12:30 - 12:45] less spicy"
+    )
+
+
+def test_yesterday_slot_orders_do_not_reduce_today_capacity(app, student_client, menu, monkeypatch):
+    from datetime import timedelta
+    from app.models.order import Order, OrderStatus, PaymentStatus
+
+    ist = timezone(timedelta(hours=5, minutes=30))
+    today_ist = datetime(2026, 4, 14, 10, 0, tzinfo=ist)
+    monkeypatch.setattr(pickup_slot_service, "_canteen_now", lambda: today_ist)
+    app.config["PICKUP_SLOT_CAPACITY"] = 1
+
+    with app.app_context():
+        item_id = menu['samosa'].id
+        yesterday_utc = datetime(2026, 4, 13, 12, 0, tzinfo=timezone.utc)
+        old_order = Order(
+            order_number="TU-YESTERDAY-SLOT",
+            canteen_id="canteen_1",
+            student_id=1,
+            idempotency_key="yesterday-slot-key",
+            expires_at=yesterday_utc + timedelta(minutes=15),
+            subtotal_paise=4000,
+            total_paise=4000,
+            payment_status=PaymentStatus.PAID,
+            order_status=OrderStatus.COLLECTED,
+            tracking_token_hash="h" * 64,
+            request_fingerprint="f" * 64,
+            customer_name="Old Student",
+            customer_phone="9876543210",
+            instructions="[Slot: 12:30 - 12:45] yesterday",
+            created_at=yesterday_utc,
+        )
+        db.session.add(old_order)
+        db.session.commit()
+
+        counts = pickup_slot_service._active_slot_counts_today()
+        assert counts.get("12:30 - 12:45", 0) == 0
+
+    res = student_client.post(
+        "/api/orders",
+        json=_create_order_payload(item_id, pickup_slot="12:30 - 12:45"),
+    )
+    assert res.status_code == 201

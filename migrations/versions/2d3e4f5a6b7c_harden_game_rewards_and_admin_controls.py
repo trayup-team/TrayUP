@@ -1,3 +1,4 @@
+# Alembic database migration script: 2d3e4f5a6b7c harden game rewards and admin controls.
 """Harden game reward constraints, add game configs and ledger audit fields.
 
 Revision ID: 2d3e4f5a6b7c

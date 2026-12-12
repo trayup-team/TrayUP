@@ -1,3 +1,4 @@
+# Pytest automated test suite for test authorization matrix.
 """Negative authorization tests for every endpoint and every role.
 
 Each row says who may call the endpoint:

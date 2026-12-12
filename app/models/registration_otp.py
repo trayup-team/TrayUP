@@ -1,3 +1,4 @@
+# SQLAlchemy database model for registration otp.
 from datetime import datetime, timezone
 
 from app.extensions import db

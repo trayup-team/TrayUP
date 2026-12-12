@@ -1,3 +1,4 @@
+# Pytest automated test suite for test security hardening.
 from tests.session_helpers import issue_test_session
 from app.extensions import db
 from app.models.user import User

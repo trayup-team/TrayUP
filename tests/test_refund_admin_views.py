@@ -1,3 +1,4 @@
+# Pytest automated test suite for test refund admin views.
 """Admin refund views: payments with refund totals, recent refunds, and refunds issued from the page."""
 import pytest
 

@@ -1,3 +1,4 @@
+# Business logic service for geofence service.
 """Building-level geofence verification, accuracy policy, signed tokens, and audit logging.
 
 Authoritative building centre:
@@ -24,8 +25,8 @@ from app.services.errors import ServiceValidationError
 
 EARTH_RADIUS_M = 6371000.0
 DEFAULT_GEOFENCE_NAME = "CMR University SOET Building"
-DEFAULT_GEOFENCE_LAT = 13.11905
-DEFAULT_GEOFENCE_LNG = 77.66033
+DEFAULT_GEOFENCE_LAT = 13.119126
+DEFAULT_GEOFENCE_LNG = 77.660266
 DEFAULT_GEOFENCE_RADIUS_M = 60
 MIN_GEOFENCE_RADIUS_M = 40
 MAX_GEOFENCE_RADIUS_M = 200

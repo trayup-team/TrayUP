@@ -1,3 +1,4 @@
+/* Client-side script for TrayUP kitchen (dashboard). */
 (function () {
   const demoMode = Boolean(window.trayMode?.isDemo?.());
   const statuses = ["received", "preparing", "ready"];

@@ -92,9 +92,9 @@
     ]);
     enabledSelect.value = settings.geofence_enabled ? "true" : "false";
 
-    const latVal = settings.geofence_lat !== undefined && settings.geofence_lat !== null ? String(settings.geofence_lat) : "13.11905";
-    const lngVal = settings.geofence_lng !== undefined && settings.geofence_lng !== null ? String(settings.geofence_lng) : "77.66033";
-    const radiusVal = settings.geofence_radius_m !== undefined && settings.geofence_radius_m !== null ? String(settings.geofence_radius_m) : "200";
+    const latVal = settings.geofence_lat !== undefined && settings.geofence_lat !== null ? String(settings.geofence_lat) : "13.119126";
+    const lngVal = settings.geofence_lng !== undefined && settings.geofence_lng !== null ? String(settings.geofence_lng) : "77.660266";
+    const radiusVal = settings.geofence_radius_m !== undefined && settings.geofence_radius_m !== null ? String(settings.geofence_radius_m) : "60";
 
     return ui.el("form", { id: "geofence-form", class: "card", style: "padding:18px;margin-top:18px;max-width:720px" }, [
       ui.el("h2", { style: "font-size:18px;margin:0 0 8px", text: "Campus location lock (Geofence)" }),
@@ -125,7 +125,7 @@
         makeField(
           geofenceErrors,
           "Allowed radius (meters)",
-          ui.el("input", { name: "geofence_radius_m", type: "number", step: "10", min: "30", max: "5000", required: true, value: radiusVal }),
+          ui.el("input", { name: "geofence_radius_m", type: "number", step: "10", min: "40", max: "200", required: true, value: radiusVal }),
           "geofence_radius_m",
           "Recommended: 150-250m to cover indoor GPS drift inside CMR SOET."
         )
@@ -365,7 +365,7 @@
               ...settings,
               geofence_enabled: String(fd.get("geofence_enabled") || "false") === "true",
               geofence_name: String(fd.get("geofence_name") || settings.geofence_name || "").trim() || settings.geofence_name,
-              geofence_radius_m: parseInt(String(fd.get("geofence_radius_m") || settings.geofence_radius_m || 200), 10) || 200,
+              geofence_radius_m: parseInt(String(fd.get("geofence_radius_m") || settings.geofence_radius_m || 60), 10) || 60,
               geofence_lat: nextLat,
               geofence_lng: nextLng
             };

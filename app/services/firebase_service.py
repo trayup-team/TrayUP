@@ -1,3 +1,4 @@
+# Business logic service for firebase service.
 """Server-side Firebase Realtime Database mirror for TrayUP orders.
 
 The relational SQL database remains the source of truth. Firebase is a

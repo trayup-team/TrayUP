@@ -1,3 +1,4 @@
+/* Client-side script for TrayUP student (flappy bird). */
 (() => {
 "use strict";
 const IMG_SRC = {

@@ -1,3 +1,4 @@
+# WSGI entry point for production deployment servers (Gunicorn/Render).
 import logging
 import os
 import sys

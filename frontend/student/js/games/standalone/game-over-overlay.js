@@ -1,3 +1,4 @@
+/* Client-side script for TrayUP student (game over overlay). */
 (() => {
   "use strict";
 

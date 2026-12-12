@@ -1,3 +1,4 @@
+/* Client-side script for TrayUP kitchen (scanner). */
 (function () {
   const form = document.getElementById("scan-form");
   const tokenInput = document.getElementById("token");

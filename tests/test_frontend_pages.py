@@ -1,3 +1,4 @@
+# Pytest automated test suite for test frontend pages.
 """Static checks on student pages that have no server logic of their own."""
 from pathlib import Path
 

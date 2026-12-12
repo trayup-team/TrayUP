@@ -1,3 +1,4 @@
+# Pytest automated test suite for test public popular.
 """GET /api/menu/popular: the only popularity data the student app is allowed to show.
 
 It must count only paid orders, use canteen-local days, and expose no student or revenue data.

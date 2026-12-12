@@ -1,3 +1,4 @@
+# Alembic database migration script: 3d9f1a7b5c20 make user email optional.
 """make user email optional
 
 Revision ID: 3d9f1a7b5c20

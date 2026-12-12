@@ -1,3 +1,4 @@
+# Pytest automated test suite for test admin staff and canteen.
 """Staff accounts (admin-managed) and the canteen open/closed switch."""
 import pytest
 

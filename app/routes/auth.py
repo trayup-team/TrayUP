@@ -1,3 +1,4 @@
+# Flask API/page route handlers for auth.
 import hashlib
 import secrets
 from datetime import datetime, timedelta

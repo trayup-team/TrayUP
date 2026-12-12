@@ -1,3 +1,4 @@
+# Alembic database migration script: e2f3a4b5c6d7 add geofence settings.
 """Add campus geofence columns to canteen_settings (disabled by default)."""
 
 from alembic import op

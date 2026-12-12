@@ -1,3 +1,4 @@
+# Business logic service for order details.
 """Checkout details (name, phone, instructions) sent with an order, and the request fingerprint.
 
 The fingerprint lets the server tell a genuine retry (same key, same request) from a reused key

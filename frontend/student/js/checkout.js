@@ -1,3 +1,4 @@
+/* Client-side script for TrayUP student (checkout). */
 (function () {
   document.getElementById("app-header").innerHTML = trayComponents.header();
 
@@ -510,7 +511,7 @@
       if (utrInput.value !== digits) utrInput.value = digits;
       if (utrDigitStatus) {
         utrDigitStatus.textContent = digits.length === 12
-          ? "(12/12 ✓ Ready)"
+          ? "(12/12 Ready)"
           : `(${digits.length}/12 digits)`;
       }
     });
@@ -937,6 +938,32 @@
   summaryEl.addEventListener("click", handleRemoveClick);
   summaryFoodImages.addEventListener("click", handleRemoveClick);
 
+  async function checkCanteenOpenStatus() {
+    const banner = document.getElementById("canteen-closed-banner");
+    const submitBtn = document.getElementById("checkout-submit-btn");
+    if (!banner) return;
+    try {
+      const status = (typeof trayApi !== "undefined" && trayApi.get)
+        ? await trayApi.get("/canteen/status")
+        : await fetch("/api/canteen/status", { headers: { Accept: "application/json" } }).then((r) => (r.ok ? r.json() : null));
+      if (!status) return;
+      const open = status.is_open !== undefined ? Boolean(status.is_open) : Boolean(status.is_accepting_orders !== false);
+      if (!open) {
+        const msg = status.closed_message || status.closed_reason || "The canteen is currently closed for online orders.";
+        banner.innerHTML = `<div><strong>Canteen is currently closed</strong><span>${escapeHtml(msg)}</span></div>`;
+        banner.hidden = false;
+        if (submitBtn && !isPaymentReturn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Canteen Closed";
+        }
+      } else {
+        banner.hidden = true;
+        banner.innerHTML = "";
+      }
+    } catch (_) {}
+  }
+
   prefillStudentDetails();
   restoreReturnedOrder();
+  checkCanteenOpenStatus();
 })();

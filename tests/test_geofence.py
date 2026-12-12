@@ -1,3 +1,4 @@
+# Pytest automated test suite for test geofence.
 """Tests for campus geofencing (CMR University SOET location lock)."""
 
 from app.extensions import db

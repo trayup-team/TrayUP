@@ -1,3 +1,4 @@
+# Business logic service for realtime service.
 """Real-time WebSocket event broker and durable DB event log for Kitchen and Student notifications.
 
 Design guarantees:

@@ -1,3 +1,4 @@
+# Flask API/page route handlers for games.
 from urllib.parse import urlsplit
 
 from flask import Blueprint, current_app, request

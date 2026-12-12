@@ -1,3 +1,4 @@
+# Flask API/page route handlers for admin geofence.
 """Admin-only geofence configuration, emergency override, and immutable audit log endpoints."""
 
 from flask import Blueprint, jsonify, request

@@ -1,3 +1,4 @@
+# Alembic database migration script: 3c8d2e4f5a6b add mfa and user sessions.
 """add administrator MFA fields and server-side user sessions
 
 Revision ID: 3c8d2e4f5a6b

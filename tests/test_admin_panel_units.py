@@ -1,3 +1,4 @@
+# Pytest automated test suite for test admin panel units.
 """Unit tests for the admin panel's pure rules and repository-level checks.
 
 These use only the standard library and load modules by file path, so they run without installing

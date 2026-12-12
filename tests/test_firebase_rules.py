@@ -1,3 +1,4 @@
+# Pytest automated test suite for test firebase rules.
 """Firebase Realtime Database is a server-side mirror. Browsers must never write to it.
 
 Three guarantees are checked here:

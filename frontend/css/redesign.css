@@ -1610,3 +1610,28 @@ body.home-page .home-footer-bottom {
     gap: 24px;
   }
 }
+
+/* Student-facing canteen closed banner */
+.canteen-closed-banner {
+  margin: 0 auto 16px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: #3d1d17;
+  color: #fff4ec;
+  border: 1px solid rgba(255, 198, 165, 0.35);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  box-shadow: 0 8px 20px rgba(38, 16, 12, 0.14);
+}
+.canteen-closed-banner[hidden] {
+  display: none !important;
+}
+.canteen-closed-banner strong {
+  display: block;
+  color: #ffd38a;
+  font-size: 0.98rem;
+  margin-bottom: 2px;
+}

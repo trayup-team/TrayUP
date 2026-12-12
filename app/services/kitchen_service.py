@@ -1,3 +1,4 @@
+# Business logic service for kitchen service.
 from datetime import datetime, timezone
 
 from app.extensions import db

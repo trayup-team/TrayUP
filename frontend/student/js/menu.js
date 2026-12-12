@@ -1,3 +1,4 @@
+/* Client-side script for TrayUP student (menu). */
 (function () {
   const categories = ["All", "Breakfast", "Lunch", "Snacks", "Drinks", "Sandwiches", "Culinary Range", "Frankie", "Hot Favourites", "Cold Refreshers", "Omelette & Quick Eats", "Burger", "Finer Juice and Chats", "Rolls", "Grill Sandwich", "Maggie", "Pasta", "Fun With Fruits", "Fresh Fruit Juice", "Shakes", "Tea & Coffee", "Featured"];
 
@@ -889,6 +890,27 @@
     }
   }
 
+  async function loadCanteenClosedNotice() {
+    const banner = document.getElementById("canteen-closed-banner");
+    if (!banner) return;
+    try {
+      const status = (typeof trayApi !== "undefined" && trayApi.get)
+        ? await trayApi.get("/canteen/status")
+        : await fetch("/api/canteen/status", { headers: { Accept: "application/json" } }).then((r) => (r.ok ? r.json() : null));
+      if (!status) return;
+      const open = status.is_open !== undefined ? Boolean(status.is_open) : Boolean(status.is_accepting_orders !== false);
+      if (!open) {
+        const msg = status.closed_message || status.closed_reason || "The canteen is currently closed for online orders.";
+        banner.innerHTML = `<div><strong>Canteen is currently closed</strong><span>${escapeHtml(msg)}</span></div>`;
+        banner.hidden = false;
+      } else {
+        banner.hidden = true;
+        banner.innerHTML = "";
+      }
+    } catch (_) {}
+  }
+
   renderCart();
   loadLiveCatalog();
+  loadCanteenClosedNotice();
 })();

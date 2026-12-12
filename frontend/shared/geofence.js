@@ -11,10 +11,40 @@
   "use strict";
 
   const SESSION_CACHE_SLOT = "trayup.geo.session";
+  const SESSION_LOC_GRANTED_KEY = "trayup.loc.granted";
+  const POST_LOGIN_PERMS_KEY = "trayup-post-login-perms";
   const PASS_TTL_MS = 10 * 60 * 1000; // Matches 10-minute signed backend token TTL
   const GATE_ID = "trayup-geofence-gate";
   const STYLE_ID = "trayup-geofence-style";
   const LEAVE_URL = "https://www.google.com";
+  let kickTimer = null;
+  let notifPromptOpen = false;
+
+  function getCatAssetUrl() {
+    try {
+      const script = Array.from(document.scripts || []).find((s) =>
+        (s.getAttribute("src") || "").includes("shared/geofence.js")
+      );
+      if (script && script.getAttribute("src")) {
+        return new URL("../assets/cat-point-yes.jpg", new URL(script.getAttribute("src"), document.baseURI)).href;
+      }
+    } catch (_) {}
+    return "/assets/cat-point-yes.jpg";
+  }
+
+  function needsPostLoginPermissions() {
+    try {
+      return window.sessionStorage.getItem(POST_LOGIN_PERMS_KEY) === "1";
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function clearPostLoginPermissionsFlag() {
+    try {
+      window.sessionStorage.removeItem(POST_LOGIN_PERMS_KEY);
+    } catch (_) {}
+  }
 
   const MSG_OUTSIDE =
     "TrayUP is currently available only within the authorized SOET Building area. " +
@@ -87,9 +117,37 @@
     verifiedState = null;
     try {
       window.sessionStorage.removeItem(SESSION_CACHE_SLOT);
+      window.sessionStorage.removeItem(SESSION_LOC_GRANTED_KEY);
     } catch (_) {
       // ignore
     }
+  }
+
+  function hasSessionLocationGrant() {
+    try {
+      return window.sessionStorage.getItem(SESSION_LOC_GRANTED_KEY) === "1";
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function markSessionLocationGranted() {
+    try {
+      window.sessionStorage.setItem(SESSION_LOC_GRANTED_KEY, "1");
+    } catch (_) {}
+  }
+
+  function requestNotificationPermissionSoft() {
+    try {
+      if (window.trayNotify && typeof window.trayNotify.requestPermission === "function") {
+        window.trayNotify.requestPermission();
+        return;
+      }
+      if (typeof window !== "undefined" && "Notification" in window && window.Notification.permission === "default") {
+        const res = window.Notification.requestPermission();
+        if (res && typeof res.catch === "function") res.catch(() => {});
+      }
+    } catch (_) {}
   }
 
   function ensureStyles() {
@@ -112,7 +170,15 @@
       `#${GATE_ID} .tgf-btn:disabled{opacity:0.6;cursor:wait;}`,
       `#${GATE_ID} .tgf-btn-primary{background:#f97316;color:#ffffff;}`,
       `#${GATE_ID} .tgf-btn-danger{background:#dc2626;color:#ffffff;}`,
-      `#${GATE_ID} .tgf-btn-ghost{background:rgba(255,255,255,0.08);color:#e2e8f0;border:1px solid rgba(255,255,255,0.14);}`
+      `#${GATE_ID} .tgf-btn-ghost{background:rgba(255,255,255,0.08);color:#e2e8f0;border:1px solid rgba(255,255,255,0.14);}`,
+      `#${GATE_ID} .tgf-cat-wrap{width:184px;height:184px;margin:0 auto 14px;border-radius:18px;overflow:hidden;border:2px solid rgba(255,255,255,0.16);background:#1f2937;transition:transform 0.25s cubic-bezier(0.34,1.56,0.64,1);}`,
+      `#${GATE_ID} .tgf-cat-img{width:100%;height:100%;object-fit:cover;display:block;}`,
+      `#${GATE_ID} .tgf-notif-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;margin-top:6px;}`,
+      `#${GATE_ID} .tgf-yes-btn{border:none;border-radius:14px;background:linear-gradient(135deg,#166534,#14532d);color:#ffffff;font-weight:800;font-size:17px;padding:13px 32px;cursor:pointer;box-shadow:0 10px 24px rgba(20,83,45,0.38);transition:transform 0.25s ease,font-size 0.25s ease,padding 0.25s ease,width 0.32s ease,height 0.32s ease,border-radius 0.32s ease;line-height:1.1;display:inline-flex;align-items:center;justify-content:center;}`,
+      `#${GATE_ID} .tgf-yes-btn.is-fullscreen{position:fixed;inset:0;width:100vw!important;height:100vh!important;border-radius:0!important;font-size:clamp(54px,14vw,128px)!important;padding:0!important;z-index:2147483647;box-shadow:none;}`,
+      `#${GATE_ID} .tgf-no-btn{border:1px solid rgba(248,113,113,0.45);border-radius:14px;background:rgba(220,38,38,0.16);color:#fecaca;font-weight:700;font-size:16px;padding:12px 24px;cursor:pointer;transition:transform 0.24s ease,opacity 0.24s ease;}`,
+      `#${GATE_ID} .tgf-no-btn.is-gone{opacity:0;transform:scale(0);pointer-events:none;width:0;padding:0;margin:0;border-width:0;overflow:hidden;}`,
+      `#${GATE_ID} .tgf-good-word{margin:8px 0 6px;font-size:48px;font-weight:900;color:#86efac;letter-spacing:-0.02em;}`
     ].join("");
     (document.head || document.documentElement).appendChild(style);
   }
@@ -159,6 +225,10 @@
   }
 
   function unmountGate() {
+    if (kickTimer) {
+      clearTimeout(kickTimer);
+      kickTimer = null;
+    }
     isLocked = false;
     stopTamperGuard();
     if (gateEl && gateEl.parentNode) {
@@ -192,7 +262,7 @@
       ? "tgf-icon tgf-warn"
       : (opts.denied ? "tgf-icon tgf-denied" : "tgf-icon");
     icon.setAttribute("aria-hidden", "true");
-    icon.textContent = opts.icon || "\uD83D\uDCCD";
+    icon.textContent = opts.icon || "LOC";
     card.appendChild(icon);
 
     const title = document.createElement("h2");
@@ -230,26 +300,158 @@
     gateEl.appendChild(card);
   }
 
+  function showNotificationCatPrompt() {
+    if (notifPromptOpen) return;
+    const notifSupported = typeof window !== "undefined" && "Notification" in window;
+    if (!notifSupported || window.Notification.permission === "granted") {
+      clearPostLoginPermissionsFlag();
+      unmountGate();
+      return;
+    }
+    notifPromptOpen = true;
+    const MAX_NO = 7;
+    const HINTS = [
+      "Allow TrayUP notifications for live order and pickup updates.",
+      "Are you sure?",
+      "Come on, think again...",
+      "Really? Look at the Yes button.",
+      "No is getting pretty small...",
+      "Almost no room left for No!",
+      "Last chance before Yes takes over!",
+      "Only one choice left!"
+    ];
+    let noClicks = 0;
+
+    mountGate();
+    gateEl.textContent = "";
+
+    const card = document.createElement("div");
+    card.className = "tgf-card";
+
+    const catWrap = document.createElement("div");
+    catWrap.className = "tgf-cat-wrap";
+    const catImg = document.createElement("img");
+    catImg.className = "tgf-cat-img";
+    catImg.src = getCatAssetUrl();
+    catImg.alt = "Black cat pointing at the Yes button";
+    catWrap.appendChild(catImg);
+    card.appendChild(catWrap);
+
+    const title = document.createElement("h2");
+    title.className = "tgf-title";
+    title.textContent = "Enable notifications?";
+    card.appendChild(title);
+
+    const desc = document.createElement("p");
+    desc.className = "tgf-desc";
+    desc.textContent = HINTS[0];
+    card.appendChild(desc);
+
+    const actions = document.createElement("div");
+    actions.className = "tgf-notif-actions";
+
+    const yesBtn = document.createElement("button");
+    yesBtn.type = "button";
+    yesBtn.className = "tgf-yes-btn";
+    yesBtn.textContent = "Yes";
+
+    const noBtn = document.createElement("button");
+    noBtn.type = "button";
+    noBtn.className = "tgf-no-btn";
+    noBtn.textContent = "No";
+
+    actions.appendChild(yesBtn);
+    actions.appendChild(noBtn);
+    card.appendChild(actions);
+    gateEl.appendChild(card);
+
+    function syncSizes() {
+      const c = Math.min(noClicks, MAX_NO);
+      desc.textContent = HINTS[c] || HINTS[HINTS.length - 1];
+      catWrap.style.transform = c > 0
+        ? `scale(${(1 + c * 0.025).toFixed(3)}) rotate(${c % 2 === 0 ? 1.5 : -2}deg)`
+        : "";
+      if (c >= MAX_NO) {
+        yesBtn.classList.add("is-fullscreen");
+        yesBtn.style.fontSize = "";
+        yesBtn.style.padding = "";
+        noBtn.classList.add("is-gone");
+        return;
+      }
+      yesBtn.style.fontSize = `${17 + c * 11}px`;
+      yesBtn.style.padding = `${13 + c * 10}px ${32 + c * 20}px`;
+      const noScale = Math.max(0.32, 1 - c * 0.11);
+      const noOpacity = Math.max(0.45, 1 - c * 0.08);
+      noBtn.style.transform = `scale(${noScale.toFixed(2)})`;
+      noBtn.style.opacity = noOpacity.toFixed(2);
+    }
+
+    noBtn.addEventListener("click", () => {
+      noClicks += 1;
+      syncSizes();
+    });
+
+    yesBtn.addEventListener("click", () => {
+      yesBtn.classList.remove("is-fullscreen");
+      clearPostLoginPermissionsFlag();
+      requestNotificationPermissionSoft();
+      card.textContent = "";
+      const good = document.createElement("div");
+      good.className = "tgf-good-word";
+      good.textContent = "Good!";
+      const sub = document.createElement("p");
+      sub.className = "tgf-desc";
+      sub.textContent = "Notifications enabled for your TrayUP orders.";
+      card.appendChild(good);
+      card.appendChild(sub);
+      setTimeout(() => {
+        notifPromptOpen = false;
+        unmountGate();
+      }, 1100);
+    });
+  }
+
+  function finishLocationStep() {
+    if (needsPostLoginPermissions()) {
+      showNotificationCatPrompt();
+      return;
+    }
+    unmountGate();
+  }
+
+  function handleAllowPermissions() {
+    requestAndVerifyLocation();
+  }
+
   function showPrompt(customMessage) {
+    const geofenceEnforced = Boolean(activeConfig && activeConfig.enabled);
     const placeName = (activeConfig && activeConfig.name) || "CMR University SOET Building";
     const radius = (activeConfig && activeConfig.radius_m) || 60;
+    const notifSupported = typeof window !== "undefined" && "Notification" in window;
+    const notifLabel = notifSupported && window.Notification.permission === "default"
+      ? "Allow Location & Notifications"
+      : "Allow Location Access";
     renderCard({
-      icon: "\uD83D\uDCCD",
-      title: "Verify Building Location",
+      icon: "LOC",
+      title: geofenceEnforced ? "Location & Notification Access" : "Allow Location & Notifications",
       description:
         customMessage ||
-        `TrayUP is available inside ${placeName} (all floors). Share your location to browse and place orders.`,
-      meta: `Authorized area: ${placeName} (within ${radius} m). Location is used only for access verification.`,
+        (geofenceEnforced
+          ? `TrayUP requires location access inside ${placeName} (all floors) and notifications for live order updates.`
+          : "TrayUP requires location access to use this website, plus notifications for live order updates."),
+      meta: geofenceEnforced
+        ? `Authorized area: ${placeName} (within ${radius} m). Denying location access will remove you from the website.`
+        : "Location permission is required. If location access is denied, you will be removed from the website.",
       buttons: [
         {
-          label: "Verify My Location",
+          label: notifLabel,
           variant: "tgf-btn-primary",
-          onClick: requestAndVerifyLocation
+          onClick: handleAllowPermissions
         },
         {
-          label: "Leave Website",
-          variant: "tgf-btn-ghost",
-          onClick: showPermissionDeniedScreen
+          label: "Deny & Leave Website",
+          variant: "tgf-btn-danger",
+          onClick: () => kickForDeniedLocation("Location access was denied. Removing you from TrayUP...")
         }
       ]
     });
@@ -257,9 +459,9 @@
 
   function showVerifying(statusText) {
     renderCard({
-      icon: "\uD83D\uDCE1",
+      icon: "GPS",
       title: "Verifying Your Location...",
-      description: statusText || "Obtaining a high-accuracy GPS reading for the SOET Building area.",
+      description: statusText || "Obtaining a high-accuracy GPS reading for your access check.",
       buttons: [
         {
           label: "Checking Location...",
@@ -270,27 +472,28 @@
     });
   }
 
-  function showPermissionDeniedScreen() {
+  function kickForDeniedLocation(reasonText) {
     clearPass();
     renderCard({
-      icon: "\uD83D\uDEAB",
+      icon: "X",
       denied: true,
-      title: "Location Permission Required",
-      description: MSG_PERMISSION,
-      meta: "Enable location permission in your browser site settings, then tap Retry Location Check.",
+      title: "Location Access Denied",
+      description: reasonText || "Location permission is required to use TrayUP. You are being removed from the website.",
+      meta: "Redirecting away from TrayUP now...",
       buttons: [
         {
-          label: "Retry Location Check",
-          variant: "tgf-btn-primary",
-          onClick: requestAndVerifyLocation
-        },
-        {
-          label: "Leave Website",
+          label: "Leave Website Now",
           variant: "tgf-btn-danger",
           onClick: leaveWebsite
         }
       ]
     });
+    if (kickTimer) clearTimeout(kickTimer);
+    kickTimer = setTimeout(leaveWebsite, 1200);
+  }
+
+  function showPermissionDeniedScreen() {
+    kickForDeniedLocation();
   }
 
   function showPoorAccuracyScreen(message, accuracyM, maxAccM) {
@@ -300,7 +503,7 @@
         ? `Reported GPS accuracy: ±${Math.round(accuracyM)} m (required: ≤${maxAccM || 30} m). Move near a window or corridor for a clearer signal.`
         : "Move near a window or enable High Accuracy / Precise Location in device settings and retry.";
     renderCard({
-      icon: "\uD83D\uDCF6",
+      icon: "SIG",
       tone: "warn",
       title: "Weak Location Signal",
       description: message || MSG_POOR_ACCURACY,
@@ -327,7 +530,7 @@
         ? `Measured distance: ~${Math.round(distanceM)} m from the authorized SOET Building zone (limit: ${radiusM || 60} m).`
         : "Authorized area: CMR University SOET Building.";
     renderCard({
-      icon: "\uD83D\uDEAB",
+      icon: "X",
       denied: true,
       title: "Outside Authorized Building Area",
       description: message || MSG_OUTSIDE,
@@ -350,7 +553,7 @@
   function showErrorScreen(title, message) {
     clearPass();
     renderCard({
-      icon: "\u26A0\uFE0F",
+      icon: "!",
       denied: true,
       title: title || "Location Check Failed",
       description: message || MSG_POOR_ACCURACY,
@@ -428,6 +631,21 @@
           showErrorScreen("Invalid Location Reading", MSG_POOR_ACCURACY);
           return;
         }
+        markSessionLocationGranted();
+        if (!activeConfig || !activeConfig.enabled) {
+          verifiedState = {
+            key: "loc-only",
+            ts: Date.now(),
+            token: null,
+            lat: Number(lat),
+            lng: Number(lng),
+            accuracy_m: Number.isFinite(accuracyM) ? Number(accuracyM) : null,
+            reading_ts: Number.isFinite(readingTs) ? Number(readingTs) : Date.now(),
+            distance_m: 0
+          };
+          finishLocationStep();
+          return;
+        }
         showVerifying("Confirming your position inside the SOET Building area...");
         try {
           const result = await postVerify(lat, lng, accuracyM, readingTs, false);
@@ -439,7 +657,7 @@
               return;
             }
             writePass(activeConfig, payload, lat, lng, accuracyM, readingTs);
-            unmountGate();
+            finishLocationStep();
             return;
           }
           if (result.status === 422) {
@@ -471,7 +689,7 @@
       },
       (err) => {
         if (err && err.code === 1) {
-          showPermissionDeniedScreen();
+          kickForDeniedLocation("Location permission was denied. Removing you from TrayUP...");
         } else if (err && err.code === 3) {
           showPoorAccuracyScreen(
             "Location lookup timed out before a reliable GPS reading was received. Please move near a window and retry.",
@@ -490,16 +708,28 @@
     );
   }
 
+  function hasBrowserGeolocation() {
+    return Boolean(typeof navigator !== "undefined" && navigator.geolocation && typeof navigator.geolocation.getCurrentPosition === "function");
+  }
+
+  function queryGeoPermissionState() {
+    if (typeof navigator === "undefined" || !navigator.permissions || typeof navigator.permissions.query !== "function") {
+      return Promise.resolve("unknown");
+    }
+    return navigator.permissions.query({ name: "geolocation" })
+      .then((status) => status.state || "unknown")
+      .catch(() => "unknown");
+  }
+
   function bindPermissionWatcher() {
-    if (permissionWatcherBound || !navigator.permissions || typeof navigator.permissions.query !== "function") {
+    if (permissionWatcherBound || typeof navigator === "undefined" || !navigator.permissions || typeof navigator.permissions.query !== "function") {
       return;
     }
     permissionWatcherBound = true;
     navigator.permissions.query({ name: "geolocation" }).then((status) => {
       status.addEventListener("change", () => {
-        if (status.state === "denied" && activeConfig && activeConfig.enabled) {
-          clearPass();
-          showPermissionDeniedScreen();
+        if (status.state === "denied") {
+          kickForDeniedLocation("Location permission was revoked. Removing you from TrayUP...");
         }
       });
     }).catch(() => {});
@@ -507,7 +737,15 @@
 
   async function init() {
     if (isDemoMode()) return;
-    bindPermissionWatcher();
+    const browserHasGeo = hasBrowserGeolocation();
+    if (browserHasGeo) {
+      bindPermissionWatcher();
+      const initialPerm = await queryGeoPermissionState();
+      if (initialPerm === "denied") {
+        kickForDeniedLocation("Location access is blocked for TrayUP. Removing you from the website...");
+        return;
+      }
+    }
     try {
       const base = getApiBaseUrl();
       const res = await fetch(`${base}/canteen/geofence`, {
@@ -515,18 +753,44 @@
         headers: { "Accept": "application/json" },
         cache: "no-store"
       });
-      if (!res.ok) return;
+      if (!res.ok) {
+        if (browserHasGeo && !hasSessionLocationGrant()) {
+          activeConfig = { enabled: false };
+          const permState = await queryGeoPermissionState();
+          if (permState === "granted") {
+            markSessionLocationGranted();
+          } else {
+            showPrompt();
+          }
+        }
+        return;
+      }
       const cfg = await res.json().catch(() => null);
       if (!cfg || !cfg.enabled) {
         activeConfig = cfg || { enabled: false };
-        clearPass();
-        unmountGate();
+        if (!browserHasGeo) {
+          unmountGate();
+          return;
+        }
+        const permState = await queryGeoPermissionState();
+        if (permState === "denied") {
+          kickForDeniedLocation("Location access is blocked for TrayUP. Removing you from the website...");
+          return;
+        }
+        if (permState === "granted" || hasSessionLocationGrant()) {
+          markSessionLocationGranted();
+          finishLocationStep();
+          return;
+        }
+        showPrompt();
         return;
       }
       activeConfig = cfg;
       const cached = readPass(cfg);
       if (cached) {
         verifiedState = cached;
+        markSessionLocationGranted();
+        if (needsPostLoginPermissions()) showNotificationCatPrompt();
         return;
       }
       showPrompt();
@@ -560,6 +824,18 @@
     },
     _initForTest: init
   };
+
+  if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+    window.addEventListener("trayup:auth-synced", () => {
+      if (isDemoMode() || !hasBrowserGeolocation()) return;
+      if (!needsPostLoginPermissions()) return;
+      if (hasSessionLocationGrant() || (verifiedState && verifiedState.lat)) {
+        showNotificationCatPrompt();
+      } else {
+        showPrompt();
+      }
+    });
+  }
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", init, { once: true });

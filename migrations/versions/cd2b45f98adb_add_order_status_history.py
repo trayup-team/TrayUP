@@ -1,3 +1,4 @@
+# Alembic database migration script: cd2b45f98adb add order status history.
 """add order status history
 
 Revision ID: cd2b45f98adb

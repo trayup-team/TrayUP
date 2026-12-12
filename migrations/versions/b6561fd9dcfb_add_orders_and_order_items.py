@@ -1,3 +1,4 @@
+# Alembic database migration script: b6561fd9dcfb add orders and order items.
 """add orders and order_items
 
 Revision ID: b6561fd9dcfb

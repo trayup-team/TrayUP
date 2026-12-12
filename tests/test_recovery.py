@@ -1,3 +1,4 @@
+# Pytest automated test suite for test recovery.
 """Supplemental recovery route cases not covered by the canonical recovery suite."""
 import re
 

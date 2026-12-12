@@ -1,3 +1,4 @@
+# Alembic database migration script: 2c8a4d6e0f11 add mobile number to users.
 """add mobile number to users
 
 Revision ID: 2c8a4d6e0f11

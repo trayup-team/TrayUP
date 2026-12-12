@@ -1,3 +1,4 @@
+# SQLAlchemy database model for init.
 from app.models.user import User, UserRole
 from app.models.user_session import UserSession
 from app.models.blocked_phone import BlockedPhone

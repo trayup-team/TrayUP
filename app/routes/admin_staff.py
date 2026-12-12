@@ -1,3 +1,4 @@
+# Flask API/page route handlers for admin staff.
 """Staff accounts (ADMIN and KITCHEN), managed by administrators.
 
 Students are managed through registration only. This API can never create, edit or disable

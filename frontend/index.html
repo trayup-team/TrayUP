@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- TrayUP storefront page: index. -->
 <html lang="en" data-astryx-theme="neutral">
 <head>
   <meta charset="utf-8">
@@ -45,6 +46,7 @@
         <h2 id="menu-heading">Featured dishes</h2>
         <p>Browse the menu and add dishes to your cart.</p>
       </div>
+      <div id="canteen-closed-banner" class="canteen-closed-banner" role="status" aria-live="polite" hidden></div>
       <p class="menu-trust-note">Availability and the final total are confirmed when you place your order.</p>
       <div class="menu-filters">
         <select id="canteen-filter" aria-label="Filter by canteen">
@@ -160,10 +162,10 @@
   </nav>
 
   <script src="./shared/config.js"></script>
-  <script src="./shared/geofence.js"></script>
+  <script src="./shared/geofence.js?v=perm-gate-v2"></script>
   <script src="./shared/storage.js"></script>
   <script src="./shared/api.js"></script>
-  <script src="./shared/notifications.js"></script>
+  <script src="./shared/notifications.js?v=notif-v3"></script>
   <script src="./shared/components.js?v=featured-nav-v3"></script>
   <script src="./shared/catalog.js"></script>
   <script src="./shared/demo-data.js?v=curated-media-v2"></script>

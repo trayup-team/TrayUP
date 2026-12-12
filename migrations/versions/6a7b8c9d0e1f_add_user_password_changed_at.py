@@ -1,3 +1,4 @@
+# Alembic database migration script: 6a7b8c9d0e1f add user password changed at.
 """add users.password_changed_at (guarded, safe on databases that already have it)"""
 from alembic import op
 import sqlalchemy as sa

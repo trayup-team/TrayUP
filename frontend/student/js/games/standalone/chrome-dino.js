@@ -1,3 +1,4 @@
+/* Client-side script for TrayUP student (chrome dino). */
 
 (() => {
   'use strict';

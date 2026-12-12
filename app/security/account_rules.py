@@ -1,3 +1,4 @@
+# Security and validation utilities for account rules.
 """Validation rules for student and staff account details."""
 
 import re

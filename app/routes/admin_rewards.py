@@ -1,3 +1,4 @@
+# Flask API/page route handlers for admin rewards.
 """Admin-only endpoints for the TrayUP Games & Token Rewards Dashboard."""
 
 from flask import Blueprint, jsonify, request

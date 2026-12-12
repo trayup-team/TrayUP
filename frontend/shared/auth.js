@@ -1,3 +1,4 @@
+/* Client-side script for TrayUP shared (auth). */
 (function () {
   window.trayAuth = {
     async login(email, password) {

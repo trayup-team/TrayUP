@@ -1,3 +1,4 @@
+# Pytest automated test suite for order helpers.
 """Order helpers for tests using the current authenticated order workflow."""
 from app.services.order_service import create_order as _create_order
 

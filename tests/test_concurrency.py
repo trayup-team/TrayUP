@@ -1,3 +1,4 @@
+# Pytest automated test suite for test concurrency.
 """Stress tests: many threads hit the same stock, order and collection-code rows at once.
 
 By default these run on a temporary SQLite file. Set TRAYUP_STRESS_DATABASE_URL to run the same

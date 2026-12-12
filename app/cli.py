@@ -1,3 +1,4 @@
+# TrayUP backend core module: cli.
 import json
 import os
 

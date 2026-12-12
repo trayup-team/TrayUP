@@ -1,3 +1,4 @@
+# Pytest automated test suite for test realtime notifications.
 """Tests for real-time kitchen & student WebSocket broker, durable events, role isolation, and reconciliation."""
 
 import json

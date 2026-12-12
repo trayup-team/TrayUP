@@ -1,3 +1,4 @@
+# Business logic service for game simulators.
 """Deterministic server-side replay verifiers for TrayUP arcade mini-games."""
 
 import math

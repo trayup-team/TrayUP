@@ -1,3 +1,4 @@
+# Security and validation utilities for production checks.
 """Startup checks for the production configuration.
 
 The application refuses to start in production when any of these fail, instead of

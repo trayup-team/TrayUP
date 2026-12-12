@@ -1,3 +1,4 @@
+# Pytest automated test suite for test admin panel.
 """Integration tests for the administrator panel: setup, account security, categories, canteen details.
 
 Uses the shared pytest fixtures in conftest.py (`app`, `anon_client`, `client`). Requires the project's

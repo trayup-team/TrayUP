@@ -1,3 +1,4 @@
+/* Client-side script for TrayUP shared (storage). */
 (function () {
   const CART_KEY = "trayup-cart";
   const SETTINGS_KEY = "trayup-canteen-settings";

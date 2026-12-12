@@ -1,3 +1,4 @@
+# Security and validation utilities for url rules.
 """Rules for menu image URLs.
 
 Images are loaded by students' browsers, so a menu item can make a browser contact any

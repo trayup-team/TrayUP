@@ -1,3 +1,4 @@
+/* Client-side script for TrayUP student (student login page). */
 (() => {
   const NS = 'http://www.w3.org/2000/svg';
   const $ = s => document.querySelector(s);
@@ -291,6 +292,7 @@
       }
       if (window.trayStorage) {
         trayStorage.set('trayup-user', response.data);
+        try { window.sessionStorage?.setItem('trayup-post-login-perms', '1'); } catch (_) {}
         trayStorage.set('trayup-student-profile', {
           name: response.data.name,
           email: response.data.email || '',
@@ -502,7 +504,7 @@
       const vbtn = E('vbtn');
       const vbtnText = vbtn?.querySelector('.t');
       if (vbtn) vbtn.classList.add('verified');
-      if (vbtnText) vbtnText.textContent = 'Verified ✓';
+      if (vbtnText) vbtnText.textContent = 'Verified ';
       inputs.forEach((inp, idx) => {
         setTimeout(() => inp.classList.add('otp-hit'), reducedMotion ? 0 : idx * 45);
       });
@@ -522,6 +524,7 @@
         if (flow === 'register') {
           if (window.trayStorage && r.data) {
             trayStorage.set('trayup-user', r.data);
+            try { window.sessionStorage?.setItem('trayup-post-login-perms', '1'); } catch (_) {}
             trayStorage.set('trayup-student-profile', {
               name: r.data.name,
               email: r.data.email || cur.value,

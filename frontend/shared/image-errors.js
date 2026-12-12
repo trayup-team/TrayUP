@@ -1,3 +1,4 @@
+/* Client-side script for TrayUP shared (image errors). */
 (function () {
   // Hides any image marked data-hide-on-error when it fails to load. Image errors don't bubble,
   // so this listens during the capture phase. Inline onerror handlers are blocked by the CSP.

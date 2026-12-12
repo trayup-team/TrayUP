@@ -1,3 +1,4 @@
+# SQLAlchemy database model for user session.
 from datetime import datetime, timezone
 
 from app.extensions import db

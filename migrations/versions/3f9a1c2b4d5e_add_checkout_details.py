@@ -1,3 +1,4 @@
+# Alembic database migration script: 3f9a1c2b4d5e add checkout details.
 """add customer checkout details and idempotency request fingerprint"""
 from alembic import op
 import sqlalchemy as sa

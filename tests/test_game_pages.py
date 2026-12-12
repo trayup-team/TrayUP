@@ -1,3 +1,4 @@
+# Pytest automated test suite for test game pages.
 import json
 import re
 from pathlib import Path

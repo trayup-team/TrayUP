@@ -1,3 +1,4 @@
+# Pytest automated test suite for test password recovery.
 """Password recovery: email codes, reset tokens, backup codes, support requests."""
 import re
 from datetime import timedelta

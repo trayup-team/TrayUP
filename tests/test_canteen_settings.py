@@ -1,3 +1,4 @@
+# Pytest automated test suite for test canteen settings.
 """Canteen settings: persistent name/hours and the server-side order acceptance switch."""
 from datetime import time
 

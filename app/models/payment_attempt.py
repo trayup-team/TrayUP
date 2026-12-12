@@ -1,3 +1,4 @@
+# SQLAlchemy database model for payment attempt.
 from app.extensions import db
 from app.models.order import utcnow
 

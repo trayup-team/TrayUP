@@ -1,3 +1,4 @@
+# TrayUP backend core module: seed data.
 """Default demo products and settings matching the frontend catalog."""
 
 DEMO_PRODUCTS = [

@@ -1,3 +1,4 @@
+# Business logic service for pickup slot service.
 """Scheduled pickup slots with per-slot kitchen capacity enforcement.
 
 Stores the student's chosen pickup slot cleanly inside `Order.instructions` using a
@@ -6,8 +7,11 @@ migrations remain drift-free.
 """
 from __future__ import annotations
 
+import hashlib
 import re
 from datetime import datetime, time, timedelta, timezone
+
+from sqlalchemy import text
 
 from flask import current_app
 
@@ -24,6 +28,7 @@ def _canteen_now() -> datetime:
     return canteen_now()
 
 _SLOT_PREFIX_RE = re.compile(r"^\[Slot:\s*([^\]]+)\]\s*(.*)$", re.DOTALL)
+_FAKE_SLOT_PREFIX_RE = re.compile(r"^\s*(?:\[Slot:[^\]]*\]\s*)+", re.IGNORECASE)
 _SLOT_FORMAT_RE = re.compile(r"^\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2}$")
 
 
@@ -64,14 +69,23 @@ def normalize_pickup_slot(raw_slot) -> str | None:
     return f"{start_str} - {end_str}"
 
 
+def strip_fake_slot_tags(instructions: str | None) -> str | None:
+    """Remove any user-typed `[Slot: ...]` tags so students cannot spoof a pickup slot."""
+    if not instructions or not isinstance(instructions, str):
+        return instructions
+    cleaned = _FAKE_SLOT_PREFIX_RE.sub("", instructions).strip()
+    return cleaned or None
+
+
 def encode_instructions_with_slot(instructions: str | None, pickup_slot: str | None) -> str | None:
-    """Attach `[Slot: ...]` prefix to instructions when a pickup slot is chosen."""
+    """Attach `[Slot: ...]` prefix to sanitized instructions when a pickup slot is chosen."""
+    safe_instructions = strip_fake_slot_tags(instructions)
     slot = normalize_pickup_slot(pickup_slot)
     if not slot:
-        return instructions
+        return safe_instructions
     prefix = f"[Slot: {slot}]"
-    if instructions:
-        combined = f"{prefix} {instructions.strip()}"
+    if safe_instructions:
+        combined = f"{prefix} {safe_instructions}"
         return combined[:500]
     return prefix
 
@@ -88,10 +102,26 @@ def extract_slot_and_instructions(raw_instructions: str | None) -> tuple[str | N
     return slot, rest
 
 
+def _canteen_day_start_utc() -> datetime:
+    """Return the UTC start of the current canteen calendar day (excluding yesterday)."""
+    now_local = _canteen_now()
+    local_midnight = datetime.combine(now_local.date(), time(0, 0), tzinfo=now_local.tzinfo)
+    return local_midnight.astimezone(timezone.utc)
+
+
+def _lock_slot_for_booking(slot: str, day_iso: str) -> None:
+    """Serialize concurrent bookings for the same (day, slot) on PostgreSQL."""
+    bind = db.session.get_bind()
+    if bind is None or bind.dialect.name != "postgresql":
+        return
+    digest = hashlib.sha256(f"trayup-slot:{day_iso}:{slot}".encode("utf-8")).digest()
+    lock_key = int.from_bytes(digest[:8], "big", signed=True)
+    db.session.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": lock_key})
+
+
 def _active_slot_counts_today() -> dict[str, int]:
-    """Count non-cancelled orders placed today for each scheduled pickup slot."""
-    now_utc = utcnow()
-    day_start = now_utc - timedelta(hours=24)
+    """Count non-cancelled orders placed today (current canteen calendar day) per pickup slot."""
+    day_start = _canteen_day_start_utc()
     rows = (
         Order.query.filter(
             Order.created_at >= day_start,
@@ -145,6 +175,7 @@ def assert_slot_has_capacity(pickup_slot: str | None) -> str | None:
     bookable, reason = slot_is_bookable(slot, now_ist, opens_at, closes_at)
     if not bookable:
         raise OrderError("INVALID_PICKUP_SLOT", reason or "Pickup slot is not available.", 400)
+    _lock_slot_for_booking(slot, now_ist.date().isoformat())
     cap = slot_capacity()
     counts = _active_slot_counts_today()
     booked = counts.get(slot, 0)

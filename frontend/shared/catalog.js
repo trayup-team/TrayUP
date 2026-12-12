@@ -1,3 +1,4 @@
+/* Client-side script for TrayUP shared (catalog). */
 (function () {
   // The menu comes from the backend. Nothing here is hardcoded, and nothing is kept in local
   // storage, so the page always shows what the database holds. Responses are cached in memory

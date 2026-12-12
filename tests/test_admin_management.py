@@ -1,3 +1,4 @@
+# Pytest automated test suite for test admin management.
 """Admin-only management: menu categories, canteen details, staff accounts, and related fixes."""
 from datetime import datetime, timedelta, timezone
 

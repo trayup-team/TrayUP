@@ -1,3 +1,4 @@
+/* Client-side script for TrayUP shared (notifications). */
 (function () {
   const STYLE_ID = "trayup-notif-style";
   function ensureStyles() {
@@ -139,7 +140,7 @@
       stack.setAttribute("aria-live", "polite");
       document.body.appendChild(stack);
     }
-    const icons = { payment: "₹", order: "🍽", success: "✓", warning: "!", info: "i" };
+    const icons = { payment: "₹", order: "O", success: "OK", warning: "!", info: "i" };
     const card = document.createElement("div");
     card.className = `tray-toast-card is-${type}`;
     card.setAttribute("role", "status");
@@ -209,11 +210,28 @@
     showRichToast(title, body, opts);
     sendBrowserNotification(title, body);
   };
+  trayNotify.getPermission = function () {
+    try {
+      if (typeof window !== "undefined" && "Notification" in window) {
+        return window.Notification.permission || "default";
+      }
+    } catch (_) {}
+    return "unsupported";
+  };
   trayNotify.requestPermission = function () {
     try {
-      if (typeof window !== "undefined" && "Notification" in window && window.Notification.permission === "default") {
-        return window.Notification.requestPermission().catch(() => "denied");
+      if (typeof window === "undefined" || !("Notification" in window)) {
+        return Promise.resolve("unsupported");
       }
+      const current = window.Notification.permission;
+      if (current === "granted" || current === "denied") {
+        return Promise.resolve(current);
+      }
+      const result = window.Notification.requestPermission();
+      if (result && typeof result.then === "function") {
+        return result.catch(() => "denied");
+      }
+      return Promise.resolve(result || window.Notification.permission || "default");
     } catch (_) {}
     return Promise.resolve("unsupported");
   };

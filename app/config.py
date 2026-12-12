@@ -1,3 +1,4 @@
+# TrayUP backend core module: config.
 import os
 import re
 from datetime import timedelta

@@ -1,3 +1,4 @@
+# Alembic database migration script: 9a0b1c2d3e4f restore presence verification.
 """restore the presence verification tables required by the live ordering flow
 
 Revision ID: 9a0b1c2d3e4f

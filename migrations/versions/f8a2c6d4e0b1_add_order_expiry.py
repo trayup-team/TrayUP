@@ -1,3 +1,4 @@
+# Alembic database migration script: f8a2c6d4e0b1 add order expiry.
 """add explicit expiry timestamp to orders
 
 Revision ID: f8a2c6d4e0b1

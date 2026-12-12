@@ -1,3 +1,4 @@
+# Alembic database migration script: b2c3d4e5f6a7 seed chartcafe admin.
 """seed_chartcafe_admin
 
 Revision ID: b2c3d4e5f6a7

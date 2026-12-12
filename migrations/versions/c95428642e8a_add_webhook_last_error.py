@@ -1,3 +1,4 @@
+# Alembic database migration script: c95428642e8a add webhook last error.
 """add webhook last error
 
 Revision ID: c95428642e8a

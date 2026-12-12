@@ -1,3 +1,4 @@
+# Business logic service for user block service.
 """Student blocking, payment-rejection auto-ban (>4 rejections), phone blacklist, and admin-only unban."""
 
 from sqlalchemy import desc, or_

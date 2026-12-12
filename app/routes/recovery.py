@@ -1,3 +1,4 @@
+# Flask API/page route handlers for recovery.
 """Password recovery endpoints used by the student sign-in page.
 
 Anyone can call the recovery endpoints, so each one is rate limited. Requests are keyed by the

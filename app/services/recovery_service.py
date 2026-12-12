@@ -1,3 +1,4 @@
+# Business logic service for recovery service.
 """Password recovery: email codes, single-use reset tokens, backup codes and support requests.
 
 Rules that hold everywhere in this module:

@@ -1,3 +1,4 @@
+# Pytest automated test suite for test order details.
 """Checkout details on orders, and the idempotency fingerprint that stops a reused key from returning the wrong order."""
 from app.extensions import db
 from app.models.order import Order

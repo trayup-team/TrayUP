@@ -1,3 +1,4 @@
+# Security and validation utilities for permissions.
 from functools import wraps
 
 from flask_login import current_user

@@ -1,3 +1,4 @@
+# Alembic database migration script: 99d21c7d2218 add collection tokens.
 """add collection tokens
 
 Revision ID: 99d21c7d2218

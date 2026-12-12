@@ -1,3 +1,4 @@
+/* Frontend automated test suite for demo mode.test. */
 const { test, describe, afterEach } = require("node:test");
 const assert = require("node:assert/strict");
 const { loadPage, settle, text } = require("./harness");

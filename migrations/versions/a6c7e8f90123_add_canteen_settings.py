@@ -1,3 +1,4 @@
+# Alembic database migration script: a6c7e8f90123 add canteen settings.
 """add singleton canteen settings
 
 Revision ID: a6c7e8f90123

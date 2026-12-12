@@ -1,3 +1,4 @@
+# Alembic database migration script: e7a1b2c3d4f5 add stock reservations.
 """add stock reservations and reserved quantity
 
 Revision ID: e7a1b2c3d4f5

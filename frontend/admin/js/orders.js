@@ -1,3 +1,4 @@
+/* Client-side script for TrayUP admin (orders). */
 (async function () {
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const body = document.getElementById("orders-body");

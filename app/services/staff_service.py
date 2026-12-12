@@ -1,3 +1,4 @@
+# Business logic service for staff service.
 """Staff accounts (ADMIN and KITCHEN). Only administrators can call these functions.
 
 Students are never managed here. Every change is written in one transaction, and the rules below

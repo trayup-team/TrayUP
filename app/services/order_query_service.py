@@ -1,3 +1,4 @@
+# Business logic service for order query service.
 from app.models.order import Order, OrderStatus, PaymentStatus
 from app.models.order_status_history import OrderStatusHistory
 from app.models.user import User
