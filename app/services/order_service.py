@@ -346,6 +346,16 @@ def create_order(
     try:
         db.session.add(order)
         db.session.flush()  # Assigns order.id, which the stock reservations need.
+        if customer.phone:
+            from app.models.user import User
+            student_user = db.session.get(User, student_id)
+            if student_user is not None and not (student_user.mobile_number or "").strip():
+                existing_owner = User.query.filter(
+                    User.mobile_number == customer.phone,
+                    User.id != student_id,
+                ).first()
+                if existing_owner is None:
+                    student_user.mobile_number = customer.phone
         # Temporarily disabled: pre-order capacity holds commented out so students can order at any time.
         # reserve_pickup_places(order, priced.lines, pickup_window)
         reserve_stock(order.id, priced.lines)

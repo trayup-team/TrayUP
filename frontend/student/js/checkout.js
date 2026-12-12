@@ -778,6 +778,7 @@
     }
     if (!validPhone) {
       phoneInput.focus();
+      trayNotify("Please enter a valid 10-digit mobile number before ordering.");
       return;
     }
     if (!cart.length) {

@@ -211,34 +211,37 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
   <section class="card-col">
     <div id="login" class="card" inert>
 <div class="view on" id="v-login"><form id="f-login" novalidate>
-      <h1>Welcome back.</h1>
-      <p class="sub">Sign in to order from your campus canteen.</p>
+      <h1>Welcome to TrayUP.</h1>
+      <p class="sub">Sign in or sign up with your Google account to order from your campus canteen.</p>
 
-      <label class="field" for="login-id">Email address
-        <input id="login-id" type="email" inputmode="email" autocomplete="username" placeholder="you@gmail.com">
-      </label>
+      <div hidden aria-hidden="true">
+        <label class="field" for="login-id">Email address
+          <input id="login-id" type="email" inputmode="email" autocomplete="username" placeholder="you@gmail.com">
+        </label>
 
-      <label class="field" for="password">Password
-        <div class="input-wrap">
-          <input id="password" type="password" autocomplete="current-password" placeholder="At least 8 characters">
-          <button type="button" class="eye" id="toggle-pass" aria-label="Show password" aria-pressed="false" aria-controls="password">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
-          </button>
+        <label class="field" for="password">Password
+          <div class="input-wrap">
+            <input id="password" type="password" autocomplete="current-password" placeholder="At least 8 characters">
+            <button type="button" class="eye" id="toggle-pass" aria-label="Show password" aria-pressed="false" aria-controls="password">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </label>
+
+        <div class="row">
+          <label class="switch"><input type="checkbox" id="remember"><span class="track"></span>Remember me</label>
+          <a href="#" class="forgot" data-view="v-forgot">Forgot password?</a>
         </div>
-      </label>
 
-      <div class="row">
-        <label class="switch"><input type="checkbox" id="remember"><span class="track"></span>Remember me</label>
-        <a href="#" class="forgot" data-view="v-forgot">Forgot password?</a>
+        <button type="submit" class="btn-primary">Sign in</button>
+        <div class="divider"><span>OR</span></div>
+        <a href="#" data-view="v-reg" id="signup">Create an account</a>
       </div>
 
-      <button type="submit" class="btn-primary">Sign in</button>
-
-      <div class="divider"><span>OR</span></div>
-      <button type="button" class="btn-google" id="google-login-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 5.04c1.64 0 3.11.57 4.27 1.68l3.2-3.2C17.53 1.71 14.99.64 12 .64 7.56.64 3.72 3.18 1.84 6.9l3.73 2.9C6.45 7.12 9 5.04 12 5.04z"/><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.55-.2-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58l3.7 2.87c2.16-1.99 3.72-4.92 3.72-8.69z"/><path fill="#FBBC05" d="M5.57 14.2a6.94 6.94 0 0 1 0-4.4L1.84 6.9a11.36 11.36 0 0 0 0 10.2l3.73-2.9z"/><path fill="#34A853" d="M12 23.36c3.06 0 5.63-1.01 7.51-2.74l-3.7-2.87c-1.02.69-2.34 1.1-3.81 1.1-3 0-5.55-2.08-6.43-4.65L1.84 17.1c1.88 3.72 5.72 6.26 10.16 6.26z"/></svg><span>Continue with Google</span></button>
+      <button type="button" class="btn-google" id="google-login-btn" style="height:52px;font-size:15px;font-weight:600;border-color:var(--champ);background:rgba(28,64,52,.78)"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 5.04c1.64 0 3.11.57 4.27 1.68l3.2-3.2C17.53 1.71 14.99.64 12 .64 7.56.64 3.72 3.18 1.84 6.9l3.73 2.9C6.45 7.12 9 5.04 12 5.04z"/><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.55-.2-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58l3.7 2.87c2.16-1.99 3.72-4.92 3.72-8.69z"/><path fill="#FBBC05" d="M5.57 14.2a6.94 6.94 0 0 1 0-4.4L1.84 6.9a11.36 11.36 0 0 0 0 10.2l3.73-2.9z"/><path fill="#34A853" d="M12 23.36c3.06 0 5.63-1.01 7.51-2.74l-3.7-2.87c-1.02.69-2.34 1.1-3.81 1.1-3 0-5.55-2.08-6.43-4.65L1.84 17.1c1.88 3.72 5.72 6.26 10.16 6.26z"/></svg><span>Continue with Google</span></button>
 
       <p class="msg" id="form-msg" role="status" aria-live="polite"></p>
-      <p class="foot">New here? <a href="#" data-view="v-reg" id="signup">Create an account</a></p>
+      <p class="foot">Google Sign-In &amp; Sign-Up only. You will enter your 10-digit mobile number before placing your order.</p>
     </form></div>
 
 <div class="view" id="v-reg"><form id="f-reg" novalidate>

@@ -27,7 +27,7 @@
 </nav>
 <h2>Student details</h2>
 <div class="field"><label for="name">Name</label><input id="name" name="name" required autocomplete="name"></div>
-<div class="field"><label for="phone">Phone number</label><input id="phone" name="phone" type="tel" required autocomplete="tel" aria-describedby="phone-error"><small id="phone-error" class="field-error" role="alert" hidden>Number is invalid</small></div>
+<div class="field"><label for="phone">Mobile number (required)</label><input id="phone" name="phone" type="tel" inputmode="tel" required autocomplete="tel" placeholder="Enter your 10-digit mobile number" aria-describedby="phone-error"><small id="phone-error" class="field-error" role="alert" hidden>Please enter a valid 10-digit mobile number before ordering.</small></div>
 <div class="field"><label for="instructions">Special instructions</label><textarea id="instructions" name="instructions" rows="3" placeholder="Less spicy, no onion…"></textarea></div>
 <section id="token-redeem-panel" class="token-redeem-panel" aria-label="Redeem game tokens" hidden>
   <h3>Use your TrayUP game tokens</h3>
