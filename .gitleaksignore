@@ -1,3 +1,3 @@
-# False positive: browser sessionStorage key name (not a secret) in historical commit
-d0713c0b72fbca06ba72968e8a70b503f2f43c5e:frontend/shared/geofence.js:generic-api-key:13
+# False positive: browser sessionStorage key name (not a secret) in historical commits
 abb47243c4ab65f9fb7cc76f53a46cf41dbeda19:frontend/shared/geofence.js:generic-api-key:13
+d0713c0b72fbca06ba72968e8a70b503f2f43c5e:frontend/shared/geofence.js:generic-api-key:13

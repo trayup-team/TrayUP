@@ -25,13 +25,23 @@
     ]);
   }
 
+  function pill(value) {
+    const raw = String(value || "—");
+    const norm = raw.toLowerCase();
+    let tone = "badge-muted";
+    if (["paid", "completed", "collected", "ready", "confirmed"].includes(norm)) tone = "badge-success";
+    else if (["pending", "pending_payment", "awaiting_confirmation", "preparing", "received"].includes(norm)) tone = "badge-warning";
+    else if (["failed", "cancelled", "rejected", "refunded"].includes(norm)) tone = "badge-danger";
+    return ui.el("span", { class: `badge ${tone}`, text: raw.replace(/_/g, " ") });
+  }
+
   function orderRow(order) {
     return ui.el("tr", null, [
-      ui.el("td", { text: order.order_number || String(order.id) }),
+      ui.el("td", { class: "cell-strong", text: order.order_number || String(order.id) }),
       ui.el("td", { text: (order.student && order.student.name) || "Guest" }),
-      ui.el("td", { class: "ui-num", text: ui.money(order.total_paise) }),
-      ui.el("td", { text: order.order_status || "—" }),
-      ui.el("td", { text: order.payment_status || "—" })
+      ui.el("td", { class: "ui-num cell-strong", text: ui.money(order.total_paise) }),
+      ui.el("td", null, [pill(order.order_status)]),
+      ui.el("td", null, [pill(order.payment_status)])
     ]);
   }
 

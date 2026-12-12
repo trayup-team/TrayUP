@@ -110,6 +110,38 @@
     }
   }
 
+  function bindHeaderAutoMinimize() {
+    if (typeof window === "undefined" || typeof document === "undefined") return;
+    if (window.__trayHeaderScrollBound) return;
+    window.__trayHeaderScrollBound = true;
+    let ticking = false;
+    function syncHeader() {
+      ticking = false;
+      const host = document.getElementById("app-header");
+      if (!host) return;
+      const y = window.scrollY || window.pageYOffset || 0;
+      const searchFocused = host.contains(document.activeElement) && document.activeElement?.tagName === "INPUT";
+      if (y <= 14 || searchFocused) {
+        host.classList.remove("header-minimized");
+      } else if (y > 64) {
+        host.classList.add("header-minimized");
+      }
+    }
+    window.addEventListener("scroll", () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(syncHeader);
+      }
+    }, { passive: true });
+    document.addEventListener("focusin", () => {
+      const host = document.getElementById("app-header");
+      if (host && host.contains(document.activeElement)) {
+        host.classList.remove("header-minimized");
+      }
+    });
+  }
+  bindHeaderAutoMinimize();
+
   window.trayComponents = {
     syncAuth,
     updateNavAuth,

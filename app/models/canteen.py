@@ -41,8 +41,8 @@ class CanteenSettings(db.Model):
         default="CMR University SOET Building",
         server_default="CMR University SOET Building",
     )
-    geofence_lat = db.Column(db.Float, nullable=False, default=13.11805, server_default="13.11805")
-    geofence_lng = db.Column(db.Float, nullable=False, default=77.66155, server_default="77.66155")
+    geofence_lat = db.Column(db.Float, nullable=False, default=13.11905, server_default="13.11905")
+    geofence_lng = db.Column(db.Float, nullable=False, default=77.66033, server_default="77.66033")
     geofence_radius_m = db.Column(db.Integer, nullable=False, default=60, server_default="60")
     geofence_max_accuracy_m = db.Column(db.Integer, nullable=False, default=30, server_default="30")
     geofence_version = db.Column(db.Integer, nullable=False, default=1, server_default="1")

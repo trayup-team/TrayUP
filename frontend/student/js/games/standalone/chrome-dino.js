@@ -448,7 +448,6 @@
   sensSlider.addEventListener('input', (e) => {
     sensitivity = Number(e.target.value);
     updateSensUI();
-  });
 
   const btnSettings = document.getElementById('btnSettings');
   const settingsBar = document.getElementById('settingsBar');
@@ -463,6 +462,7 @@
     settingsBar.addEventListener('pointerdown', (e) => e.stopPropagation());
     settingsBar.addEventListener('click', (e) => e.stopPropagation());
   }
+  });
 
   presetBtns.forEach(btn => {
     btn.addEventListener('pointerdown', (e) => {

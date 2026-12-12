@@ -113,12 +113,14 @@ def submit_upi_claim_route():
         order = submit_upi_claim(
             order_id,
             current_user.id,
+            raw_utr=payload.get("utr_number"),
             payment_app=payload.get("payment_app"),
         )
     except OrderError as exc:
         db.session.rollback()
         return _order_error(exc)
-    publish_order_event(order, "payment_claim_submitted", notify_kitchen=True, notify_student=True)
+    if getattr(order, "_newly_claimed", True):
+        publish_order_event(order, "payment_claim_submitted", notify_kitchen=True, notify_student=True)
     has_receipt = (
         order.order_status != OrderStatus.CANCELLED
         and order.payment_status == PaymentStatus.PAID
@@ -128,6 +130,7 @@ def submit_upi_claim_route():
         "order_status": order.order_status,
         "order_id": order.id,
         "order_number": order.order_number,
+        "utr_number": order.utr_number,
         "receipt_token": build_receipt_token(order) if has_receipt else None,
     })
 
@@ -193,12 +196,19 @@ def payment_status_route(order_id):
         order.order_status != OrderStatus.CANCELLED
         and order.payment_status == PaymentStatus.PAID
     )
+    is_expired = (
+        order.order_status == OrderStatus.CANCELLED
+        and order.payment_status == PaymentStatus.FAILED
+        and payment_window_closed(order)
+    )
     return success_response("Payment status retrieved", {
         "order_id": order.id,
         "order_number": order.order_number,
         "payment_status": order.payment_status,
         "order_status": order.order_status,
         "amount_paise": order.total_paise,
+        "is_expired": is_expired,
+        "expires_at": order.expires_at.isoformat() if order.expires_at else None,
         "receipt_token": build_receipt_token(order) if has_receipt else None,
     })
 

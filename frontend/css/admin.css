@@ -128,3 +128,126 @@
   body { min-width: 0; }
   #settings-form > div:has(#open-time) { grid-template-columns: minmax(0, 1fr); }
 }
+
+
+/* ---------- Admin Panel Polish & Layout Fix ---------- */
+body.admin-shell {
+  background: #f5f6f2 !important;
+  background-image: none !important;
+  color: #1c2420;
+}
+.admin-layout {
+  grid-template-columns: 240px minmax(0, 1fr);
+}
+.admin-sidebar {
+  background: linear-gradient(180deg, #163d33 0%, #0f2c24 100%);
+  padding: 22px 14px;
+  box-shadow: 2px 0 18px rgba(15, 44, 36, 0.08);
+}
+.admin-sidebar .brand {
+  padding: 4px 10px;
+  margin: 0 0 24px;
+}
+.admin-sidebar a {
+  padding: 0 14px;
+  border-radius: 9px;
+  font-size: 13.5px;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.admin-sidebar a:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+.admin-sidebar a.active {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  box-shadow: inset 3px 0 0 #f7d66c;
+}
+.admin-main {
+  background: #f5f6f2;
+  min-width: 0;
+}
+.admin-header {
+  background: #ffffff;
+  border-bottom: 1px solid #e2e6de;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+.admin-content {
+  padding: 28px 32px;
+  max-width: 1320px;
+  width: 100%;
+  box-sizing: border-box;
+}
+.admin-title {
+  color: #163d33;
+  margin: 0 0 20px;
+  font-size: 36px;
+}
+.admin-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  margin: 0 0 26px;
+}
+.admin-sections .ui-section {
+  background: #ffffff;
+  border: 1px solid #e2e6de;
+  border-radius: 16px;
+  padding: 20px 22px;
+  box-shadow: 0 2px 10px rgba(22, 61, 51, 0.04);
+}
+.admin-sections .ui-section h2 {
+  margin: 0 0 14px;
+  font-size: 15px;
+  font-weight: 800;
+  color: #163d33;
+  letter-spacing: 0.2px;
+}
+.admin-sections .admin-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+.admin-card {
+  background: #f9faf7;
+  border: 1px solid #e4e8e0;
+  border-radius: 12px;
+  padding: 14px 16px;
+  min-width: 0;
+}
+.admin-card > span {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #5d6963;
+}
+.admin-card .value {
+  font-size: clamp(20px, 2.2vw, 26px);
+  font-weight: 800;
+  color: #163d33;
+  margin-top: 6px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.table-card {
+  background: #ffffff;
+  border: 1px solid #e2e6de;
+  border-radius: 16px;
+  box-shadow: 0 2px 10px rgba(22, 61, 51, 0.04);
+  overflow-x: auto;
+}
+.data-table th.ui-num,
+.data-table td.ui-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.data-table tbody tr:hover td {
+  background: #fafbf8;
+}

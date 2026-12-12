@@ -111,9 +111,7 @@ def _active_slot_counts_today() -> dict[str, int]:
 
 
 def slot_is_bookable(slot: str, now_ist: datetime, opens_at: time, closes_at: time) -> tuple[bool, str | None]:
-    """Return (bookable, reason) checking Mon-Sat, canteen hours, and that slot has not passed."""
-    if now_ist.weekday() not in OPEN_WEEKDAYS:
-        return False, "The canteen is closed on Sundays. Pickup slots are available Monday to Saturday."
+    """Return (bookable, reason) checking configured canteen hours and that slot has not passed."""
     start_str, end_str = [p.strip() for p in slot.split("-")]
     start_t = datetime.strptime(start_str, "%H:%M").time()
     end_t = datetime.strptime(end_str, "%H:%M").time()

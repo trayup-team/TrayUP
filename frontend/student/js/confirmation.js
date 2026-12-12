@@ -125,7 +125,7 @@
       const paymentProgress = document.getElementById("payment-progress");
       const completionProgress = document.getElementById("completion-progress");
 
-      if (paid || awaitingConfirmation) { triggerOrderCelebration(); }
+      if (paid) { triggerOrderCelebration(); }
       if (paid && !notifiedConfirmed) {
         notifiedConfirmed = true;
         if (window.trayNotify && typeof trayNotify.push === "function") {
@@ -163,24 +163,30 @@
         } else {
           completionProgress.classList.add("active");
         }
-      } else if (awaitingConfirmation) {
-        setText("confirmation-payment", "UTR submitted · Verifying");
-        document.getElementById("confirmation-title").textContent = "Receipt generated · Verifying UTR";
+      } else if (rawPaymentStatus === "failed" || orderStatus === "cancelled") {
+        setText("confirmation-payment", "Payment not confirmed");
+        document.getElementById("confirmation-title").textContent = "Payment failed or cancelled";
         document.getElementById("confirmation-copy").textContent =
-          "Your 12-digit UTR ID has been recorded and your QR receipt is ready below. Canteen staff are verifying your payment — this page updates automatically.";
+          "This order was not confirmed as paid and has been cancelled. Return to the menu to place a new order.";
+        paymentProgress.classList.remove("complete", "active");
+      } else if (awaitingConfirmation) {
+        setText("confirmation-payment", "Awaiting verification (not yet paid)");
+        document.getElementById("confirmation-title").textContent = "Awaiting payment verification";
+        document.getElementById("confirmation-copy").textContent =
+          "Your payment notification was sent. Canteen staff are verifying the exact amount received — your order will move to the kitchen and unlock your pickup QR as soon as it is confirmed.";
         paymentProgress.classList.remove("complete");
         paymentProgress.classList.add("active");
       } else {
         setText("confirmation-payment", "Online payment pending");
         document.getElementById("confirmation-title").textContent = "Payment pending";
-        document.getElementById("confirmation-copy").textContent = "Your order is waiting for online payment.";
+        document.getElementById("confirmation-copy").textContent = "Your order is waiting for online payment verification.";
         paymentProgress.classList.remove("complete");
         paymentProgress.classList.add("active");
       }
 
       const qrPanel = document.getElementById("qr-receipt-panel");
       const qrContainer = document.getElementById("receipt-qr-container");
-      const showReceiptQr = (paid || (awaitingConfirmation && Boolean(utrNumber)))
+      const showReceiptQr = paid
         && (order.receipt_qr_svg || order.receipt_token)
         && orderStatus !== "cancelled";
       if (qrPanel && qrContainer) {

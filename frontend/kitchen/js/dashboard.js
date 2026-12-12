@@ -508,7 +508,7 @@
         const d = ev?.data || {};
         if (ev?.type === "payment_claim_submitted") {
           const amt = (Number(d.total_paise || 0) / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 });
-          pushKitchenNotification("payment", `New UPI Payment — ₹${amt}`, `${d.order_number || "#" + d.order_id} · ${d.student_name || "Student"}`);
+          pushKitchenNotification("payment", `Verify UPI Payment (Unpaid) — ₹${amt}`, `${d.order_number || "#" + d.order_id} · ${d.student_name || "Student"} · Do not prepare until confirmed`);
         } else if (ev?.type === "order_paid" || ev?.type === "payment_confirmed") {
           pushKitchenNotification("order", `Confirmed Order ${d.order_number || "#" + d.order_id}`, `${d.student_name || "Student"} · Ready to prepare`);
         }

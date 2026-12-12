@@ -159,10 +159,20 @@ def test_get_upi_qr_svg(app, student, menu, client):
 # Student Payment Claims & Cash Options
 # ==============================================================================
 
-def test_submit_upi_claim_without_utr_does_not_store_fake_utr_or_issue_receipt_until_paid(app, student, menu, client):
+def test_submit_upi_claim_stores_12_digit_utr_without_marking_paid_or_issuing_receipt(app, student, menu, client):
     order = make_order(student, menu)
     client.post("/api/payments/upi/initiate", json={"order_id": order.id})
 
+    # Invalid UTR (not 12 digits) is rejected
+    bad = client.post("/api/payments/upi/submit-claim", json={
+        "order_id": order.id,
+        "utr_number": "12345",
+        "payment_app": "gpay",
+    })
+    assert bad.status_code == 400
+    assert bad.get_json()["error"]["code"] == "INVALID_UTR"
+
+    # Valid 12-digit UTR is stored for staff verification, but order stays AWAITING_CONFIRMATION with no receipt
     response = client.post("/api/payments/upi/submit-claim", json={
         "order_id": order.id,
         "utr_number": "123456789012",
@@ -172,11 +182,22 @@ def test_submit_upi_claim_without_utr_does_not_store_fake_utr_or_issue_receipt_u
     data = response.get_json()["data"]
     assert data["payment_status"] == PaymentStatus.AWAITING_CONFIRMATION
     assert data["receipt_token"] is None
-    assert "utr_number" not in data
+    assert data["utr_number"] == "123456789012"
 
     reloaded = db.session.get(Order, order.id)
     assert reloaded.payment_status == PaymentStatus.AWAITING_CONFIRMATION
-    assert reloaded.utr_number is None
+    assert reloaded.utr_number == "123456789012"
+
+    # Reusing the same 12-digit UTR on a different order is rejected
+    order2 = make_order(student, menu)
+    client.post("/api/payments/upi/initiate", json={"order_id": order2.id})
+    dup = client.post("/api/payments/upi/submit-claim", json={
+        "order_id": order2.id,
+        "utr_number": "123456789012",
+        "payment_app": "gpay",
+    })
+    assert dup.status_code == 409
+    assert dup.get_json()["error"]["code"] == "DUPLICATE_UTR"
 
 
 def test_submit_upi_claim_works_across_multiple_orders_without_utr(app, student, menu, client):

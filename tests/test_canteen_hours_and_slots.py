@@ -1,7 +1,26 @@
-"""Tests for IST canteen opening hours, Sunday closure, and pickup slot enforcement."""
+"""Tests for admin-only canteen open/close control and pickup slot enforcement."""
 from datetime import datetime, timedelta, timezone
 
+from app.extensions import db
+from app.models.user import User, UserRole
 from app.services import canteen_service, pickup_slot_service
+from tests.conftest import issue_test_session
+
+
+def make_user(email, role):
+    user = User(name=email.split('@')[0], email=email, role=role)
+    user.set_password('StrongPass123!')
+    db.session.add(user)
+    db.session.commit()
+    return user
+
+
+def login_as(test_client, user):
+    with test_client.session_transaction() as sess:
+        sess['_user_id'] = str(user.id)
+        sess['_fresh'] = True
+        sess['sid'] = issue_test_session(user)
+    return test_client
 
 
 def _utc_for_ist(year, month, day, hour, minute):
@@ -21,42 +40,55 @@ def _create_order_payload(menu_item_id, pickup_slot=None):
     return payload
 
 
-def test_orders_blocked_before_opening_and_at_closing(
-    student_client, menu, monkeypatch
+def test_canteen_open_close_controlled_solely_by_admin_switch(
+    app, student_client, menu, monkeypatch
 ):
     item_id = menu["samosa"].id
+    admin_user = make_user("admin_openclose@test.com", UserRole.ADMIN)
+    admin_client = app.test_client()
+    login_as(admin_client, admin_user)
 
-    # Tuesday 07:55 AM IST -> before 08:00 opening
-    monkeypatch.setattr(canteen_service, "utcnow", lambda: _utc_for_ist(2026, 12, 1, 7, 55))
-    res_early = student_client.post("/api/orders", json=_create_order_payload(item_id))
-    assert res_early.status_code == 409
-    assert res_early.get_json()["error"]["code"] == "CANTEEN_CLOSED"
+    # Even outside reference hours (e.g. 10:30 PM IST on Sunday), orders succeed while admin has canteen OPEN
+    monkeypatch.setattr(canteen_service, "utcnow", lambda: _utc_for_ist(2026, 12, 6, 22, 30))
+    res_open = student_client.post("/api/orders", json=_create_order_payload(item_id))
+    assert res_open.status_code == 201
 
-    # Tuesday 05:00 PM IST -> right at default 17:00 closing
-    monkeypatch.setattr(canteen_service, "utcnow", lambda: _utc_for_ist(2026, 12, 1, 17, 0))
-    res_close = student_client.post("/api/orders", json=_create_order_payload(item_id))
-    assert res_close.status_code == 409
-    assert res_close.get_json()["error"]["code"] == "CANTEEN_CLOSED"
+    # Admin closes the canteen -> orders are immediately blocked with custom message
+    close_resp = admin_client.patch(
+        "/api/admin/canteen/status",
+        json={"is_accepting_orders": False, "closed_message": "Closed by admin for cleaning"},
+    )
+    assert close_resp.status_code == 200
+    assert close_resp.get_json()["is_accepting_orders"] is False
 
-    # Tuesday 05:15 PM IST -> after closing
-    monkeypatch.setattr(canteen_service, "utcnow", lambda: _utc_for_ist(2026, 12, 1, 17, 15))
-    res_late = student_client.post("/api/orders", json=_create_order_payload(item_id))
-    assert res_late.status_code == 409
-    assert res_late.get_json()["error"]["code"] == "CANTEEN_CLOSED"
-
-
-def test_orders_blocked_on_sunday_even_during_daytime(
-    student_client, menu, monkeypatch
-):
-    item_id = menu["samosa"].id
-
-    # Sunday, 6 Dec 2026, 11:00 AM IST
-    monkeypatch.setattr(canteen_service, "utcnow", lambda: _utc_for_ist(2026, 12, 6, 11, 0))
-    res = student_client.post("/api/orders", json=_create_order_payload(item_id))
-    assert res.status_code == 409
-    body = res.get_json()
+    res_closed = student_client.post("/api/orders", json=_create_order_payload(item_id))
+    assert res_closed.status_code == 409
+    body = res_closed.get_json()
     assert body["error"]["code"] == "CANTEEN_CLOSED"
-    assert "sunday" in body["message"].lower()
+    assert "cleaning" in body["message"].lower()
+
+    # Admin reopens the canteen -> orders succeed immediately
+    open_resp = admin_client.patch(
+        "/api/admin/canteen/status",
+        json={"is_accepting_orders": True},
+    )
+    assert open_resp.status_code == 200
+    assert open_resp.get_json()["is_accepting_orders"] is True
+
+    res_reopened = student_client.post("/api/orders", json=_create_order_payload(item_id))
+    assert res_reopened.status_code == 201
+
+
+def test_only_admin_can_open_or_close_canteen(app, student_client):
+    kitchen_user = make_user("kitchen_openclose@test.com", UserRole.KITCHEN)
+    kitchen_client = app.test_client()
+    login_as(kitchen_client, kitchen_user)
+
+    for non_admin in (student_client, kitchen_client):
+        r1 = non_admin.patch("/api/admin/canteen/status", json={"is_accepting_orders": False})
+        assert r1.status_code == 403
+        r2 = non_admin.patch("/api/admin/canteen/settings", json={"is_accepting_orders": False})
+        assert r2.status_code == 403
 
 
 def test_past_and_out_of_hours_pickup_slots_rejected(
@@ -88,7 +120,7 @@ def test_past_and_out_of_hours_pickup_slots_rejected(
     assert res_ok.status_code == 201, res_ok.get_json()
 
 
-def test_list_pickup_slots_filters_past_slots_and_hides_when_closed(app, monkeypatch):
+def test_list_pickup_slots_filters_past_slots_and_hides_when_admin_closes(app, monkeypatch):
     with app.app_context():
         # Open on Tuesday 10:20 AM IST -> only slots starting strictly after 10:20 (first is 10:30 - 10:45)
         monkeypatch.setattr(canteen_service, "utcnow", lambda: _utc_for_ist(2026, 12, 1, 10, 20))
@@ -99,31 +131,8 @@ def test_list_pickup_slots_filters_past_slots_and_hides_when_closed(app, monkeyp
         assert open_data["slots"][-1]["slot"] == "16:45 - 17:00"
         assert all(s["slot"] > "10:20" for s in open_data["slots"])
 
-        # Closed on Sunday 11:00 AM IST -> empty slots
-        monkeypatch.setattr(canteen_service, "utcnow", lambda: _utc_for_ist(2026, 12, 6, 11, 0))
-        sun_data = pickup_slot_service.list_pickup_slots()
-        assert sun_data["is_open"] is False
-        assert sun_data["slots"] == []
-
-        # Closed after 5:00 PM IST -> empty slots
-        monkeypatch.setattr(canteen_service, "utcnow", lambda: _utc_for_ist(2026, 12, 1, 17, 10))
-        eve_data = pickup_slot_service.list_pickup_slots()
-        assert eve_data["is_open"] is False
-        assert eve_data["slots"] == []
-
-
-def test_admin_hours_update_applies_immediately(app, student_client, menu, monkeypatch):
-    item_id = menu["samosa"].id
-
-    # At 16:30 IST, default 08:00-17:00 is open
-    monkeypatch.setattr(canteen_service, "utcnow", lambda: _utc_for_ist(2026, 12, 1, 16, 30))
-    ok_before = student_client.post("/api/orders", json=_create_order_payload(item_id))
-    assert ok_before.status_code == 201
-
-    # Admin moves closing time to 16:00 -> cache is invalidated immediately
-    with app.app_context():
-        canteen_service.update_details({"opens_at": "08:00", "closes_at": "16:00"})
-
-    blocked_after = student_client.post("/api/orders", json=_create_order_payload(item_id))
-    assert blocked_after.status_code == 409
-    assert blocked_after.get_json()["error"]["code"] == "CANTEEN_CLOSED"
+        # Admin closes canteen -> empty slots regardless of time of day
+        canteen_service.update_status({"is_accepting_orders": False, "closed_message": "Closed"})
+        closed_data = pickup_slot_service.list_pickup_slots()
+        assert closed_data["is_open"] is False
+        assert closed_data["slots"] == []

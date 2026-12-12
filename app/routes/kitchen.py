@@ -185,7 +185,8 @@ def confirm_payment(order_id):
         )
     except OrderError as exc:
         return _order_error(exc)
-    publish_order_event(order, "payment_confirmed", notify_kitchen=True, notify_student=True)
+    if getattr(order, "_newly_paid", True):
+        publish_order_event(order, "payment_confirmed", notify_kitchen=True, notify_student=True)
     return success_response("Payment confirmed", {"order": serialize_order(order)})
 
 

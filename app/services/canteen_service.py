@@ -126,22 +126,11 @@ def get_open_hours():
 
 
 def is_open_now(now_ist: datetime | None = None) -> tuple[bool, str | None]:
-    """Return (is_open, closed_reason) using manual toggle, weekday (Mon-Sat), and IST hours."""
+    """Return (is_open, closed_reason) controlled exclusively by the admin's open/close switch."""
+    _ = now_ist
     snap = _canteen_snapshot()
     if not snap["is_accepting_orders"]:
         return False, snap["closed_message"] or "The canteen is not accepting new orders right now."
-    now = now_ist if now_ist is not None else canteen_now()
-    if now.weekday() not in OPEN_WEEKDAYS:
-        return False, "The canteen is closed on Sundays. Orders reopen Monday morning."
-    opens_at = snap["opens_at"]
-    closes_at = snap["closes_at"]
-    if not (opens_at <= now.time() < closes_at):
-        open_label = opens_at.strftime("%I:%M %p").lstrip("0")
-        close_label = closes_at.strftime("%I:%M %p").lstrip("0")
-        return (
-            False,
-            f"The canteen is currently closed. Ordering hours are {open_label} to {close_label} (Mon–Sat).",
-        )
     return True, None
 
 

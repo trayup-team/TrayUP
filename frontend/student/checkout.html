@@ -2,7 +2,7 @@
 <html lang="en" data-astryx-theme="neutral">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
-<title>Checkout — TrayUP</title><link rel="stylesheet" href="../css/global.css?v=customer-design-system-v9"><link rel="stylesheet" href="../css/components.css?v=customer-design-system-v9"><link rel="stylesheet" href="../css/student.css?v=upi-direct-v3"><link rel="stylesheet" href="../css/responsive.css?v=customer-design-system-v9"><link rel="stylesheet" href="../css/admin.css"><link rel="stylesheet" href="../vendor/astryx/theme.css">
+<title>Checkout — TrayUP</title><link rel="stylesheet" href="../css/global.css?v=customer-design-system-v10"><link rel="stylesheet" href="../css/components.css?v=customer-design-system-v9"><link rel="stylesheet" href="../css/student.css?v=upi-direct-v3"><link rel="stylesheet" href="../css/responsive.css?v=customer-design-system-v9"><link rel="stylesheet" href="../css/admin.css"><link rel="stylesheet" href="../vendor/astryx/theme.css">
 <link rel="stylesheet" href="../css/redesign.css?v=storefront-redesign-v3">
 </head>
 <body class="student-page">
@@ -48,26 +48,29 @@
     <a class="upi-app-btn upi-app-paytm" id="open-paytm" data-upi-app="paytm" href="#">Paytm</a>
     <a class="upi-app-btn upi-app-other" id="open-upi" data-upi-app="upi" href="#"><span aria-hidden="true">⚡</span> Other UPI App / BHIM</a>
   </div>
-  <p id="upi-return-note" class="upi-helper-note">Tap your UPI app to pay. Once done, you will return here automatically to confirm and get your QR receipt.</p>
+  <p id="upi-return-note" class="upi-helper-note">Tap Google Pay, PhonePe, or Paytm to pay the exact order total. Returning from your UPI app does not mark the order paid — your order is confirmed only after backend or canteen verification.</p>
+  <div id="upi-status-badge" class="upi-helper-note" role="status" aria-live="polite" hidden></div>
   <div class="upi-qr-container">
     <div class="upi-qr-frame">
       <img id="upi-qr" alt="Scan this QR code with your UPI app to pay">
     </div>
-    <p class="upi-qr-caption">On another device? Scan this QR code with Google Pay, PhonePe, Paytm, or any UPI app.</p>
+    <p class="upi-qr-caption">On another device or if an app is not installed? Scan this QR code with Google Pay, PhonePe, Paytm, or any UPI app.</p>
   </div>
-  <div class="upi-divider" aria-hidden="true"><span>confirm payment &amp; get receipt</span></div>
-  <label class="upi-utr-field" for="utr-number">
-    <span>12-digit UPI Transaction ID / UTR <small id="utr-digit-status" style="font-weight:500;color:var(--muted)">(0/12 digits)</small></span>
-    <input id="utr-number" type="text" inputmode="numeric" maxlength="16" autocomplete="off" placeholder="Enter 12-digit UTR number from your UPI app">
-  </label>
-  <button class="upi-paid-btn" id="submit-payment-claim" type="button">Confirm Payment &amp; Generate Receipt</button>
-  <p id="upi-payment-message" class="upi-helper-note" role="status" aria-live="polite">After paying, enter your 12-digit UTR ID and tap “Confirm Payment &amp; Generate Receipt”.</p>
+  <div class="upi-divider" aria-hidden="true"><span>completed payment in your UPI app?</span></div>
+  <div class="field upi-utr-field">
+    <label for="utr-number">12-digit UPI UTR / Reference Number</label>
+    <input id="utr-number" name="utr_number" type="text" inputmode="numeric" pattern="[0-9]{12}" maxlength="12" autocomplete="off" placeholder="Enter 12-digit UTR from your UPI app" aria-describedby="utr-digit-status">
+    <small id="utr-digit-status" class="upi-helper-note">Enter the 12-digit UTR / Ref No. shown in Google Pay, PhonePe, or Paytm so canteen staff can verify your payment.</small>
+  </div>
+  <button class="upi-paid-btn" id="submit-payment-claim" type="button">I Have Paid — Notify Canteen for Verification</button>
+  <button class="btn btn-secondary" id="upi-retry-btn" type="button" hidden>Start New Order</button>
+  <p id="upi-payment-message" class="upi-helper-note" role="status" aria-live="polite">After paying, tap “I Have Paid — Notify Canteen for Verification” if automatic confirmation has not already completed. Your order stays awaiting verification until confirmed.</p>
 </section>
 </form>
 <aside class="card checkout-summary"><h2>Order summary</h2><div id="summary" class="checkout-summary-lines"></div><div class="cart-total checkout-grand-total"><span>Total</span><strong id="checkout-total">₹0</strong></div><p id="total-note" class="checkout-trust-note"></p><h3 class="checkout-food-heading">Your food</h3><div id="summary-food-images" class="checkout-food-images" aria-label="Photos of foods in your order"></div></aside>
 </div></main>
 <script src="../shared/config.js"></script>
-  <script src="../shared/geofence.js"></script><script src="../shared/storage.js"></script><script src="../shared/api.js"></script><script src="../shared/auth.js"></script><script src="../shared/notifications.js"></script><script src="../shared/components.js?v=featured-nav-v1"></script><script src="../shared/validation.js"></script><script src="../shared/demo-data.js?v=curated-media-v2"></script>
+  <script src="../shared/geofence.js"></script><script src="../shared/storage.js"></script><script src="../shared/api.js"></script><script src="../shared/auth.js"></script><script src="../shared/notifications.js"></script><script src="../shared/components.js?v=featured-nav-v2"></script><script src="../shared/validation.js"></script><script src="../shared/demo-data.js?v=curated-media-v2"></script>
 <script src="./js/payment.js?v=upi-direct-v3"></script>
-<script src="./js/checkout.js?v=upi-direct-v4"></script>
+<script src="./js/checkout.js?v=upi-direct-v5"></script>
 </body></html>

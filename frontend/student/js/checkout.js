@@ -247,6 +247,41 @@
   let idempotencyKey = null;
   let submitting = false;
 
+  const statusBadge = document.getElementById("upi-status-badge");
+  const retryButton = document.getElementById("upi-retry-btn");
+  let paymentPollCount = 0;
+  const MAX_PAYMENT_POLLS = 200; // 10 minutes at 3s intervals
+
+  if (retryButton) {
+    retryButton.addEventListener("click", () => {
+      stopPaymentPolling();
+      serverOrder = null;
+      latestUpiData = null;
+      window.sessionStorage.removeItem("trayup-checkout-key");
+      window.sessionStorage.removeItem("trayup-active-payment");
+      paymentPanel.hidden = true;
+      retryButton.hidden = true;
+      submitButton.hidden = false;
+      nameInput.disabled = false;
+      phoneInput.disabled = false;
+      document.getElementById("instructions").disabled = false;
+      if (claimButton) claimButton.disabled = false;
+      setCheckoutStep(1);
+      renderEstimate();
+      updateSubmitButton();
+    });
+  }
+
+  function setPaymentUiState(label, detail, { terminal = false, allowNewOrder = false } = {}) {
+    if (statusBadge) {
+      statusBadge.textContent = label;
+      statusBadge.hidden = !label;
+    }
+    if (detail) paymentMessage.textContent = detail;
+    if (retryButton) retryButton.hidden = !allowNewOrder;
+    if (claimButton && terminal) claimButton.disabled = true;
+  }
+
   function stopPaymentPolling() {
     if (paymentPollTimer) {
       clearInterval(paymentPollTimer);
@@ -256,12 +291,47 @@
 
   async function pollPaymentConfirmation() {
     if (!serverOrder || paymentPanel.hidden || submitting || !window.trayPayment?.getStatus) return;
+    paymentPollCount += 1;
+    if (paymentPollCount > MAX_PAYMENT_POLLS) {
+      stopPaymentPolling();
+      setPaymentUiState(
+        "Status check timed out",
+        "We stopped checking automatically. Refresh this page or check My Orders to see the latest status from the server."
+      );
+      return;
+    }
     try {
       const response = await trayPayment.getStatus(serverOrder.id);
-      const status = String(response?.data?.payment_status || "").toLowerCase();
+      const data = response?.data || {};
+      const status = String(data.payment_status || "").toLowerCase();
+      const orderStatus = String(data.order_status || "").toLowerCase();
       if (["paid", "captured", "completed", "success"].includes(status)) {
         stopPaymentPolling();
-        completeOrder({ ...serverOrder, ...response.data, payment_status: "paid" });
+        setPaymentUiState("Payment verified", "Payment confirmed by the server! Opening your receipt…", { terminal: true });
+        completeOrder({ ...serverOrder, ...data, payment_status: "paid" });
+      } else if (data.is_expired) {
+        stopPaymentPolling();
+        window.sessionStorage.removeItem("trayup-checkout-key");
+        window.sessionStorage.removeItem("trayup-active-payment");
+        setPaymentUiState(
+          "Payment expired",
+          "This order's payment window has expired without confirmation. Start a new order to try again.",
+          { terminal: true, allowNewOrder: true }
+        );
+      } else if (status === "failed" || orderStatus === "cancelled") {
+        stopPaymentPolling();
+        window.sessionStorage.removeItem("trayup-checkout-key");
+        window.sessionStorage.removeItem("trayup-active-payment");
+        setPaymentUiState(
+          "Payment failed or cancelled",
+          "This order was not confirmed and has been cancelled. You can start a new order below.",
+          { terminal: true, allowNewOrder: true }
+        );
+      } else if (status === "awaiting_confirmation") {
+        setPaymentUiState(
+          "Awaiting canteen verification",
+          "Your payment notification was received. The order will move to the kitchen only after staff or provider verification confirms the exact amount."
+        );
       }
     } catch (_) {
       // Ignore transient status check failures while student is in their UPI app.
@@ -270,7 +340,8 @@
 
   function startPaymentPolling() {
     stopPaymentPolling();
-    paymentPollTimer = setInterval(pollPaymentConfirmation, 2000);
+    paymentPollCount = 0;
+    paymentPollTimer = setInterval(pollPaymentConfirmation, 3000);
   }
 
   function handleReturnFromPaymentApp() {
@@ -280,10 +351,10 @@
       const active = JSON.parse(window.sessionStorage.getItem("trayup-active-payment") || "null");
       if (active && Number(active.order_id) === Number(serverOrder.id)) {
         const appName = APP_LABELS[active.app] || "your UPI app";
-        paymentMessage.textContent = `Returned from ${appName}. Checking payment — or enter your 12-digit UTR ID above to generate your receipt right away.`;
-        if (utrInput && !utrInput.value) {
-          utrInput.focus();
-        }
+        setPaymentUiState(
+          "Checking payment status…",
+          `Returned from ${appName}. Checking with the server — if you completed payment and automatic confirmation has not appeared, tap “I Have Paid — Notify Canteen for Verification” below.`
+        );
       }
     } catch (_) {}
   }
@@ -505,11 +576,14 @@
   function resolveAppUrl(appKey, data) {
     const ua = navigator.userAgent || "";
     const isAndroid = /Android/i.test(ua);
+    const androidIntent = isAndroid ? data?.android_intents?.[appKey] : "";
     const upiFallback = stripReturnUrlParam(data?.upi_uri || "");
 
-    // Use direct app-specific UPI deep links without the merchant-only `url=` parameter
-    // or Chrome S.browser_fallback_url redirects so Google Pay, PhonePe, and Paytm open
-    // cleanly on Android and iOS, falling back to the native `upi://pay` chooser if needed.
+    // On Android, prefer validated intent:// URIs with explicit package IDs and browser fallback
+    // rather than relying solely on custom URL schemes. Fall back to app URIs on iOS/other browsers.
+    if (androidIntent) {
+      return androidIntent;
+    }
     if (appKey === "upi") {
       return upiFallback || stripReturnUrlParam(data?.gpay_uri || data?.phonepe_uri || data?.paytm_uri || "") || "#";
     }
@@ -554,14 +628,14 @@
       }
       if (!isMobileDevice()) {
         event.preventDefault();
-        paymentMessage.textContent = `UPI apps open on mobile phones. Scan the QR code above using ${appName} on your phone, then enter your 12-digit UTR ID below to get your receipt.`;
+        paymentMessage.textContent = `UPI apps open on mobile phones. Scan the QR code above using ${appName} on your phone, then tap “I Have Paid — Notify Canteen for Verification” below.`;
         const qrEl = document.getElementById("upi-qr");
         if (qrEl && typeof qrEl.scrollIntoView === "function") {
           qrEl.scrollIntoView({ behavior: "smooth", block: "center" });
         }
         return;
       }
-      paymentMessage.textContent = `Opening ${appName}… After completing payment, you will return here to confirm and get your QR receipt.`;
+      paymentMessage.textContent = `Opening ${appName}… Complete the payment in the app, then return here. Payment is only confirmed once verified by the server or canteen staff.`;
       startPaymentPolling();
       clearAppLaunchFallback();
       if (appKey !== "upi" && fallbackUpi && href !== fallbackUpi) {
@@ -608,7 +682,7 @@
       qr.src = qrUrl;
       qr.hidden = false;
     }
-    paymentMessage.textContent = "Tap Google Pay, PhonePe, Paytm, or scan the QR code. After paying, enter your 12-digit UTR ID to generate your receipt.";
+    setPaymentUiState("Payment pending", "Tap Google Pay, PhonePe, Paytm, or scan the QR code to pay the exact server-verified amount.");
     paymentPanel.hidden = false;
     submitButton.hidden = true;
     nameInput.disabled = true;
@@ -768,24 +842,43 @@
     }
   });
 
+  if (utrInput) {
+    utrInput.addEventListener("input", () => {
+      const digits = utrInput.value.replace(/\D/g, "").slice(0, 12);
+      if (utrInput.value !== digits) utrInput.value = digits;
+      if (utrDigitStatus) {
+        utrDigitStatus.textContent = digits.length === 12
+          ? "12 / 12 digits entered — ready to submit for canteen verification."
+          : `${digits.length} / 12 digits entered. Enter the 12-digit UTR / Ref No. from your UPI app.`;
+      }
+    });
+  }
+
   claimButton.addEventListener("click", async () => {
     if (!serverOrder || submitting) return;
-    const utrNumber = utrInput.value.replace(/\D/g, "").trim();
-    utrInput.value = utrNumber;
-    if (!/^\d{12}$/.test(utrNumber)) {
-      paymentMessage.textContent = "Enter the valid 12-digit UTR number from your UPI payment receipt.";
-      utrInput.focus();
+    const utr = String(utrInput?.value || "").replace(/\D/g, "");
+    if (utr.length !== 12) {
+      const msg = "Please enter the exact 12-digit UPI UTR / Reference Number from your payment app.";
+      setPaymentUiState("12-digit UTR required", msg);
+      if (utrInput) {
+        utrInput.setAttribute("aria-invalid", "true");
+        utrInput.focus();
+      }
+      if (typeof trayNotify === "function") trayNotify(msg);
       return;
     }
-
+    if (utrInput) utrInput.removeAttribute("aria-invalid");
     submitting = true;
     claimButton.disabled = true;
-    paymentMessage.textContent = "Confirming your UTR & generating receipt…";
+    setPaymentUiState(
+      "Submitting verification request…",
+      "Sending your 12-digit UTR to canteen staff for verification. Your order stays awaiting verification until confirmed."
+    );
     try {
-      const response = await trayPayment.submitUpiClaim(serverOrder.id, utrNumber, selectedUpiApp);
+      const response = await trayPayment.submitUpiClaim(serverOrder.id, utr, selectedUpiApp);
       completeOrder({ ...serverOrder, ...response.data });
     } catch (error) {
-      paymentMessage.textContent = error.message || "Could not submit the payment claim.";
+      paymentMessage.textContent = error.message || "Could not submit the payment notification.";
       claimButton.disabled = false;
     } finally {
       submitting = false;

@@ -92,8 +92,8 @@
     ]);
     enabledSelect.value = settings.geofence_enabled ? "true" : "false";
 
-    const latVal = settings.geofence_lat !== undefined && settings.geofence_lat !== null ? String(settings.geofence_lat) : "13.11805";
-    const lngVal = settings.geofence_lng !== undefined && settings.geofence_lng !== null ? String(settings.geofence_lng) : "77.66155";
+    const latVal = settings.geofence_lat !== undefined && settings.geofence_lat !== null ? String(settings.geofence_lat) : "13.11905";
+    const lngVal = settings.geofence_lng !== undefined && settings.geofence_lng !== null ? String(settings.geofence_lng) : "77.66033";
     const radiusVal = settings.geofence_radius_m !== undefined && settings.geofence_radius_m !== null ? String(settings.geofence_radius_m) : "200";
 
     return ui.el("form", { id: "geofence-form", class: "card", style: "padding:18px;margin-top:18px;max-width:720px" }, [
@@ -176,13 +176,13 @@
   function render() {
     root.replaceChildren(
       ui.header("Canteen settings"),
-      ui.el("p", { class: "ui-muted", style: "margin-top:10px", text: "Opening hours are saved as reference information. Use the ordering switch to control whether students can place orders." }),
+      ui.el("p", { class: "ui-muted", style: "margin-top:10px", text: "Only admins can open or close the canteen. Opening hours are saved as reference information — use the switch below to control whether students can place orders." }),
       notice,
+      statusCard(),
       detailsForm(),
       paymentForm(),
       secondCanteenForm(),
       geofenceForm(),
-      statusCard(),
       account ? accountCard() : null
     );
   }

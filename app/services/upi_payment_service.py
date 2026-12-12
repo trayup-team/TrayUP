@@ -20,6 +20,7 @@ from app.services.firebase_service import sync_order_to_firebase
 from app.services.inventory_service import commit_reservations, release_reservations
 from app.services.order_service import expire_order, payment_window_closed
 from app.services.pickup_service import release_pickup_places
+from app.services.realtime_service import publish_order_event
 from app.services.time_utils import utcnow
 from app.services.upi_service import build_upi_intent_uri, decode_phonepe_callback
 from app.services.user_block_service import record_payment_rejection
@@ -128,7 +129,7 @@ def start_upi_payment(order_id, student_id, return_url=None):
     ):
         raise OrderError("ORDER_NOT_PAYABLE", "This order is not waiting for payment.", 409)
 
-    if int(order.total_paise or 0) <= 0:
+    if isinstance(order.total_paise, bool) or not isinstance(order.total_paise, int) or order.total_paise <= 0:
         raise OrderError("INVALID_AMOUNT", "Order total must be greater than zero for UPI payment.", 400)
 
     settings = _settings(getattr(order, "canteen_id", "canteen_1"))
@@ -140,6 +141,12 @@ def start_upi_payment(order_id, student_id, return_url=None):
             503,
         )
     payment = Payment.query.filter_by(order_id=order.id, status=PaymentRecordStatus.CREATED).first()
+    if payment is not None and payment.amount_paise != order.total_paise:
+        raise OrderError(
+            "PAYMENT_AMOUNT_MISMATCH",
+            "Stored payment amount does not match the order total.",
+            409,
+        )
     if payment is None:
         payment = Payment(
             order_id=order.id,
@@ -165,6 +172,11 @@ def start_upi_payment(order_id, student_id, return_url=None):
         order_number=order.order_number,
         return_url=return_url,
     )
+    try:
+        creds = _phonepe_credentials(settings["canteen_id"])
+        auto_phonepe = bool(creds["merchant_id"] and creds["salt_key"])
+    except OrderError:
+        auto_phonepe = False
     return {
         **links,
         "order_id": order.id,
@@ -175,6 +187,7 @@ def start_upi_payment(order_id, student_id, return_url=None):
         "merchant_display_name": settings["merchant_display_name"],
         "upi_vpa": vpa,
         "payment_provider": settings["payment_provider"],
+        "verification_mode": "phonepe_automatic" if auto_phonepe else "manual_staff_verification",
         "qr_svg_url": f"/api/payments/{order.id}/upi-qr.svg",
     }
 
@@ -193,16 +206,29 @@ def _normalize_payment_app(raw_app):
     return cleaned if cleaned in _ALLOWED_UPI_APPS else "upi"
 
 
+def _normalize_utr(raw_utr):
+    if raw_utr is None:
+        return None
+    cleaned = str(raw_utr).strip()
+    if not cleaned:
+        return None
+    if not cleaned.isdigit() or len(cleaned) != 12:
+        raise OrderError("INVALID_UTR", "UTR number must be exactly 12 digits.", 400)
+    return cleaned
+
+
 def submit_upi_claim(order_id, student_id, raw_utr=None, payment_app=None):
-    # Student-supplied UTR numbers are intentionally not accepted or stored because they can be
-    # fabricated. Payment is marked PAID only after kitchen/admin verification or a signed webhook.
-    _ = raw_utr
+    # Accept and store a valid 12-digit UTR to assist canteen staff during manual verification.
+    # A student-supplied UTR is NEVER proof of payment: the order stays AWAITING_CONFIRMATION
+    # until authorized staff or a signed provider webhook/status check confirms payment.
+    cleaned_utr = _normalize_utr(raw_utr)
     order = Order.query.filter_by(id=order_id, student_id=student_id).with_for_update().first()
     if order is None:
         raise OrderError("ORDER_NOT_FOUND", "Order not found.", 404)
 
     # Idempotent handling: if the order is already paid or awaiting confirmation, return cleanly.
     if order.payment_status in (PaymentStatus.PAID, PaymentStatus.AWAITING_CONFIRMATION):
+        order._newly_claimed = False
         return order
 
     if order.order_status == OrderStatus.PENDING_PAYMENT and payment_window_closed(order):
@@ -211,8 +237,17 @@ def submit_upi_claim(order_id, student_id, raw_utr=None, payment_app=None):
         raise OrderError("ORDER_EXPIRED", "This order's payment window has expired. Place a new order.", 409)
     if order.order_status != OrderStatus.PENDING_PAYMENT or order.payment_status != PaymentStatus.PENDING:
         raise OrderError("ORDER_NOT_PAYABLE", "This order is not waiting for payment.", 409)
+    if isinstance(order.total_paise, bool) or not isinstance(order.total_paise, int) or order.total_paise <= 0:
+        raise OrderError("INVALID_AMOUNT", "Order total must be greater than zero.", 400)
+
+    if cleaned_utr is not None:
+        duplicate = Order.query.filter(Order.utr_number == cleaned_utr, Order.id != order.id).first()
+        if duplicate is not None:
+            raise OrderError("DUPLICATE_UTR", "This 12-digit UTR number has already been used for another order.", 409)
 
     payment = Payment.query.filter_by(order_id=order.id).order_by(Payment.created_at.desc()).first()
+    if payment is not None and payment.amount_paise != order.total_paise:
+        raise OrderError("PAYMENT_AMOUNT_MISMATCH", "Stored payment amount does not match the order total.", 409)
     if payment is None:
         payment = Payment(
             order_id=order.id,
@@ -225,12 +260,18 @@ def submit_upi_claim(order_id, student_id, raw_utr=None, payment_app=None):
         db.session.add(payment)
 
     order.payment_method = _normalize_payment_app(payment_app)
+    if cleaned_utr is not None:
+        order.utr_number = cleaned_utr
     order.payment_status = PaymentStatus.AWAITING_CONFIRMATION
     try:
         db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        raise OrderError("DUPLICATE_UTR", "This 12-digit UTR number has already been used for another order.", 409)
     except Exception:
         db.session.rollback()
         raise
+    order._newly_claimed = True
     return order
 
 
@@ -240,12 +281,18 @@ def confirm_upi_payment(order_id, staff_id, notes=""):
         raise OrderError("ORDER_NOT_FOUND", "Order not found.", 404)
     # Idempotent: if already paid (e.g. double-click or webhook already confirmed), succeed cleanly.
     if order.payment_status == PaymentStatus.PAID and order.order_status != OrderStatus.CANCELLED:
+        order._newly_paid = False
         return order
     if order.order_status != OrderStatus.PENDING_PAYMENT or order.payment_status not in (
         PaymentStatus.AWAITING_CONFIRMATION,
         PaymentStatus.PENDING,
     ):
         raise OrderError("PAYMENT_NOT_AWAITING_CONFIRMATION", "No UPI payment is awaiting confirmation.", 409)
+    if isinstance(order.total_paise, bool) or not isinstance(order.total_paise, int) or order.total_paise <= 0:
+        raise OrderError("INVALID_AMOUNT", "Order total must be greater than zero.", 400)
+    payment = Payment.query.filter_by(order_id=order.id).order_by(Payment.created_at.desc()).first()
+    if payment is not None and payment.amount_paise != order.total_paise:
+        raise OrderError("PAYMENT_AMOUNT_MISMATCH", "Stored payment amount does not match the order total.", 409)
     now = utcnow()
     commit_reservations(order.id)
     previous = order.order_status
@@ -253,7 +300,6 @@ def confirm_upi_payment(order_id, staff_id, notes=""):
     order.order_status = OrderStatus.RECEIVED
     if not order.payment_method:
         order.payment_method = "upi"
-    payment = Payment.query.filter_by(order_id=order.id).order_by(Payment.created_at.desc()).first()
     if payment is None:
         payment = Payment(
             order_id=order.id,
@@ -277,6 +323,7 @@ def confirm_upi_payment(order_id, staff_id, notes=""):
         notes=notes or "UPI payment confirmed by staff",
     ))
     db.session.commit()
+    order._newly_paid = True
     sync_order_to_firebase(order)
     return order
 
@@ -352,6 +399,9 @@ def _phonepe_credentials(canteen_id="canteen_1"):
 def phonepe_webhook(raw_body, signature, canteen_id="canteen_1"):
     creds = _phonepe_credentials(canteen_id)
     cid = creds["canteen_id"]
+    if not creds["salt_key"]:
+        raise OrderError("WEBHOOK_NOT_CONFIGURED", "PhonePe webhook is not configured for this canteen.", 503)
+
     payload, _ = decode_phonepe_callback(
         raw_body,
         signature,
@@ -363,28 +413,40 @@ def phonepe_webhook(raw_body, signature, canteen_id="canteen_1"):
         raise OrderError("INVALID_DECODED_DATA", "PhonePe callback data is invalid.", 400)
     event_id = data.get("transactionId")
     merchant_transaction_id = data.get("merchantTransactionId")
-    if not isinstance(event_id, str) or not event_id or not isinstance(merchant_transaction_id, str):
+    if not isinstance(event_id, str) or not event_id.strip() or not isinstance(merchant_transaction_id, str):
         raise OrderError("INVALID_DECODED_DATA", "PhonePe transaction details are missing.", 400)
+    event_id = event_id.strip()
 
     callback_merchant_id = (data.get("merchantId") or "").strip() if isinstance(data.get("merchantId"), str) else ""
-    if creds["merchant_id"] and callback_merchant_id and callback_merchant_id != creds["merchant_id"]:
+    if creds["merchant_id"] and callback_merchant_id != creds["merchant_id"]:
         raise OrderError("MERCHANT_MISMATCH", "PhonePe merchant ID does not match this canteen.", 409)
 
     provider_name = "phonepe" if cid == "canteen_1" else f"phonepe:{cid}"
-    existing = WebhookEvent.query.filter_by(provider=provider_name, provider_event_id=event_id).first()
+    existing = WebhookEvent.query.filter_by(provider_event_id=event_id).first()
     if existing is not None and existing.processing_status == WebhookStatus.PROCESSED:
         return "already_processed"
 
     order_number = merchant_transaction_id.removeprefix("phonepe_")
     order = Order.query.filter_by(order_number=order_number).with_for_update().first()
-    event = WebhookEvent(
-        provider=provider_name,
-        provider_event_id=event_id,
-        event_type=str(payload.get("code", "unknown")),
-        payload_hash=hashlib.sha256(raw_body).hexdigest(),
-        processing_status=WebhookStatus.RECEIVED,
-    )
-    db.session.add(event)
+
+    if existing is not None:
+        event = existing
+    else:
+        event = WebhookEvent(
+            provider=provider_name,
+            provider_event_id=event_id,
+            event_type=str(payload.get("code", "unknown")),
+            payload_hash=hashlib.sha256(raw_body).hexdigest(),
+            processing_status=WebhookStatus.RECEIVED,
+        )
+        try:
+            with db.session.begin_nested():
+                db.session.add(event)
+                db.session.flush()
+        except IntegrityError:
+            db.session.rollback()
+            return "already_processed"
+
     if order is None:
         event.processing_status = WebhookStatus.IGNORED
         db.session.commit()
@@ -398,9 +460,35 @@ def phonepe_webhook(raw_body, signature, canteen_id="canteen_1"):
             409,
         )
 
-    if data.get("amount") != order.total_paise:
+    reported_currency = data.get("currency")
+    if reported_currency is not None and str(reported_currency).strip().upper() != "INR":
+        raise OrderError("CURRENCY_MISMATCH", "PhonePe currency must be INR.", 409)
+
+    reported_amount = data.get("amount")
+    if (
+        isinstance(reported_amount, bool)
+        or not isinstance(reported_amount, int)
+        or reported_amount != order.total_paise
+    ):
         raise OrderError("PAYMENT_MISMATCH", "PhonePe amount does not match the order.", 409)
-    if payload.get("success") is not True:
+
+    # Protect against reusing the same provider transaction ID across different orders.
+    cross_order_payment = Payment.query.filter(
+        Payment.provider_payment_id == event_id,
+        Payment.order_id != order.id,
+    ).first()
+    if cross_order_payment is not None:
+        raise OrderError("DUPLICATE_TRANSACTION", "This provider transaction ID was already applied to another order.", 409)
+
+    code = str(payload.get("code") or "").strip().upper()
+    txn_state = str(data.get("state") or "").strip().upper()
+
+    if code == "PAYMENT_PENDING" or txn_state == "PENDING":
+        event.processing_status = WebhookStatus.IGNORED
+        db.session.commit()
+        return "payment_pending"
+
+    if payload.get("success") is not True or code != "PAYMENT_SUCCESS" or (txn_state and txn_state != "COMPLETED"):
         event.processing_status = WebhookStatus.IGNORED
         db.session.commit()
         return "payment_failed"
@@ -412,25 +500,71 @@ def phonepe_webhook(raw_body, signature, canteen_id="canteen_1"):
         db.session.commit()
         return "already_processed"
 
-    if order.order_status != OrderStatus.PENDING_PAYMENT:
-        event.processing_status = WebhookStatus.IGNORED
-        db.session.commit()
-        return "ignored"
-
     utr = (data.get("paymentInstrument") or {}).get("utr")
-    if isinstance(utr, str) and _UTR_PATTERN.fullmatch(utr):
-        order.utr_number = utr
+    valid_utr = utr if isinstance(utr, str) and _UTR_PATTERN.fullmatch(utr) else None
+
+    # Safe reconciliation: never resurrect a cancelled or expired order or release it to the kitchen.
+    if order.order_status != OrderStatus.PENDING_PAYMENT:
+        payment = Payment.query.filter_by(order_id=order.id).order_by(Payment.created_at.desc()).first()
+        if payment is None:
+            payment = Payment(
+                order_id=order.id,
+                payment_provider="phonepe",
+                provider_order_id=merchant_transaction_id[:64],
+                provider_payment_id=event_id[:64],
+                amount_paise=order.total_paise,
+                currency="INR",
+                status=PaymentRecordStatus.REFUND_REQUIRED,
+                verified_at=now,
+                utr_number=valid_utr,
+            )
+            db.session.add(payment)
+        else:
+            payment.status = PaymentRecordStatus.REFUND_REQUIRED
+            payment.provider_payment_id = event_id[:64]
+            payment.verified_at = now
+            if valid_utr:
+                payment.utr_number = valid_utr
+        db.session.add(OrderStatusHistory(
+            order_id=order.id,
+            previous_status=order.order_status,
+            new_status=order.order_status,
+            changed_by=None,
+            changed_at=now,
+            notes=f"Late PhonePe payment ({event_id}) received after order cancellation/expiry — refund required",
+        ))
+        event.processing_status = WebhookStatus.PROCESSED
+        event.processed_at = now
+        db.session.commit()
+        return "late_payment_refund_required"
+
+    if valid_utr:
+        order.utr_number = valid_utr
     previous = order.order_status
     order.payment_method = "phonepe"
     order.payment_status = PaymentStatus.PAID
     order.order_status = OrderStatus.RECEIVED
     commit_reservations(order.id)
     payment = Payment.query.filter_by(order_id=order.id).order_by(Payment.created_at.desc()).first()
-    if payment is not None:
+    if payment is None:
+        payment = Payment(
+            order_id=order.id,
+            payment_provider="phonepe",
+            provider_order_id=merchant_transaction_id[:64],
+            provider_payment_id=event_id[:64],
+            amount_paise=order.total_paise,
+            currency="INR",
+            status=PaymentRecordStatus.PAID,
+            verified_at=now,
+            utr_number=valid_utr,
+        )
+        db.session.add(payment)
+    else:
         payment.status = PaymentRecordStatus.PAID
+        payment.provider_payment_id = event_id[:64]
         payment.verified_at = now
-        if isinstance(utr, str) and _UTR_PATTERN.fullmatch(utr):
-            payment.utr_number = utr
+        if valid_utr:
+            payment.utr_number = valid_utr
     db.session.add(OrderStatusHistory(
         order_id=order.id,
         previous_status=previous,
@@ -443,6 +577,7 @@ def phonepe_webhook(raw_body, signature, canteen_id="canteen_1"):
     event.processed_at = now
     db.session.commit()
     sync_order_to_firebase(order)
+    publish_order_event(order, "order_paid", notify_kitchen=True, notify_student=True)
     return "payment_confirmed"
 
 
@@ -505,12 +640,31 @@ def check_phonepe_order_status(order):
 
     if not isinstance(payload, dict) or payload.get("success") is not True:
         return order
-    if payload.get("code") != "PAYMENT_SUCCESS":
+    if str(payload.get("code") or "").strip().upper() != "PAYMENT_SUCCESS":
         return order
 
-    data = payload.get("data") or {}
-    if data.get("amount") != order.total_paise:
+    data = payload.get("data")
+    if not isinstance(data, dict):
         return order
+    resp_merchant_id = (data.get("merchantId") or "").strip() if isinstance(data.get("merchantId"), str) else ""
+    if resp_merchant_id and resp_merchant_id != merchant_id:
+        return order
+    resp_state = str(data.get("state") or "").strip().upper()
+    if resp_state and resp_state != "COMPLETED":
+        return order
+    resp_currency = data.get("currency")
+    if resp_currency is not None and str(resp_currency).strip().upper() != "INR":
+        return order
+    reported_amount = data.get("amount")
+    if (
+        isinstance(reported_amount, bool)
+        or not isinstance(reported_amount, int)
+        or reported_amount != order.total_paise
+    ):
+        return order
+
+    txn_id = data.get("transactionId")
+    clean_txn_id = txn_id.strip()[:64] if isinstance(txn_id, str) and txn_id.strip() else None
 
     locked_order = Order.query.filter_by(id=order.id).with_for_update().first()
     if (
@@ -520,10 +674,19 @@ def check_phonepe_order_status(order):
     ):
         return locked_order or order
 
+    if clean_txn_id:
+        dup = Payment.query.filter(
+            Payment.provider_payment_id == clean_txn_id,
+            Payment.order_id != locked_order.id,
+        ).first()
+        if dup is not None:
+            return locked_order
+
     now = utcnow()
     utr = (data.get("paymentInstrument") or {}).get("utr")
-    if isinstance(utr, str) and _UTR_PATTERN.fullmatch(utr):
-        locked_order.utr_number = utr
+    valid_utr = utr if isinstance(utr, str) and _UTR_PATTERN.fullmatch(utr) else None
+    if valid_utr:
+        locked_order.utr_number = valid_utr
 
     previous = locked_order.order_status
     locked_order.payment_method = "phonepe"
@@ -531,11 +694,26 @@ def check_phonepe_order_status(order):
     locked_order.order_status = OrderStatus.RECEIVED
     commit_reservations(locked_order.id)
     payment = Payment.query.filter_by(order_id=locked_order.id).order_by(Payment.created_at.desc()).first()
-    if payment is not None:
+    if payment is None:
+        payment = Payment(
+            order_id=locked_order.id,
+            payment_provider="phonepe",
+            provider_order_id=merchant_txn_id[:64],
+            provider_payment_id=clean_txn_id,
+            amount_paise=locked_order.total_paise,
+            currency="INR",
+            status=PaymentRecordStatus.PAID,
+            verified_at=now,
+            utr_number=valid_utr,
+        )
+        db.session.add(payment)
+    else:
         payment.status = PaymentRecordStatus.PAID
+        if clean_txn_id:
+            payment.provider_payment_id = clean_txn_id
         payment.verified_at = now
-        if isinstance(utr, str) and _UTR_PATTERN.fullmatch(utr):
-            payment.utr_number = utr
+        if valid_utr:
+            payment.utr_number = valid_utr
     db.session.add(OrderStatusHistory(
         order_id=locked_order.id,
         previous_status=previous,
@@ -546,4 +724,5 @@ def check_phonepe_order_status(order):
     ))
     db.session.commit()
     sync_order_to_firebase(locked_order)
+    publish_order_event(locked_order, "order_paid", notify_kitchen=True, notify_student=True)
     return locked_order

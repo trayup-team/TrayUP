@@ -4,8 +4,8 @@
 // ---------- layout & tuning ----------
 const W = 960, H = 680;
 const HUD_H = 44;
-const ROWS = 16;
-const MIN_COLS = 24, MAX_COLS = 40, COLS_STEP = 2, APPLES_PER_EXPAND = 5;
+const MIN_ROWS = 12, MAX_ROWS = 18, ROWS_STEP = 2;
+const MIN_COLS = 16, MAX_COLS = 32, COLS_STEP = 2, APPLES_PER_EXPAND = 5;
 const START_LEN = 4;
 const BASE_INTERVAL = 0.15, MIN_INTERVAL = 0.065, STEP_PER_APPLE = 0.0045;
 const WHITE_GROW = 2, SIZE_STEP = 0.12, SIZE_MAX = 1.6;
@@ -163,8 +163,8 @@ function drawGlow(x, y, s, rgb, alpha) {
 // ---------- game state ----------
 let state = "title";                    // title | play | pause | over | settings
 let returnTo = "title";
-let cols = MIN_COLS;
-let cell = 38, cellTarget = 38, boardX = 0, boardY = 0;
+let cols = MIN_COLS, rows = MIN_ROWS;
+let cell = 34, cellTarget = 34, boardX = 0, boardY = 0;
 let sizeCur = 1, sizeTarget = 1;
 let body = [], prev = [], dir = { x: 1, y: 0 }, queue = [];
 let apple = null, balls = [], obstacles = [], obstacleStage = 0, pendingGrow = 0;
@@ -200,9 +200,10 @@ const px = x => boardX + x * cell + cell / 2;
 const py = y => boardY + y * cell + cell / 2;
 function layout(dt) {
   const availW = W - 40, availH = H - HUD_H - 24;
-  cellTarget = Math.min(availW / cols, availH / ROWS);
+  // Cap initial cell size at 34px so expanding cols & rows physically grows the board on screen
+  cellTarget = Math.min(34, availW / cols, availH / rows);
   cell += (cellTarget - cell) * Math.min(1, dt * 5);
-  const bw = cols * cell, bh = ROWS * cell;
+  const bw = cols * cell, bh = rows * cell;
   boardX = (W - bw) / 2;
   boardY = HUD_H + 12 + (availH - bh) / 2;
   sizeCur += (sizeTarget - sizeCur) * Math.min(1, dt * 4);
@@ -223,7 +224,7 @@ function occupiedKeys() {
 function spawnApple() {
   const occ = occupiedKeys();
   const free = [];
-  for (let i = 0; i < cols * ROWS; i++) if (!occ.has(i)) free.push(i);
+  for (let i = 0; i < cols * rows; i++) if (!occ.has(i)) free.push(i);
   if (free.length === 0) { apple = null; return false; }
   const i = free[Math.floor(Math.random() * free.length)];
   apple = { x: i % cols, y: Math.floor(i / cols) };
@@ -235,7 +236,7 @@ function spawnBall(kind) {
   if (apple) occ.add(apple.y * cols + apple.x);
   const h = body[0];
   const free = [];
-  for (let i = 0; i < cols * ROWS; i++) {
+  for (let i = 0; i < cols * rows; i++) {
     if (occ.has(i)) continue;
     const x = i % cols, y = Math.floor(i / cols);
     if (Math.abs(x - h.x) + Math.abs(y - h.y) < 3) continue;   // never right next to the head
@@ -253,10 +254,10 @@ function spawnObstacles(count) {
   const dangerLine = new Set();
   for (let step = 1; step <= 4; step++) {
     const fx = h.x + dir.x * step, fy = h.y + dir.y * step;
-    if (fx >= 0 && fx < cols && fy >= 0 && fy < ROWS) dangerLine.add(fy * cols + fx);
+    if (fx >= 0 && fx < cols && fy >= 0 && fy < rows) dangerLine.add(fy * cols + fx);
   }
   const candidates = [];
-  for (let i = 0; i < cols * ROWS; i++) {
+  for (let i = 0; i < cols * rows; i++) {
     if (occ.has(i) || dangerLine.has(i)) continue;
     const x = i % cols, y = Math.floor(i / cols);
     if (Math.abs(x - h.x) + Math.abs(y - h.y) < 3) continue;
@@ -295,9 +296,10 @@ function checkObstacleMilestones() {
 
 function reset() {
   cols = MIN_COLS;
-  cell = cellTarget = 38;
+  rows = MIN_ROWS;
+  cell = cellTarget = 34;
   sizeCur = sizeTarget = 1;
-  const cx = Math.floor(cols / 2), cy = Math.floor(ROWS / 2);
+  const cx = Math.floor(cols / 2), cy = Math.floor(rows / 2);
   body = [];
   for (let i = 0; i < START_LEN; i++) body.push({ x: cx - i, y: cy, born: -10 });
   prev = body.map(p => ({ x: p.x, y: p.y }));
@@ -348,7 +350,7 @@ function tick() {
   const h = body[0];
   const nh = { x: h.x + dir.x, y: h.y + dir.y };
 
-  if (nh.x < 0 || nh.x >= cols || nh.y < 0 || nh.y >= ROWS) { die("You hit the wall"); return; }
+  if (nh.x < 0 || nh.x >= cols || nh.y < 0 || nh.y >= rows) { die("You hit the wall"); return; }
   if (obstacles.some(o => o.x === nh.x && o.y === nh.y)) { die("You hit an obstacle"); return; }
 
   const eat = !!apple && nh.x === apple.x && nh.y === apple.y;
@@ -374,10 +376,22 @@ function tick() {
     burst(px(apple.x), py(apple.y), "150,255,170", 10, 180, 2.2);
     shake = Math.max(shake, 3);
     interval = stepInterval();
-    if (apples % APPLES_PER_EXPAND === 0 && cols < MAX_COLS) {
+    if (apples % APPLES_PER_EXPAND === 0 && (cols < MAX_COLS || rows < MAX_ROWS)) {
+      const prevCols = cols, prevRows = rows;
       cols = Math.min(MAX_COLS, cols + COLS_STEP);
-      banner = 2.4;
-      bannerText = `BOARD GROWS  ·  ${cols} COLUMNS`;
+      rows = Math.min(MAX_ROWS, rows + ROWS_STEP);
+      const dx = Math.floor((cols - prevCols) / 2);
+      const dy = Math.floor((rows - prevRows) / 2);
+      if (dx || dy) {
+        for (const s of body) { s.x += dx; s.y += dy; }
+        for (const s of prev) { s.x += dx; s.y += dy; }
+        for (const b of balls) { b.x += dx; b.y += dy; }
+        for (const o of obstacles) { o.x += dx; o.y += dy; }
+      }
+      if (cols !== prevCols || rows !== prevRows) {
+        banner = 2.4;
+        bannerText = `BOARD GROWS  ·  ${cols} × ${rows}`;
+      }
     }
     checkObstacleMilestones();
     if (!spawnApple()) { die("You filled the board!"); return; }
@@ -705,7 +719,7 @@ function drawBall(b) {
 // ---------- drawing ----------
 function drawBoard() {
   const bg = BACKGROUNDS[settings.bg];
-  for (let r = 0; r < ROWS; r++) {
+  for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
       ctx.fillStyle = (r + c) % 2 ? bg.checker[0] : bg.checker[1];
       ctx.fillRect(boardX + c * cell, boardY + r * cell, cell, cell);
@@ -713,7 +727,7 @@ function drawBoard() {
   }
   ctx.strokeStyle = `rgba(${bg.accent},0.55)`;
   ctx.lineWidth = 2;
-  ctx.strokeRect(boardX - 1, boardY - 1, cols * cell + 2, ROWS * cell + 2);
+  ctx.strokeRect(boardX - 1, boardY - 1, cols * cell + 2, rows * cell + 2);
 }
 
 function drawParticles() {
@@ -940,9 +954,9 @@ function drawObstacles() {
     const age = Math.min(1, Math.max(0, (time - o.born) / 0.35));
     const s = easeOutBack(age);
     const cx = px(o.x), cy = py(o.y);
-    const size = cell * 0.82 * s;
+    const size = Math.max(1, cell * 0.82 * s);
     const half = size / 2;
-    const rad = Math.max(4, size * 0.22);
+    const rad = Math.min(half, Math.max(2, size * 0.22));
 
     ctx.save();
     ctx.translate(cx, cy);
@@ -955,14 +969,14 @@ function drawObstacles() {
     ctx.globalAlpha = 1;
 
     ctx.fillStyle = "rgba(0,0,0,0.35)";
-    rrect(-half, -half + 3, size, size, rad);
+    rr(-half, -half + 3, size, size, rad);
     ctx.fill();
 
     const grad = ctx.createLinearGradient(-half, -half, half, half);
     grad.addColorStop(0, palette.top);
     grad.addColorStop(1, palette.mid);
     ctx.fillStyle = grad;
-    rrect(-half, -half, size, size, rad);
+    rr(-half, -half, size, size, rad);
     ctx.fill();
 
     ctx.strokeStyle = palette.edge;

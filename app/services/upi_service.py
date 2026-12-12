@@ -12,7 +12,7 @@ def _sanitize_return_url(return_url: Optional[str]) -> str:
     if not isinstance(return_url, str):
         return ""
     cleaned = return_url.strip()
-    if not cleaned:
+    if not cleaned or len(cleaned) > 1024 or any(ch in cleaned for ch in ("\r", "\n", "\x00")):
         return ""
     parsed = urllib.parse.urlsplit(cleaned)
     if parsed.scheme not in ("http", "https") or not parsed.netloc:
@@ -55,8 +55,8 @@ def build_upi_intent_uri(
     """
     if not vpa or "@" not in vpa:
         raise OrderError("INVALID_VPA", "A valid UPI VPA is required to generate payment links.", 400)
-    if amount_paise <= 0:
-        raise OrderError("INVALID_AMOUNT", "Amount must be greater than zero.", 400)
+    if isinstance(amount_paise, bool) or not isinstance(amount_paise, int) or amount_paise <= 0:
+        raise OrderError("INVALID_AMOUNT", "Amount must be a positive integer in paise.", 400)
 
     amount_inr = f"{amount_paise / 100:.2f}"
     clean_note = note or f"Order {order_number}"
@@ -66,6 +66,7 @@ def build_upi_intent_uri(
         "pa": vpa.strip(),
         "pn": merchant_name.strip() or "Canteen",
         "am": amount_inr,
+        "mam": amount_inr,
         "cu": "INR",
         "tr": str(order_number).strip(),
         "tn": clean_note,
