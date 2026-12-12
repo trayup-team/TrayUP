@@ -1,40 +1,66 @@
-/**
- * Cloudflare Pages Function: proxies /api/* to the Google Cloud Run Flask backend.
- * Set BACKEND_ORIGIN in Cloudflare Pages -> Settings -> Environment variables
- * (e.g. https://trayup-api-xxxx-el.a.run.app).
- */
+/* Cloudflare Pages Function: proxies /api/* to Render and edge-caches public read routes. */
+const RENDER_ORIGIN = "https://trayup.onrender.com";
+
+function getCacheTtlSeconds(pathname) {
+  if (
+    pathname === "/api/menu" ||
+    pathname === "/api/menu/popular" ||
+    /^\/api\/menu\/\d+$/.test(pathname)
+  ) {
+    return 30;
+  }
+  if (pathname === "/api/canteen/status") {
+    return 10;
+  }
+  if (pathname === "/api/canteen/geofence") {
+    return 60;
+  }
+  return 0;
+}
+
 export async function onRequest(context) {
-  const backend = (context.env && context.env.BACKEND_ORIGIN) || "";
-  if (!backend) {
-    return new Response(
-      JSON.stringify({
-        success: false,
-        message: "BACKEND_ORIGIN is not configured in Cloudflare Pages environment variables.",
-      }),
-      { status: 503, headers: { "Content-Type": "application/json" } }
-    );
+  const { request } = context;
+  const incomingUrl = new URL(request.url);
+  const targetUrl = new URL(incomingUrl.pathname + incomingUrl.search, RENDER_ORIGIN);
+  const isGet = request.method === "GET";
+  const cacheTtl = isGet ? getCacheTtlSeconds(incomingUrl.pathname) : 0;
+
+  const cache = caches.default;
+  const cacheKey = new Request(targetUrl.toString(), { method: "GET" });
+  if (cacheTtl > 0) {
+    const cached = await cache.match(cacheKey);
+    if (cached) return cached;
   }
 
-  const url = new URL(context.request.url);
-  const targetUrl = backend.replace(/\/+$/, "") + url.pathname + url.search;
-
-  const headers = new Headers(context.request.headers);
-  headers.set("X-Forwarded-Host", url.host);
+  const headers = new Headers(request.headers);
+  headers.set("X-Forwarded-Host", incomingUrl.host);
   headers.set("X-Forwarded-Proto", "https");
+  headers.delete("host");
 
-  const init = {
-    method: context.request.method,
+  const upstream = await fetch(targetUrl.toString(), {
+    method: request.method,
     headers,
+    body: ["GET", "HEAD"].includes(request.method) ? undefined : request.body,
     redirect: "manual",
-  };
-  if (!["GET", "HEAD"].includes(context.request.method)) {
-    init.body = context.request.body;
+  });
+
+  const respHeaders = new Headers(upstream.headers);
+
+  if (cacheTtl > 0 && upstream.status === 200) {
+    respHeaders.delete("set-cookie");
+    respHeaders.set("Cache-Control", `public, max-age=${cacheTtl}, s-maxage=${cacheTtl}`);
+    const response = new Response(upstream.body, {
+      status: upstream.status,
+      statusText: upstream.statusText,
+      headers: respHeaders,
+    });
+    context.waitUntil(cache.put(cacheKey, response.clone()));
+    return response;
   }
 
-  const resp = await fetch(targetUrl, init);
-  return new Response(resp.body, {
-    status: resp.status,
-    statusText: resp.statusText,
-    headers: resp.headers,
+  return new Response(upstream.body, {
+    status: upstream.status,
+    statusText: upstream.statusText,
+    headers: respHeaders,
   });
 }

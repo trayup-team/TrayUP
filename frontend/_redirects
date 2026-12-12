@@ -1,0 +1,20 @@
+# Cloudflare Pages redirects and rewrites for TrayUP
+/home / 307
+/menu / 307
+/orders /student/tracking.html 307
+/cart /student/cart.html 307
+/checkout /student/checkout.html 307
+/login /student/login.html 307
+/profile /student/profile.html 307
+/admin /admin/dashboard.html 307
+/admin/rewards /admin/rewards.html 307
+/kitchen /kitchen/dashboard.html 307
+/scanner /kitchen/scanner.html 307
+/games /student/games.html 200
+/games/ /student/games.html 200
+/games/order-memory /student/games/order-memory.html 200
+/games/chrome-dino /student/games/chrome-dino.html 200
+/games/flappy-bird /student/games/flappy-bird.html 200
+/games/snake /student/games/snake.html 200
+/games/hopy /student/games/hopy.html 200
+/games/hopy/ /student/games/hopy.html 200
