@@ -9,6 +9,27 @@ from typing import Any, Dict, Optional, Tuple
 from app.services.errors import OrderError
 
 
+def _trusted_return_origins() -> set[str]:
+    try:
+        from flask import current_app, has_app_context, has_request_context, request
+    except Exception:
+        return set()
+    if not has_app_context():
+        return set()
+    origins: set[str] = set()
+    for key in ("PUBLIC_BASE_URL", "GAME_FRONTEND_ORIGIN"):
+        raw = (current_app.config.get(key) or "").strip()
+        if raw:
+            p = urllib.parse.urlsplit(raw)
+            if p.scheme in ("http", "https") and p.netloc:
+                origins.add(f"{p.scheme.lower()}://{p.netloc.lower()}")
+    if has_request_context() and not current_app.testing:
+        p = urllib.parse.urlsplit(request.host_url)
+        if p.scheme in ("http", "https") and p.netloc:
+            origins.add(f"{p.scheme.lower()}://{p.netloc.lower()}")
+    return origins
+
+
 def _sanitize_return_url(return_url: Optional[str]) -> str:
     if not isinstance(return_url, str):
         return ""
@@ -16,8 +37,13 @@ def _sanitize_return_url(return_url: Optional[str]) -> str:
     if not cleaned or len(cleaned) > 1024 or any(ch in cleaned for ch in ("\r", "\n", "\x00")):
         return ""
     parsed = urllib.parse.urlsplit(cleaned)
-    if parsed.scheme not in ("http", "https") or not parsed.netloc:
+    if parsed.scheme not in ("http", "https") or not parsed.netloc or parsed.username or parsed.password:
         return ""
+    trusted = _trusted_return_origins()
+    if trusted:
+        origin = f"{parsed.scheme.lower()}://{parsed.netloc.lower()}"
+        if origin not in trusted:
+            return ""
     return cleaned
 
 

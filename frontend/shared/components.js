@@ -219,8 +219,10 @@
       return `
         <header class="top-strip">
           <div class="container nav-main">
-            <a class="brand" href="${siteUrl("index.html")}" aria-label="TrayUP home">
-              <span>TrayUP</span>
+            <a class="brand brand-has-logo" href="${siteUrl("index.html")}" aria-label="TrayUP home">
+              <img class="brand-logo-navbar" src="${siteUrl("assets/trayup-logo-navbar.png")}" alt="TrayUP" decoding="async">
+              <img class="brand-logo-badge" src="${siteUrl("assets/trayup-logo-badge.png")}" alt="" aria-hidden="true" decoding="async">
+              <span class="sr-only">TrayUP</span>
             </a>
             <form class="search" role="search">
               ${wrapSearchField ? '<div class="search-field">' : ""}

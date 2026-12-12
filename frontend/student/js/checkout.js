@@ -975,7 +975,7 @@
           <p class="canteen-status-desc">${escapeHtml(msg)}</p>
           <p class="canteen-status-paid">${escapeHtml(paidNote)}</p>
           <div class="canteen-status-actions">
-            <a href="/student/orders.html" class="canteen-status-btn canteen-status-btn-primary">My Orders</a>
+            <a href="/student/tracking.html" class="canteen-status-btn canteen-status-btn-primary">My Orders</a>
             <a href="/index.html" class="canteen-status-btn canteen-status-btn-secondary">Back to Menu</a>
           </div>
         `;

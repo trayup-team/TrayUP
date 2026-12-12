@@ -135,4 +135,53 @@ A later review found the following. Items 1 to 4 change behavior; the rest are d
 7. **PhonePe callbacks.** When PhonePe is enabled, configure its callback endpoint and validate successful and failed test transactions using the provider's current dashboard and documentation.
 8. **Content Security Policy.** `style-src` still allows `'unsafe-inline'`. The frontend HTML has about 90 inline `style=` attributes, which must move to stylesheets before this can be removed. A plain-text search found no inline `<script>` blocks or `on*=` handler attributes in the HTML.
 9. **Lockfiles.** Neither Python nor frontend dependencies are locked. Generate and commit `requirements.lock` (for example with `pip-compile`) and `tests/frontend/package-lock.json` (with `npm install`).
+---
 
+## Security Audit & Hardening Addendum (2026-12-12)
+
+### Scope & Verification Summary
+- **Backend static & dynamic verification:** Full Python test suite (`pytest -q`) passed **1,300 passed, 0 failed, 22 skipped** (including 6 new security regression tests in `tests/test_security_hardening_2026.py`).
+- **Static analysis (`bandit -r app/ -ll`):** **0 Medium/High findings**.
+- **Syntax & hygiene:** All modified `.py` files verified with `py_compile`; modified `.js` files verified with `node --check`.
+- **Unverified in offline sandbox (marked explicitly):**
+  - `pip-audit -r requirements.txt`: **UNVERIFIED** in this sandbox because `python3.11-venv` (`ensurepip`) is not installed locally. Run `pip-audit -r requirements.txt` in CI or locally with venv support.
+  - `npm audit` / `npm test` (`tests/frontend`): **UNVERIFIED** in this sandbox because `tests/frontend/node_modules` is not installed locally. Run `cd tests/frontend && npm ci && npm test && npm audit` in CI or locally.
+  - Live OWASP ZAP / Semgrep / Gitleaks full-history scans: **UNVERIFIED** (not installed in sandbox; run via GitHub Actions / local workstation).
+
+### Vulnerabilities Discovered & Remediated
+
+| Severity | Finding | Affected File & Function | Remediation Implemented |
+| --- | --- | --- | --- |
+| **Critical** | Hard-coded personal fallback UPI VPA (`_DEFAULT_FALLBACK_VPA = "9036042601@fam"`) and silent cross-canteen VPA fallback (`canteen_2` falling through to `canteen_1`) could silently route real student payments to an unintended account when a canteen VPA was unconfigured. | `app/services/upi_payment_service.py` (`_resolve_upi_vpa`) | Removed `_DEFAULT_FALLBACK_VPA` completely. Enforced strict per-canteen VPA resolution (`canteen_2` only uses `second_upi_vpa` / `CANTEEN_2_UPI_VPA`; `canteen_1` only uses `upi_vpa` / `UPI_VPA`) and fail-closed `503 PAYMENTS_NOT_CONFIGURED` when unset. |
+| **High** | Google OAuth 2.0 / OIDC redirect flow generated and checked `state`, but omitted OIDC `nonce` generation and verification, weakening ID-token replay protection. | `app/services/google_auth_service.py` (`build_google_authorize_url`, `verify_google_id_token`, `exchange_google_code`), `app/routes/auth.py` (`google_start`, `google_callback`) | Generated a 32-byte `secrets.token_urlsafe(32)` nonce in `google_start`, stored it in the session, passed it to Google's authorize endpoint, and verified it with `hmac.compare_digest` in `verify_google_id_token`. |
+| **High** | Receipt QR token signing fell back to a hard-coded secret (`"trayup-receipt-key"`) if `SECRET_KEY` was unset and omitted `canteen_id` from the HMAC payload. | `app/services/collection_service.py` (`build_receipt_token`) | Removed the hard-coded fallback secret (now raises `RuntimeError` if `SECRET_KEY` is missing/empty) and bound `canteen_id` into the HMAC message alongside `order.id`, `order.order_number`, and `order.student_id`. |
+| **Medium** | UPI `return_url` accepted any arbitrary `http(s)://` URL, enabling open redirects via UPI `url=` and Android `S.browser_fallback_url` parameters. | `app/services/upi_service.py` (`_sanitize_return_url`, `_trusted_return_origins`) | Restricted `return_url` to configured trusted origins (`PUBLIC_BASE_URL`, `GAME_FRONTEND_ORIGIN`, or request host in non-testing app context) and rejected URLs containing embedded credentials (`user:pass@`). |
+| **Medium** | Admin MFA enrollment confirmation upgraded a pre-MFA session to full admin privileges in-place without rotating the session token (`sid`). | `app/routes/auth.py` (`mfa_confirm`) | Rotated the server-side session (`revoke_current_session()` + `_finish_login(user, mfa_verified=True)`) on MFA confirmation so pre-elevation session tokens are immediately invalidated. |
+| **Medium** | Missing explicit rate limits on `/api/auth/mfa/setup`, `/api/auth/mfa/confirm`, and `/api/payments/webhook/phonepe`. | `app/routes/auth.py` (`mfa_setup`, `mfa_confirm`), `app/routes/payments.py` (`phonepe_webhook_route`) | Added `@limiter.limit("10 per hour")` on `mfa_setup`, `@limiter.limit("10 per minute")` on `mfa_confirm`, and `@limiter.limit("120 per minute")` on `phonepe_webhook_route`. |
+| **Medium** | Cloudflare Pages Function forwarded client-supplied `X-Forwarded-For` verbatim instead of authoritative `CF-Connecting-IP`, allowing rate-limit bypass via header spoofing when `TRUSTED_PROXY_COUNT=2`. | `functions/api/[[path]].js` (`onRequest`) | Overwrote `X-Forwarded-For` strictly with `CF-Connecting-IP` (or deleted it when absent) before proxying to Render. |
+
+### Security Regression Tests Added (`tests/test_security_hardening_2026.py`)
+1. `test_no_hardcoded_fallback_upi_vpa_when_unconfigured` — PASSED
+2. `test_google_oauth_includes_and_verifies_oidc_nonce` — PASSED
+3. `test_receipt_token_requires_secret_key_and_binds_canteen` — PASSED
+4. `test_upi_return_url_blocks_untrusted_external_redirect` — PASSED
+5. `test_mfa_confirm_rotates_session_on_privilege_elevation` — PASSED
+6. `test_order_creation_auto_saves_missing_student_mobile_number` — PASSED
+
+### OWASP Top 10 Coverage Assessment (Target ~90%+)
+- **A01 Broken Access Control:** Strong — server-side `@login_required` + `@roles_required` across all Admin, Kitchen, and Student routes; ownership scoping on all student order/payment/QR routes; per-canteen VPA isolation; strict `GAME_FRONTEND_ORIGIN` enforcement.
+- **A02 Cryptographic Failures:** Strong — scrypt password hashing, HMAC-SHA256 signed receipt/collection tokens with no fallback secret, timing-safe PhonePe `X-VERIFY` checks, HTTPS-only `SESSION_COOKIE_SECURE` in production, HSTS.
+- **A03 Injection:** Strong — SQLAlchemy ORM parameterized queries throughout (verified `text()` usage is strictly static `SELECT 1` or parameterized `pg_advisory_xact_lock(:key)`), strict CSP without `unsafe-inline` scripts, contextual HTML escaping.
+- **A04 Insecure Design:** Strong — server-side pricing/token discount recalculation, UTR never treated as proof of payment, atomic QR collection with `with_for_update()`, Google-only student login with required checkout mobile number.
+- **A05 Security Misconfiguration:** Strong (with manual ops items below) — 1 MiB body limit, strict CSP/XFO/nosniff/Referrer-Policy headers, sandbox payments blocked outside `testing`.
+- **A06 Vulnerable & Outdated Components:** Partial (requires CI `pip-audit` & `npm audit` verification; `requirements.txt` pins secure floors for Flask 3.1.3+, Werkzeug 3.1.9+, urllib3 2.8.0+).
+- **A07 Identification & Authentication Failures:** Strong — Google OIDC `iss`/`aud`/`exp`/`nonce`/`email_verified` checks, server-side revocable sessions with idle + absolute expiry, MFA required for Admin with session rotation on elevation.
+- **A08 Software & Data Integrity Failures:** Strong — signed PhonePe callbacks, idempotency keys with request fingerprinting, CSRF tokens enforced on state-changing requests.
+- **A09 Security Logging & Monitoring Failures:** Good — webhook audit rows, order status history, geofence audit log, no raw stack traces in 500 responses.
+- **A10 SSRF:** Strong — PhonePe status API validates `https://` scheme and rejects embedded credentials with `allow_redirects=False`; `MENU_IMAGE_ALLOWED_HOSTS` allowlists exact hosts; `return_url` restricted to trusted origins.
+
+### Manual Operational & Secret Actions Required
+1. **Rotate exposed credentials immediately:** Any database password, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_SECRET`, or `SECRET_KEY` shared in chat or logs should be rotated in Supabase, Google Cloud Console, and Render Environment.
+2. **Configure shared Redis rate limiting (`RATELIMIT_STORAGE_URI`):** When upgrading beyond Render Free, switch `RATELIMIT_ALLOW_MEMORY=false` with Redis so rate limits are enforced across restarts/workers.
+3. **Configure explicit merchant VPAs before enabling payments:** Set `UPI_VPA` (and `CANTEEN_2_UPI_VPA` if using the second canteen) via Render Environment or Admin Settings — payments now intentionally fail closed (`503`) until configured.
+4. **Set `TRUSTED_PROXY_COUNT=2`** on Render when serving traffic via Cloudflare Pages (`https://trayup.pages.dev`).

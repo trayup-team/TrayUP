@@ -912,7 +912,7 @@
           <p class="canteen-status-desc">${escapeHtml(msg)}</p>
           <p class="canteen-status-paid">Already paid? Your order is still being made and will be ready for pickup as usual.</p>
           <div class="canteen-status-actions">
-            <a href="/student/orders.html" class="canteen-status-btn canteen-status-btn-primary">Check My Order</a>
+            <a href="/student/tracking.html" class="canteen-status-btn canteen-status-btn-primary">Check My Order</a>
             <button type="button" class="canteen-status-btn canteen-status-btn-secondary" data-canteen-reload>Reload</button>
           </div>
         `;

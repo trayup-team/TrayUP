@@ -235,6 +235,7 @@ def payment_status_route(order_id):
 @payments_bp.post("/webhook/phonepe")
 @payments_bp.post("/webhook/phonepe/<canteen_id>")
 @csrf.exempt
+@limiter.limit("120 per minute")
 def phonepe_webhook_route(canteen_id="canteen_1"):
     try:
         outcome = phonepe_webhook(

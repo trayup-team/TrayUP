@@ -399,9 +399,12 @@
   border-right: 1px solid rgba(245, 184, 46, 0.18);
 }
 .brand-mark {
-  background: linear-gradient(135deg, #f5b82e 0%, #e85d2a 100%) !important;
-  color: #11221b !important;
-  box-shadow: 0 4px 14px rgba(245, 184, 46, 0.3);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: url("../assets/trayup-logo-badge.png") center / contain no-repeat !important;
+  color: transparent !important;
+  box-shadow: none !important;
 }
 .nav-link.is-active {
   background: linear-gradient(90deg, rgba(245, 184, 46, 0.2) 0%, rgba(255, 255, 255, 0.06) 100%) !important;

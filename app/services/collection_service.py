@@ -32,12 +32,15 @@ def _derive_token(order_id, nonce):
 
 
 def build_receipt_token(order):
-    """Derive a signed receipt QR token for an order with a confirmed payment."""
+    """Derive a signed receipt QR token bound to the order, student, and canteen."""
     if order is None or getattr(order, "id", None) is None:
         return None
-    key = (current_app.config.get("SECRET_KEY") or "trayup-receipt-key").encode("utf-8")
-    msg = f"trayup:receipt:{order.id}:{order.order_number}:{order.student_id}".encode("utf-8")
-    sig = hmac.new(key, msg, hashlib.sha256).hexdigest()[:24]
+    secret = current_app.config.get("SECRET_KEY")
+    if not isinstance(secret, str) or not secret.strip():
+        raise RuntimeError("SECRET_KEY must be configured to sign collection receipt tokens.")
+    canteen_id = (getattr(order, "canteen_id", None) or "canteen_1").strip()
+    msg = f"trayup:receipt:{order.id}:{order.order_number}:{order.student_id}:{canteen_id}".encode("utf-8")
+    sig = hmac.new(secret.encode("utf-8"), msg, hashlib.sha256).hexdigest()[:24]
     return f"RCPT-{order.id}-{sig}"
 
 

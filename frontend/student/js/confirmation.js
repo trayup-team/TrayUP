@@ -46,6 +46,7 @@
   trackLink.href = `./tracking.html?order_id=${orderId}`;
 
   let celebrated = false;
+  let waitOrbCard = null;
   let notifiedConfirmed = false;
   let notifiedReady = false;
   function triggerOrderCelebration() {
@@ -126,6 +127,21 @@
       const paymentProgress = document.getElementById("payment-progress");
       const completionProgress = document.getElementById("completion-progress");
 
+      const waitHost = document.getElementById("waiting-orb-host");
+      if (awaitingConfirmation && waitHost && window.trayWaitOrb) {
+        waitOrbCard = window.trayWaitOrb.mountWaitingCard(waitHost, order);
+      } else if (paid) {
+        if (waitOrbCard) {
+          waitOrbCard.markConfirmed();
+        } else if (waitHost) {
+          waitHost.hidden = true;
+        }
+        if (window.trayWaitOrb) window.trayWaitOrb.clearState(orderId);
+      } else if (rawPaymentStatus === "failed" || orderStatus === "cancelled") {
+        if (waitOrbCard) { waitOrbCard.destroy(); waitOrbCard = null; }
+        if (waitHost) waitHost.hidden = true;
+        if (window.trayWaitOrb) window.trayWaitOrb.clearState(orderId);
+      }
       if (paid) { triggerOrderCelebration(); }
       if (paid && !notifiedConfirmed) {
         notifiedConfirmed = true;

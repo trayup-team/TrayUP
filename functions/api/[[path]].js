@@ -33,6 +33,12 @@ export async function onRequest(context) {
   }
 
   const headers = new Headers(request.headers);
+  const clientIp = request.headers.get("CF-Connecting-IP");
+  if (clientIp) {
+    headers.set("X-Forwarded-For", clientIp);
+  } else {
+    headers.delete("X-Forwarded-For");
+  }
   headers.set("X-Forwarded-Host", incomingUrl.host);
   headers.set("X-Forwarded-Proto", "https");
   headers.delete("host");

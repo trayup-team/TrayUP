@@ -791,7 +791,7 @@
             {
               label: isClosed ? "Check My Order" : "Back to Menu",
               variant: "tgf-btn-primary",
-              onClick: () => { window.location.href = isClosed ? "/student/orders.html" : "/index.html"; }
+              onClick: () => { window.location.href = isClosed ? "/student/tracking.html" : "/index.html"; }
             },
             {
               label: "Reload",

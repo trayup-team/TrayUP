@@ -29,11 +29,15 @@ from app.services.user_block_service import record_payment_rejection
 _UTR_PATTERN = re.compile(r"^\d{12}$")
 _UTR_CLEANER = re.compile(r"[\s-]+")
 _SEEDED_PLACEHOLDER_VPAS = frozenset({"canteen@ybl"})
-_DEFAULT_FALLBACK_VPA = "9036042601@fam"
 _ALLOWED_UPI_APPS = frozenset({"upi", "gpay", "phonepe", "paytm", "bhim"})
 
 
 def _resolve_upi_vpa(row, canteen_id="canteen_1"):
+    """Resolve the explicitly configured merchant UPI VPA for a canteen.
+
+    Never routes payments to a hard-coded fallback destination and never silently
+    falls back from canteen_2 to canteen_1's VPA.
+    """
     cid = (canteen_id or "canteen_1").strip()
     if cid == "canteen_2":
         db_vpa_2 = (row.second_upi_vpa or "").strip() if row else ""
@@ -42,20 +46,17 @@ def _resolve_upi_vpa(row, canteen_id="canteen_1"):
             return db_vpa_2
         if env_vpa_2 and (current_app.testing or env_vpa_2 not in _SEEDED_PLACEHOLDER_VPAS):
             return env_vpa_2
+        return ""
 
     db_vpa = (row.upi_vpa or "").strip() if row else ""
     env_vpa = (current_app.config.get("UPI_VPA") or "").strip()
-    # If the database still holds the seeded placeholder VPA ("canteen@ybl"), prefer the
-    # operator's UPI_VPA environment variable, then fall back to the default canteen VPA
-    # so students never hit PAYMENTS_NOT_CONFIGURED after placing an order.
     if db_vpa and db_vpa not in _SEEDED_PLACEHOLDER_VPAS:
         return db_vpa
     if env_vpa and (current_app.testing or env_vpa not in _SEEDED_PLACEHOLDER_VPAS):
         return env_vpa
     if current_app.testing and db_vpa:
         return db_vpa
-    default_vpa = (current_app.config.get("DEFAULT_UPI_VPA") or _DEFAULT_FALLBACK_VPA).strip()
-    return default_vpa
+    return ""
 
 
 def _settings(canteen_id="canteen_1"):

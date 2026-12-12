@@ -229,6 +229,7 @@ def mfa_verify():
 
 @auth_bp.route("/mfa/setup", methods=["POST"])
 @login_required
+@limiter.limit("10 per hour")
 def mfa_setup():
     try:
         secret = mfa_service.begin_enrollment(_current_db_user())
@@ -245,6 +246,7 @@ def mfa_setup():
 
 @auth_bp.route("/mfa/confirm", methods=["POST"])
 @login_required
+@limiter.limit("10 per minute")
 def mfa_confirm():
     payload = request.get_json(silent=True)
     if not isinstance(payload, dict):
@@ -254,12 +256,15 @@ def mfa_confirm():
     if not isinstance(code, str):
         return error_response("MISSING_FIELDS", "Enter the 6-digit code.", 400)
 
+    user = _current_db_user()
     try:
-        mfa_service.confirm_enrollment(_current_db_user(), code.strip().replace(" ", ""))
+        mfa_service.confirm_enrollment(user, code.strip().replace(" ", ""))
     except MfaError as exc:
         return error_response(exc.code, exc.message, exc.status)
 
-    mark_current_session_mfa_verified()
+    # Rotate the session token upon MFA privilege elevation to prevent fixation.
+    revoke_current_session()
+    _finish_login(user, mfa_verified=True)
     return success_response(
         "Two-factor authentication is on.",
         {"mfa_enabled": True, "csrf_token": generate_csrf()},
@@ -432,6 +437,7 @@ def register_verify():
 
 
 _GOOGLE_STATE_KEY = "google_oauth_state"
+_GOOGLE_NONCE_KEY = "google_oauth_nonce"
 _GOOGLE_NEXT_KEY = "google_oauth_next"
 _SAFE_NEXT_MAP = {
     "checkout.html": "/student/checkout.html",
@@ -478,7 +484,9 @@ def google_start():
         return redirect(f"/student/login.html?{params}")
 
     state = secrets.token_urlsafe(32)
+    nonce = secrets.token_urlsafe(32)
     session[_GOOGLE_STATE_KEY] = state
+    session[_GOOGLE_NONCE_KEY] = nonce
     next_param = (request.args.get("next") or "").strip()
     if next_param in _SAFE_NEXT_MAP:
         session[_GOOGLE_NEXT_KEY] = _SAFE_NEXT_MAP[next_param]
@@ -488,6 +496,7 @@ def google_start():
     auth_url = build_google_authorize_url(
         state=state,
         redirect_uri=_resolve_google_redirect_uri(),
+        nonce=nonce,
     )
     return redirect(auth_url)
 
@@ -500,6 +509,7 @@ def google_callback():
         return redirect(f"/student/login.html?{params}")
 
     expected_state = session.pop(_GOOGLE_STATE_KEY, None)
+    expected_nonce = session.pop(_GOOGLE_NONCE_KEY, None)
     next_path = session.pop(_GOOGLE_NEXT_KEY, "/index.html")
     received_state = request.args.get("state") or ""
     if not expected_state or not secrets.compare_digest(str(expected_state), str(received_state)):
@@ -508,7 +518,11 @@ def google_callback():
 
     code = request.args.get("code") or ""
     try:
-        claims = exchange_google_code(code=code, redirect_uri=_resolve_google_redirect_uri())
+        claims = exchange_google_code(
+            code=code,
+            redirect_uri=_resolve_google_redirect_uri(),
+            expected_nonce=expected_nonce,
+        )
         user, _created = authenticate_google_claims(claims)
     except OrderError as exc:
         params = urlencode({"auth_error": exc.message})

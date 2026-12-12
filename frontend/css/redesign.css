@@ -1453,9 +1453,9 @@ body.student-page .memory-round {
   letter-spacing: -0.04em !important;
 }
 .brand-mark {
-  background: linear-gradient(135deg, var(--green) 0%, #245c49 100%) !important;
-  border-color: var(--warm) !important;
-  box-shadow: 0 4px 12px rgba(20, 54, 43, 0.22);
+  background: url("../assets/trayup-logo-badge.png") center / contain no-repeat !important;
+  border: 0 !important;
+  box-shadow: none !important;
 }
 .search {
   background: #ffffff !important;
@@ -1704,3 +1704,4 @@ body.home-page .home-footer-bottom {
   color: #44403c;
   border: 1px solid #e7e5e4;
 }
+body.student-page .brand.brand-has-logo::before { content: none !important; display: none !important; }

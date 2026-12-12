@@ -6,6 +6,7 @@ expiration, and email_verified). Links seamlessly to existing email-OTP student
 accounts without creating duplicates, and never grants staff privileges.
 """
 
+import hmac
 import secrets
 from urllib.parse import urlencode
 
@@ -41,7 +42,7 @@ def google_redirect_oauth_configured() -> bool:
     )
 
 
-def build_google_authorize_url(*, state: str, redirect_uri: str) -> str:
+def build_google_authorize_url(*, state: str, redirect_uri: str, nonce: str | None = None) -> str:
     client_id = (current_app.config.get("GOOGLE_CLIENT_ID") or "").strip()
     if not client_id:
         raise OrderError("GOOGLE_NOT_CONFIGURED", "Google Sign-In is not configured on the server.", 503)
@@ -54,10 +55,12 @@ def build_google_authorize_url(*, state: str, redirect_uri: str) -> str:
         "prompt": "select_account",
         "access_type": "online",
     }
+    if nonce:
+        params["nonce"] = nonce
     return f"{GOOGLE_AUTH_URL}?{urlencode(params)}"
 
 
-def verify_google_id_token(raw_token: str) -> dict:
+def verify_google_id_token(raw_token: str, expected_nonce: str | None = None) -> dict:
     """Cryptographically verify a Google ID token and return validated claims."""
     if not isinstance(raw_token, str) or not raw_token.strip():
         raise OrderError("INVALID_GOOGLE_TOKEN", "Google ID token is required.", 400)
@@ -85,6 +88,11 @@ def verify_google_id_token(raw_token: str) -> dict:
     if claims.get("aud") != client_id:
         raise OrderError("INVALID_GOOGLE_TOKEN", "Google token audience mismatch.", 401)
 
+    if expected_nonce is not None:
+        token_nonce = claims.get("nonce")
+        if not isinstance(token_nonce, str) or not hmac.compare_digest(token_nonce, expected_nonce):
+            raise OrderError("INVALID_GOOGLE_NONCE", "Google sign-in nonce mismatch.", 401)
+
     if claims.get("email_verified") is not True:
         raise OrderError(
             "GOOGLE_EMAIL_UNVERIFIED",
@@ -111,7 +119,7 @@ def verify_google_id_token(raw_token: str) -> dict:
     }
 
 
-def exchange_google_code(*, code: str, redirect_uri: str) -> dict:
+def exchange_google_code(*, code: str, redirect_uri: str, expected_nonce: str | None = None) -> dict:
     """Exchange an OAuth 2.0 authorization code for a verified Google ID token."""
     client_id = (current_app.config.get("GOOGLE_CLIENT_ID") or "").strip()
     client_secret = (current_app.config.get("GOOGLE_CLIENT_SECRET") or "").strip()
@@ -140,7 +148,7 @@ def exchange_google_code(*, code: str, redirect_uri: str) -> dict:
     if resp.status_code >= 400 or not payload.get("id_token"):
         raise OrderError("GOOGLE_EXCHANGE_FAILED", "Google sign-in could not be verified. Please try again.", 401)
 
-    return verify_google_id_token(payload["id_token"])
+    return verify_google_id_token(payload["id_token"], expected_nonce=expected_nonce)
 
 
 def authenticate_google_claims(claims: dict) -> tuple[User, bool]:
